@@ -1,0 +1,12 @@
+{
+  "name": "agyan360-smart-reader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first bilingual Smart Reader prototype",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
