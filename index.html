@@ -10,7 +10,8 @@
 </head>
 <body>
 <header class="top"><div class="topline"><div class="brand">अ<span>Gyan</span>360 <small>SMART READER</small></div><button class="lang" id="language">हिंदी / EN</button></div><div class="hero"><small id="welcome">READ • LEARN • GROW</small><h1 id="headline">Your next useful idea is one chapter away.</h1><p id="intro">A simple, phone-friendly place to read practical guides from अGyan360.</p></div></header>
-<main class="wrap">\n
+<main class="wrap">
+
 <section id="accountPanel" style="background:#fff;border:1px solid #e2e7ef;border-radius:18px;padding:16px;margin:16px 0">
   <h2 style="margin:0 0 8px;font-size:19px">Smart Reader Account</h2>
   <p id="authStatus" style="color:#6b7485;font-size:13px">Sign in to access published chapters and your daily reading unlock.</p>
@@ -31,7 +32,7 @@
 <div id="library"><div class="sectionhead"><h2 id="libraryTitle">Explore your library</h2><span class="sub">Demo books</span></div>
 <article class="book"><div class="cover">✦</div><div><h3 id="bookTitle">AI Tools: A Practical Starter</h3><p id="bookDesc">Understand useful AI tools and learn to try them responsibly. Sample reader content.</p><button class="primary" id="openBook">Start reading →</button></div></article>
 <article class="book"><div class="cover" style="background:linear-gradient(140deg,#c27a36,#653c24)">◎</div><div><h3 id="book2Title">Focus & Study Habits</h3><p id="book2Desc">A short guide to planning study sessions and reducing distractions.</p><button class="secondary" id="openBook2">Open sample →</button></div></article>
-<div class="note" id="demoNote"><strong>Prototype notice:</strong> Sample content only. Reading progress is stored in this browser. Login and server-enforced one-chapter-per-day access are not implemented yet.</div></div>
+<div class="note" id="demoNote"><strong>Prototype notice:</strong> Sample content only. Reading progress is stored in this browser. The sample books use local browser progress. Published books and daily chapter access are available after sign-in.</div></div>
 <section class="reader" id="reader"><div class="readerhead"><button class="secondary" id="back">← Library</button><div class="sub" id="chapterLabel">BOOK 1 • CHAPTER 1</div><h2 id="chapterTitle">A useful first step</h2><div class="meter"><div id="progressBar"></div></div><div class="timerrow"><span id="pageLabel">Page 1 of 3</span><span>Page timer <b class="timer" id="timer">20s</b></span></div></div>
 <div class="audioBar" aria-label="Page audio controls"><button class="primary" id="audioPlay" type="button">▶ Listen to page</button><button class="secondary" id="audioPause" type="button" disabled>Pause</button><button class="secondary" id="audioStop" type="button" disabled>Stop</button><label class="sub" for="audioSpeed">Speed</label><select id="audioSpeed" aria-label="Audio speed"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><span class="audioStatus" id="audioStatus" role="status">Hindi / English voice uses your device voices.</span></div><div class="reading" id="reading"><h3 id="pageHeading">Start with one clear problem</h3><div id="pageContent"></div><div class="watermark">अGyan360 Smart Reader • Demo Reader</div><div class="warning" id="warning"><div><h3 id="warningTitle">20 seconds are up</h3><p id="warningText">Pause here, reflect, then manually move to the next page.</p><button id="warningNext">Next page →</button></div></div></div>
 <div class="controls"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next page →</button></div></section>
@@ -121,6 +122,6 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";$("welcome").t
   el("signUpBtn").onclick=async()=>{const {data,error}=await client.auth.signUp({email:el("authEmail").value.trim(),password:el("authPassword").value});if(error){say(error.message,true);return;}say(data.session?"Account created and signed in.":"Account created. Check your email to confirm, then sign in.");if(data.session)await refreshSession(data.session);};
   el("signOutBtn").onclick=async()=>{const {error}=await client.auth.signOut();if(error){say(error.message,true);return;}say("Signed out.");await refreshSession(null);};
   client.auth.getSession().then(({data})=>refreshSession(data.session));
-  client.auth.onAuthStateChange((_event,session)=>{refreshSession(session);});
+  client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>refreshSession(session),0);});
 })();
 </script>\n</body></html>
