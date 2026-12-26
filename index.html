@@ -10,7 +10,24 @@
 </head>
 <body>
 <header class="top"><div class="topline"><div class="brand">अ<span>Gyan</span>360 <small>SMART READER</small></div><button class="lang" id="language">हिंदी / EN</button></div><div class="hero"><small id="welcome">READ • LEARN • GROW</small><h1 id="headline">Your next useful idea is one chapter away.</h1><p id="intro">A simple, phone-friendly place to read practical guides from अGyan360.</p></div></header>
-<main class="wrap">
+<main class="wrap">\n
+<section id="accountPanel" style="background:#fff;border:1px solid #e2e7ef;border-radius:18px;padding:16px;margin:16px 0">
+  <h2 style="margin:0 0 8px;font-size:19px">Smart Reader Account</h2>
+  <p id="authStatus" style="color:#6b7485;font-size:13px">Sign in to access published chapters and your daily reading unlock.</p>
+  <div id="authForm" style="display:grid;gap:8px;max-width:460px">
+    <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" style="padding:12px;border:1px solid #d8deea;border-radius:10px;font:inherit">
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (minimum 8 characters)" style="padding:12px;border:1px solid #d8deea;border-radius:10px;font:inherit">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="signInBtn">Sign in</button><button class="secondary" id="signUpBtn">Create account</button><button class="secondary hide" id="signOutBtn">Sign out</button></div>
+  </div>
+  <p id="authMessage" role="status" style="font-size:13px;margin:10px 0 0"></p>
+  <div id="backendLibrary" class="hide" style="margin-top:16px">
+    <h3 style="font-size:16px">Published books</h3>
+    <div id="backendBooks"></div>
+    <div id="backendChapters"></div>
+    <div id="backendPages"></div>
+  </div>
+</section>
+
 <div id="library"><div class="sectionhead"><h2 id="libraryTitle">Explore your library</h2><span class="sub">Demo books</span></div>
 <article class="book"><div class="cover">✦</div><div><h3 id="bookTitle">AI Tools: A Practical Starter</h3><p id="bookDesc">Understand useful AI tools and learn to try them responsibly. Sample reader content.</p><button class="primary" id="openBook">Start reading →</button></div></article>
 <article class="book"><div class="cover" style="background:linear-gradient(140deg,#c27a36,#653c24)">◎</div><div><h3 id="book2Title">Focus & Study Habits</h3><p id="book2Desc">A short guide to planning study sessions and reducing distractions.</p><button class="secondary" id="openBook2">Open sample →</button></div></article>
@@ -34,4 +51,72 @@ $("openBook").onclick=()=>openReader(0);$("openBook2").onclick=()=>openReader(1)
 function nextPage(){const pages=bookData().pages;if(page<pages.length-1){page++;paint();startTimer()}else{$("warning").classList.remove("show");$("chapterTitle").textContent=lang==="hi"?"अध्याय पूरा हुआ!":"Chapter completed!";$("pageHeading").textContent=lang==="hi"?"शाबाश!":"Well done!";$("pageContent").innerHTML="<p>"+(lang==="hi"?"आपने demo chapter पूरा किया।":"You finished this demo chapter. Your progress is saved in this browser.")+"</p>";stopTimer();$("next").disabled=true}}
 $("next").onclick=nextPage;$("warningNext").onclick=()=>{ $("next").disabled=false;nextPage()};$("prev").onclick=()=>{if(page>0){page--;paint();startTimer()}};
 $("language").onclick=()=>{lang=lang==="en"?"hi":"en";$("welcome").textContent=lang==="hi"?"पढ़ें • सीखें • आगे बढ़ें":"READ • LEARN • GROW";$("headline").textContent=lang==="hi"?"एक उपयोगी विचार, एक अध्याय दूर।":"Your next useful idea is one chapter away.";$("intro").textContent=lang==="hi"?"अGyan360 की व्यावहारिक गाइड पढ़ने का सरल, मोबाइल-अनुकूल स्थान।":"A simple, phone-friendly place to read practical guides from अGyan360.";$("libraryTitle").textContent=lang==="hi"?"अपनी लाइब्रेरी देखें":"Explore your library";$("bookTitle").textContent=content[0][lang].title;$("bookDesc").textContent=lang==="hi"?"AI टूल्स को समझें और उन्हें जिम्मेदारी से आजमाना सीखें।":"Understand useful AI tools and learn to try them responsibly."; $("book2Title").textContent=second[lang].title;$("book2Desc").textContent=lang==="hi"?"पढ़ाई की योजना और distractions कम करने की छोटी गाइड।":"A short guide to planning study sessions and reducing distractions.";$("openBook").textContent=lang==="hi"?"पढ़ना शुरू करें →":"Start reading →";$("openBook2").textContent=lang==="hi"?"नमूना खोलें →":"Open sample →";$("demoNote").innerHTML=lang==="hi"?"<strong>प्रोटोटाइप सूचना:</strong> यह नमूना सामग्री है। Reading progress इसी browser में सेव होता है। Login और server-side daily chapter access अभी लागू नहीं हैं।":"<strong>Prototype notice:</strong> Sample content only. Reading progress is stored in this browser. Login and server-enforced one-chapter-per-day access are not implemented yet.";if($("reader").style.display==="block"){paint();startTimer()}};
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://vzaomlrebciotqabwzja.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const el = id => document.getElementById(id);
+  const say = (message, error=false) => { el("authMessage").textContent=message; el("authMessage").style.color=error?"#b42318":"#28734a"; };
+  const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  async function refreshSession(session) {
+    const signedIn = !!session;
+    el("authStatus").textContent = signedIn ? "Signed in as " + session.user.email : "Sign in to access published chapters and your daily reading unlock.";
+    el("authEmail").classList.toggle("hide", signedIn);
+    el("authPassword").classList.toggle("hide", signedIn);
+    el("signInBtn").classList.toggle("hide", signedIn);
+    el("signUpBtn").classList.toggle("hide", signedIn);
+    el("signOutBtn").classList.toggle("hide", !signedIn);
+    el("backendLibrary").classList.toggle("hide", !signedIn);
+    if (signedIn) await loadBooks();
+    else { el("backendBooks").replaceChildren(); el("backendChapters").replaceChildren(); el("backendPages").replaceChildren(); }
+  }
+  async function loadBooks() {
+    const {data,error}=await client.from("books").select("id,title,description,language").eq("is_published",true).order("title");
+    if(error){say("Could not load published books: "+error.message,true);return;}
+    const host=el("backendBooks"); host.replaceChildren();
+    if(!data.length){host.textContent="No published books yet. Add and publish a book in the Supabase database to see it here.";return;}
+    data.forEach(book=>{
+      const card=document.createElement("div");card.style.cssText="border:1px solid #e2e7ef;border-radius:12px;padding:12px;margin:8px 0";
+      const title=document.createElement("strong");title.textContent=book.title;
+      const desc=document.createElement("p");desc.textContent=book.description||book.language;desc.style.cssText="margin:6px 0;color:#6b7485;font-size:13px";
+      const btn=document.createElement("button");btn.className="secondary";btn.textContent="View chapters";btn.onclick=()=>loadChapters(book.id,book.title);
+      card.append(title,desc,btn);host.append(card);
+    });
+  }
+  async function loadChapters(bookId,bookTitle) {
+    el("backendChapters").replaceChildren();el("backendPages").replaceChildren();
+    const {data,error}=await client.from("chapters").select("id,chapter_number,title").eq("book_id",bookId).eq("is_published",true).order("chapter_number");
+    if(error){say("Could not load chapters: "+error.message,true);return;}
+    const heading=document.createElement("h3");heading.textContent="Chapters — "+bookTitle;heading.style.fontSize="16px";el("backendChapters").append(heading);
+    if(!data.length){el("backendChapters").append("No published chapters yet.");return;}
+    data.forEach(chapter=>{
+      const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e2e7ef";
+      const label=document.createElement("span");label.textContent=chapter.chapter_number+". "+chapter.title;
+      const btn=document.createElement("button");btn.className="primary";btn.textContent="Unlock today's chapter";
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        const {data:grant,error:grantError}=await client.rpc("unlock_daily_chapter",{p_chapter_id:chapter.id});
+        if(grantError){say("Daily unlock failed: "+grantError.message,true);btn.disabled=false;return;}
+        const result=grant?.[0];
+        if(!result){say("No unlock result returned.",true);btn.disabled=false;return;}
+        if(result.chapter_id!==chapter.id){say("Today's chapter is already unlocked. Only one chapter is allowed per day.",true);btn.disabled=false;return;}
+        say(result.newly_unlocked?"Chapter unlocked for today.":"This chapter is already unlocked for today.");
+        const {data:pages,error:pageError}=await client.from("chapter_pages").select("page_number,content").eq("chapter_id",chapter.id).order("page_number");
+        if(pageError){say("Chapter unlocked, but page loading failed: "+pageError.message,true);btn.disabled=false;return;}
+        const area=el("backendPages");area.replaceChildren();
+        const h=document.createElement("h3");h.textContent="Today's chapter: "+chapter.title;h.style.fontSize="18px";area.append(h);
+        pages.forEach(page=>{const article=document.createElement("article");article.style.cssText="padding:12px 0;border-bottom:1px solid #e2e7ef;white-space:pre-wrap;line-height:1.7";const n=document.createElement("strong");n.textContent="Page "+page.page_number;const p=document.createElement("p");p.textContent=page.content;p.style.margin="8px 0";article.append(n,p);area.append(article);});
+        if(!pages.length)area.append("No page content has been added to this chapter yet.");
+      };
+      row.append(label,btn);el("backendChapters").append(row);
+    });
+  }
+  el("signInBtn").onclick=async()=>{const {data,error}=await client.auth.signInWithPassword({email:el("authEmail").value.trim(),password:el("authPassword").value});if(error){say(error.message,true);return;}say("Signed in successfully.");await refreshSession(data.session);};
+  el("signUpBtn").onclick=async()=>{const {data,error}=await client.auth.signUp({email:el("authEmail").value.trim(),password:el("authPassword").value});if(error){say(error.message,true);return;}say(data.session?"Account created and signed in.":"Account created. Check your email to confirm, then sign in.");if(data.session)await refreshSession(data.session);};
+  el("signOutBtn").onclick=async()=>{const {error}=await client.auth.signOut();if(error){say(error.message,true);return;}say("Signed out.");await refreshSession(null);};
+  client.auth.getSession().then(({data})=>refreshSession(data.session));
+  client.auth.onAuthStateChange((_event,session)=>{refreshSession(session);});
+})();
+</script>\n</body></html>
