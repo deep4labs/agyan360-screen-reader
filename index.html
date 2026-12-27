@@ -74,6 +74,14 @@ body.lesson-open .bottom,body.reader-open .bottom{display:none}
 .s3diagram .energy{background:#fff6d6;border-color:#efdc9c}.s3diagram .plant,.s3diagram .products{grid-column:1/-1}
 .s3diagram .plant{background:#e4f4e8}.s3diagram .products{background:#edf2ff;border-color:#c9d3e8}
 @media(max-width:380px){.s3slidecontrols{flex-direction:column}}
+
+#s3HomeJourney{margin:12px 0 18px;padding:16px}
+#s3HomeJourney .sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#s3HomeJourney h3{font-size:17px;margin:0}
+#s3HomeJourney .meter{margin:10px 0}
+#s3HomeJourney .meter div{transition:width .25s ease}
+#s3HomeJourney button{min-height:44px}
+
 </style>
 </head>
 <body>
@@ -84,6 +92,12 @@ body.lesson-open .bottom,body.reader-open .bottom{display:none}
 
 <section class="s3" id="stage3Library">
   <div class="sectionhead"><div><h2 id="s3LibraryTitle">Learn by doing</h2><p class="s3intro" id="s3LibraryIntro">Short lessons with real examples, practice and a quick quiz.</p></div><span class="s3tag">STAGE 3</span></div>
+  <article class="s3card" id="s3HomeJourney" aria-label="Learning progress">
+    <div class="sectionhead" style="margin:0 0 8px"><h3 id="s3HomeJourneyTitle">Your learning journey</h3><span class="sub" id="s3HomeProgressText">0 of 2 lessons complete</span></div>
+    <div class="meter" role="progressbar" aria-label="Lesson completion" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0"><div id="s3HomeProgressBar"></div></div>
+    <p id="s3HomeResumeHint" class="s3intro">Pick up where you left off.</p>
+    <div class="s3actions"><button class="primary" id="s3ResumeLesson" type="button">Resume lesson →</button><button class="secondary" id="s3ResetProgress" type="button">Reset demo progress</button></div>
+  </article>
   <div class="s3grid">
     <article class="s3card"><span class="s3tag" id="s3Tag1">PRACTICAL AI</span><h3 id="s3Lesson1Title">Get better answers from ChatGPT</h3><p id="s3Lesson1Desc">A teacher turns a vague question into a useful classroom-ready prompt.</p><button class="primary" id="s3Open1">Start lesson →</button><div class="s3progress" id="s3Progress1"></div></article>
     <article class="s3card"><span class="s3tag" id="s3Tag2">SCIENCE • CLASS 5</span><h3 id="s3Lesson2Title">How plants make their food</h3><p id="s3Lesson2Desc">Explore how light, water and carbon dioxide help plants make food.</p><button class="secondary" id="s3Open2">Explore lesson →</button><div class="s3progress" id="s3Progress2"></div></article>
@@ -388,6 +402,15 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   const w=t(); $3("s3LibraryTitle").textContent=w.library;$3("s3LibraryIntro").textContent=w.intro;$3("s3Lesson1Title").textContent=w.l1;$3("s3Lesson1Desc").textContent=w.d1;$3("s3Lesson2Title").textContent=w.l2;$3("s3Lesson2Desc").textContent=w.d2;$3("s3Open1").textContent=w.start;$3("s3Open2").textContent=w.start;$3("s3Back").textContent=w.back;$3("s3Mark").textContent=w.save;$3("s3Finish").textContent=w.finish;
   $3("s3Nav1").textContent=lang==="hi"?"01 · बेहतर Prompt":"01 · Better prompts";$3("s3Nav2").textContent=lang==="hi"?"02 · प्रकाश संश्लेषण":"02 · Photosynthesis";
    $3("s3Progress1").textContent=progress[1]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";$3("s3Progress2").textContent=progress[2]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";
+   const completed=(progress[1]?1:0)+(progress[2]?1:0);
+   $3("s3HomeJourneyTitle").textContent=lang==="hi"?"आपकी सीखने की यात्रा":"Your learning journey";
+   $3("s3HomeProgressText").textContent=lang==="hi"?completed+" / 2 पाठ पूरे":completed+" of 2 lessons complete";
+   $3("s3HomeResumeHint").textContent=lang==="hi"?(completed===2?"दोनों पाठ पूरे हैं। दोबारा पढ़ सकते हैं।":"जहां छोड़ा था, वहीं से आगे बढ़ें।"):(completed===2?"Both lessons are complete. You can review them.":"Pick up where you left off.");
+   $3("s3HomeProgressBar").style.width=(completed*50)+"%";
+   $3("s3HomeJourney").querySelector('[role="progressbar"]').setAttribute("aria-valuenow",String(completed));
+   $3("s3ResumeLesson").textContent=lang==="hi"?(completed===2?"पाठ दोबारा पढ़ें →":"पढ़ना जारी रखें →"):(completed===2?"Review a lesson →":"Resume learning →");
+   $3("s3ResetProgress").textContent=lang==="hi"?"डेमो प्रगति रीसेट करें":"Reset demo progress";
+
  }
  function open(id){storeCurrentLesson();stopLessonAudio();quizScore=lessonSessions[id]?.quizScore??null;plantScore=lessonSessions[id]?.plantScore??null;$3("stage3Library").classList.add("hide");$3("accountPanel").classList.add("hide");document.body.classList.add("lesson-open");current=id;quizChecked=false;$3("library").classList.add("hide");$3("reader").style.display="none";$3("s3LessonView").classList.add("active");$3("s3Title").textContent=id===1?t().l1:t().l2;$3("s3Subtitle").textContent=id===1?t().d1:t().d2;$3("s3Step").textContent=(lang==="hi"?"पाठ ":"LESSON ")+id+" • "+(lang==="hi"?"देखें → समझें → करें":"SEE → UNDERSTAND → TRY");draw(lessonSessions[id]??{prompt:"",answers:[null,null,null],plantAnswers:[null,null],sample:false,compare:[false,false]});window.scrollTo(0,0)}
  function draw(restored){
@@ -442,6 +465,8 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   updateSlides();
  }
  function complete(){stopLessonAudio();storeCurrentLesson();progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback">'+t().done+'</div>')}
+ $3("s3ResumeLesson").onclick=()=>open(progress[1]&&!progress[2]?2:1);
+ $3("s3ResetProgress").onclick=()=>{if(!window.confirm(lang==="hi"?"क्या इस डिवाइस की demo progress रीसेट करें?":"Reset demo progress on this device?"))return;delete progress[1];delete progress[2];localStorage.removeItem("agyan-s3-progress");render();};
  $3("s3Open1").onclick=()=>open(1);$3("s3Open2").onclick=()=>open(2);$3("s3Back").onclick=()=>{storeCurrentLesson();stopLessonAudio();$3("s3LessonView").classList.remove("active");document.body.classList.remove("lesson-open");$3("stage3Library").classList.remove("hide");$3("accountPanel").classList.remove("hide");$3("library").classList.remove("hide");render();window.scrollTo(0,0)};$3("s3Mark").onclick=()=>{progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Subtitle").textContent=t().saved};$3("s3Finish").onclick=complete;
   $3("s3Nav1").onclick=()=>open(1);$3("s3Nav2").onclick=()=>open(2);
   document.getElementById("navHome").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();window.scrollTo({top:0,behavior:"smooth"});};
