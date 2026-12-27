@@ -205,6 +205,11 @@ test('main navigation keeps unfinished areas clearly disabled', async ({ page })
   await expect(page.getByRole('button', { name: /Profile/ })).toBeDisabled();
   await page.locator('#navBooks').click();
   await expect(page.locator('#stage3Library')).toBeInViewport();
+  await page.locator('#openBook').click();
+  await expect(page.locator('#reader')).toBeVisible();
+  await page.locator('#navHome').click();
+  await expect(page.locator('#reader')).toBeHidden();
+  await expect(page.locator('#stage3Library')).toBeVisible();
 });
 
 
