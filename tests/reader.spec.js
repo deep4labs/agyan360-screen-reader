@@ -394,3 +394,26 @@ test('Stitch-inspired slide mode: real navigation, authored comparisons, quiz re
  expect(widths.doc).toBeLessThanOrEqual(widths.vw);
  }finally{await context.close()}
 });
+
+
+test('Stitch home shows real lesson progress, resumes the next chapter and resets local demo progress', async ({ page }) => {
+ await page.addInitScript(()=>{window.confirm=()=>true;});
+ await page.goto('/');
+ await expect(page.locator('#s3HomeJourney')).toBeVisible();
+ await expect(page.locator('#s3HomeProgressText')).toHaveText('0 of 2 lessons complete');
+ await expect(page.locator('#s3HomeProgressBar')).toHaveCSS('width','0px');
+ await page.locator('#s3Open1').click();
+ await page.locator('#s3Finish').click();
+ await page.locator('#s3Back').click();
+ await expect(page.locator('#s3HomeProgressText')).toHaveText('1 of 2 lessons complete');
+ await expect(page.locator('#s3HomeProgressBar')).not.toHaveCSS('width','0px');
+ await page.locator('#s3ResumeLesson').click();
+ await expect(page.locator('#s3Title')).toContainText('How plants make their food');
+ await page.locator('#s3Back').click();
+ await page.locator('#s3ResetProgress').click();
+ await expect(page.locator('#s3HomeProgressText')).toHaveText('0 of 2 lessons complete');
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('agyan-s3-progress'))).toBeNull();
+ await page.locator('#language').click();
+ await expect(page.locator('#s3HomeProgressText')).toContainText('0 / 2 पाठ पूरे');
+ await expect(page.locator('#s3ResumeLesson')).toContainText('पढ़ना जारी रखें');
+});
