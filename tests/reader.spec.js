@@ -240,3 +240,27 @@ test('published reader account controls switch between English and Hindi', async
   await expect(page.locator('#signInBtn')).toHaveText('साइन इन');
   await expect(page.locator('#backendBooksTitle')).toContainText('प्रकाशित किताबें');
 });
+
+
+test('mobile touch emulation can open, answer and return from a lesson', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.locator('#s3Open1').tap();
+  await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
+  await page.locator('input[name="s3q1"][value="1"]').tap();
+  await page.locator('input[name="s3q2"][value="1"]').tap();
+  await page.locator('input[name="s3q3"][value="1"]').tap();
+  await page.locator('#s3Check').tap();
+  await expect(page.locator('#s3QuizResult')).toContainText('3/3');
+  const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  await page.locator('#s3Back').tap();
+  await expect(page.locator('#stage3Library')).toBeVisible();
+  await context.close();
+});
