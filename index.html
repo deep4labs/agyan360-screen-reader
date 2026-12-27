@@ -117,6 +117,7 @@ const content=[
 const second={en:{title:"Focus & Study Habits",chapter:"Make focus easier to begin",pages:[["Shrink the first step","Instead of promising to study for two hours, decide to work on one question or one page for ten minutes. A small starting target reduces resistance and helps you build momentum."],["Remove one distraction","Put your phone out of reach, close unrelated tabs, and keep only the material needed for this session. You do not need a perfect environment; remove the most tempting interruption first."],["Review what worked","At the end, note what you completed and what interrupted you. Use that information to make the next session easier. A realistic routine is more useful than an ambitious plan you cannot repeat."]]},hi:{title:"फोकस और पढ़ाई की आदतें",chapter:"ध्यान लगाना आसान बनाएं",pages:[["पहला कदम छोटा रखें","दो घंटे पढ़ने का वादा करने के बजाय एक सवाल या एक पेज पर दस मिनट काम करने का लक्ष्य रखें। छोटा लक्ष्य शुरुआत की झिझक कम करता है और गति बनाने में मदद करता है।"],["एक बाधा हटाएं","फोन को दूर रखें, गैर जरूरी टैब बंद करें और केवल जरूरी सामग्री सामने रखें। माहौल बिल्कुल सही होना जरूरी नहीं; पहले सबसे बड़ी distraction हटाएं।"],["देखें क्या काम आया","अंत में लिखें कि आपने क्या पूरा किया और किस चीज ने ध्यान भटकाया। अगले session को आसान बनाने के लिए इसी जानकारी का उपयोग करें। ऐसी routine बेहतर है जिसे आप लगातार निभा सकें।"]]}};let book=0,page=0,lang="en",timerId=null,remaining=20;
 const $=id=>document.getElementById(id);
 function bookData(){return book===0?content[0][lang]:second[lang]}let activeUtterance=null;
+let speechRequestId=0;
 function preferredVoice(language){
  const voices=window.speechSynthesis.getVoices();
  const matches=voices.filter(v=>v.lang.toLowerCase().startsWith(language==="hi"?"hi":"en"));
@@ -132,7 +133,9 @@ function preferredVoice(language){
 function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{}){
  if(!("speechSynthesis" in window))return false;
  const synth=window.speechSynthesis;synth.cancel();
+ const requestId=++speechRequestId;
  const run=()=>{
+  if(requestId!==speechRequestId)return;
   const voice=preferredVoice(language);
   const sentences=(String(text).match(/[^।.!?]+[।.!?]*/g)||[String(text)]).map(x=>x.trim()).filter(Boolean);
   if(!sentences.length){onDone();return;}
@@ -159,7 +162,7 @@ function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{}){
  }
  return true;
 }
-function stopAudio(){if("speechSynthesis" in window){window.speechSynthesis.cancel()}activeUtterance=null;$("audioPause").disabled=true;$("audioStop").disabled=true;$("audioPlay").disabled=false;$("audioPause").textContent=lang==="hi"?"रोकें":"Pause";$("audioStatus").textContent=lang==="hi"?"ऑडियो बंद है":"Audio stopped"}
+function stopAudio(){speechRequestId++;if("speechSynthesis" in window){window.speechSynthesis.cancel()}activeUtterance=null;$("audioPause").disabled=true;$("audioStop").disabled=true;$("audioPlay").disabled=false;$("audioPause").textContent=lang==="hi"?"रोकें":"Pause";$("audioStatus").textContent=lang==="hi"?"ऑडियो बंद है":"Audio stopped"}
 function speakCurrentPage(){
  if(!("speechSynthesis" in window)){$("audioStatus").textContent=lang==="hi"?"इस ब्राउज़र में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।":"Text-to-speech is not supported in this browser.";return}
  stopAudio();const d=bookData(),p=d.pages[page];const textToRead=p[0]+". "+p[1];activeUtterance={};
