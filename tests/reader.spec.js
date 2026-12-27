@@ -279,3 +279,210 @@ test('mobile touch emulation can open, answer and return from a lesson', async (
   await expect(page.locator('#stage3Library')).toBeVisible();
   await context.close();
 });
+
+test('Stage 3 bilingual lesson audio and journey are usable at 390px; speech is mocked', async ({ browser }) => {
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ try {
+ await page.addInitScript(()=>{
+  class MockUtterance{constructor(text){this.text=text}}
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
+  Object.defineProperty(window,'speechSynthesis',{value:{
+   getVoices(){return [{lang:'en-IN',name:'English basic',localService:true},{lang:'en-IN',name:'English Natural Female',localService:true},{lang:'hi-IN',name:'Hindi basic',localService:true},{lang:'hi-IN',name:'Swara Natural',localService:true}]},
+   speak(u){window.__lessonAudio={text:u.text,lang:u.lang,rate:u.rate,pitch:u.pitch,voice:u.voice?.name};window.__lessonCurrent=u;(window.__lessonSentences??=[]).push(window.__lessonAudio);},
+   cancel(){window.__lessonCancelled=(window.__lessonCancelled||0)+1},
+   pause(){window.__lessonPaused=true},resume(){window.__lessonPaused=false}
+  },configurable:true});
+ });
+ await page.goto('/');
+ await page.locator('#s3Open1').click();
+ await expect(page.locator('#s3AudioPlay')).toBeVisible();
+ await expect(page.locator('#s3Journey button')).toHaveCount(5);
+ await expect(page.locator('#s3Journey')).toContainText('Try Yourself');
+ await page.locator('#s3TryInput').fill('Private sample input that should not be spoken');
+ await page.locator('#s3AudioSpeed').selectOption('1.25');
+ await page.locator('#s3AudioPlay').click();
+ const en=await page.evaluate(()=>{window.__lessonCurrent.onend();return window.__lessonAudio;});
+ expect(en.lang).toBe('en-IN');expect(en.rate).toBe(1.25);expect(en.pitch).toBe(1.04);expect(en.voice).toBe('English Natural Female');expect(en.text).toContain('A real classroom problem');expect(en.text).not.toContain('Private sample input');
+ await page.locator('#s3AudioPause').click();
+ await expect(page.locator('#s3AudioPause')).toHaveText('Resume');
+ await page.locator('#s3AudioPause').click();
+ // Exercise the complete authored narration queue; no typed prompt can reach speech.
+ const spoken=await page.evaluate(()=>{for(let i=0;i<100;i++){const u=window.__lessonCurrent,before=window.__lessonSentences.length;u.onend();if(window.__lessonSentences.length===before)break;}return window.__lessonSentences.map(x=>x.text).join(' ');});
+ expect(spoken).toContain('A real classroom problem');expect(spoken).not.toContain('Private sample input');
+ await expect(page.locator('#s3AudioPlay')).toBeEnabled();
+ await page.locator('#s3AudioPlay').click();
+ await page.evaluate(()=>{window.__staleLessonUtterance=window.__lessonCurrent});
+ await page.locator('#language').click();
+ await expect(page.locator('#s3AudioPlay')).toContainText('पाठ सुनें');
+ await expect(page.locator('#s3Journey')).toContainText('खुद आजमाएं');
+ await expect(page.locator('#s3AudioPlay')).toBeEnabled();
+ await page.locator('#s3AudioPlay').click();
+ const hindi=await page.evaluate(()=>{const count=window.__lessonSentences.length;window.__staleLessonUtterance.onend();return {utterance:window.__lessonAudio,unchanged:count===window.__lessonSentences.length};});
+ expect(hindi.utterance.lang).toBe('hi-IN');expect(hindi.utterance.voice).toBe('Swara Natural');expect(hindi.utterance.pitch).toBe(1.12);expect(hindi.unchanged).toBe(true);
+ await page.locator('#s3AudioStop').click();
+ await expect(page.locator('#s3AudioStatus')).toContainText('बंद');
+ await page.locator('#s3Back').click();
+ await page.locator('#s3Open2').click();
+ await expect(page.locator('#s3Journey button')).toHaveCount(4);
+ await expect(page.locator('#s3AudioPlay')).toBeVisible();
+ await page.locator('#s3AudioPlay').click();
+ const science=await page.evaluate(()=>{const first=window.__lessonSentences.length-1;for(let i=0;i<100;i++){const before=window.__lessonSentences.length;window.__lessonCurrent.onend();if(window.__lessonSentences.length===before)break;}return window.__lessonSentences.slice(first).map(x=>x.text).join(' ');});expect(science).toContain('प्रकाश संश्लेषण');
+ await page.locator('#s3Back').click();
+ await expect(page.locator('#s3AudioBar')).toBeHidden();
+ await expect(page.locator('#stage3Library')).toBeVisible();
+ const widths=await page.evaluate(()=>({vw:innerWidth,doc:document.documentElement.scrollWidth}));
+ expect(widths.doc).toBeLessThanOrEqual(widths.vw);
+ } finally {await context.close()}
+});
+
+test('Stitch-inspired slide mode: real navigation, authored comparisons, quiz result and next chapter retain state', async ({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ try{
+ await page.goto('/');
+ await page.locator('#s3Open1').click();
+ await page.locator('#s3SlideToggle').click();
+ await expect(page.locator('#s3SlideStatus')).toContainText('1/6');
+ await expect(page.locator('#s3Dynamic > :visible')).toHaveCount(1);
+ await expect(page.locator('#s3SlidePrev')).toBeDisabled();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3Dynamic > :visible')).toContainText('A simple prompt formula');
+ await page.locator('#s3Journey button').nth(2).click();
+ await expect(page.locator('#s3SlideStatus')).toContainText('3/6');
+ await page.locator('#s3BeforeExample summary').click();
+ await expect(page.locator('#s3BeforeExample p')).toContainText('not live AI');
+ await page.locator('#s3AfterExample summary').click();
+ await expect(page.locator('#s3AfterExample p')).toContainText('tiny kitchens');
+ await page.locator('#language').click();
+ await expect(page.locator('#s3SlideStatus')).toContainText('3/6');
+ await expect(page.locator('#s3AfterExample')).toHaveAttribute('open','');
+ await expect(page.locator('#s3AfterExample p')).toContainText('क्लोरोफिल');
+ await page.locator('#s3SlideNext').click();
+ await page.locator('#s3TryInput').fill('my sample prompt');
+ await page.locator('#s3Reveal').click();
+ await page.locator('#s3SlidePrev').click();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3TryInput')).toHaveValue('my sample prompt');
+ await expect(page.locator('#s3Sample')).toBeVisible();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3SlideNext')).toBeDisabled();
+ await page.locator('input[name="s3q1"][value="1"]').check();
+ await page.locator('input[name="s3q2"][value="0"]').check();
+ await page.locator('input[name="s3q3"][value="1"]').check();
+ await page.locator('#s3Check').click();
+ await expect(page.locator('#s3QuizResult')).toContainText('2/3');
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3SlideResult')).toBeVisible();
+ await expect(page.locator('#s3SlideResult')).toContainText('2/3');
+ await expect(page.locator('#s3SlideStatus')).toContainText('6/6');
+ await page.locator('#s3SlidePrev').click();
+ await page.locator('input[name="s3q2"][value="1"]').check();
+ await expect(page.locator('#s3SlideNext')).toBeDisabled();
+ await expect(page.locator('#s3QuizResult')).toBeEmpty();
+ await page.locator('input[name="s3q2"][value="0"]').check();
+ await page.locator('#s3Check').click();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3SlideResult')).toContainText('2/3');
+ await page.screenshot({path:'test-results/visual-mobile-slides-result.png',fullPage:true});
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3Title')).toContainText('पौधे');
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('.s3diagram')).toBeVisible();
+ await expect(page.locator('.s3diagram')).toContainText('कच्चा माल');
+ await page.locator('#s3SlideToggle').click();
+ await expect(page.locator('#s3Dynamic > :visible')).toHaveCount(5);
+ await page.locator('#s3Back').click();
+ await page.locator('#s3Open1').click();
+ await expect(page.locator('#s3TryInput')).toHaveValue('my sample prompt');
+ await expect(page.locator('#s3QuizResult')).toContainText('2/3');
+ await expect(page.locator('#s3Sample')).toBeVisible();
+ const widths=await page.evaluate(()=>({vw:innerWidth,doc:document.documentElement.scrollWidth}));
+ expect(widths.doc).toBeLessThanOrEqual(widths.vw);
+ }finally{await context.close()}
+});
+
+
+test('Stitch home shows real lesson progress, resumes the next chapter and resets local demo progress', async ({ page }) => {
+ await page.addInitScript(()=>{window.confirm=()=>true;});
+ await page.goto('/');
+ await expect(page.locator('#s3HomeJourney')).toBeVisible();
+ await expect(page.locator('#s3HomeProgressText')).toHaveText('0 of 2 lessons complete');
+ await expect(page.locator('#s3HomeProgressBar')).toHaveCSS('width','0px');
+ await page.locator('#s3Open1').click();
+ await page.locator('#s3Finish').click();
+ await page.locator('#s3Back').click();
+ await expect(page.locator('#s3HomeProgressText')).toHaveText('1 of 2 lessons complete');
+ await expect(page.locator('#s3HomeProgressBar')).not.toHaveCSS('width','0px');
+ await page.locator('#s3ResumeLesson').click();
+ await expect(page.locator('#s3Title')).toContainText('How plants make their food');
+ await page.locator('#s3Back').click();
+ await page.locator('#s3ResetProgress').click();
+ await expect(page.locator('#s3HomeProgressText')).toHaveText('0 of 2 lessons complete');
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('agyan-s3-progress'))).toBeNull();
+ await page.locator('#language').click();
+ await expect(page.locator('#s3HomeProgressText')).toContainText('0 / 2 पाठ पूरे');
+ await expect(page.locator('#s3ResumeLesson')).toContainText('पढ़ना जारी रखें');
+});
+
+test('Stitch editorial artwork, slide entry, prompt chips and actual per-answer result work on mobile', async ({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ try{
+ await page.goto('/');
+ await expect(page.locator('#s3HomeArt1 svg')).toBeVisible();
+ await expect(page.locator('#s3HomeArt2 svg')).toBeVisible();
+ await expect(page.locator('#s3HomeArt1 svg')).toHaveAttribute('aria-label',/teacher and two pupils/);
+ await expect(page.locator('#s3HomeArt2 svg')).toHaveAttribute('aria-label',/green plant/);
+ await page.screenshot({path:'test-results/visual-editorial-home-mobile.png',fullPage:true});
+ await page.locator('#s3StartSlides1').click();
+ await expect(page.locator('#s3SlideToggle')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#s3Dynamic .s3lessonart svg')).toBeVisible();
+ await page.screenshot({path:'test-results/visual-editorial-story-mobile.png',fullPage:true});
+ await page.locator('#s3Journey button').nth(3).click();
+ const editor=page.locator('#s3TryInput');await editor.fill('Explain the water cycle.');
+ await page.getByRole('button',{name:'Audience',exact:true}).click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students.');
+ await page.getByRole('button',{name:'Audience',exact:true}).click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students.');
+ await page.locator('#language').click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students.');
+ await page.getByRole('button',{name:'भाषा',exact:true}).click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students. आसान हिंदी में।');
+ await page.screenshot({path:'test-results/visual-editorial-prompt-mobile.png',fullPage:true});
+ await page.locator('#s3SlideNext').click();
+ await page.locator('input[name="s3q1"][value="1"]').check();await page.locator('input[name="s3q2"][value="0"]').check();await page.locator('input[name="s3q3"][value="1"]').check();
+ await page.locator('#s3Check').click();await page.locator('#s3SlideNext').click();
+ await expect(page.locator('.s3resultbadge')).toHaveText('2/3');
+ await expect(page.locator('.s3answerlist li[data-correct="true"]')).toHaveCount(2);
+ await expect(page.locator('.s3answerlist li[data-correct="false"]')).toHaveCount(1);
+ await expect(page.locator('#s3ResourcesInline')).toContainText('जांच के बाद');
+ await page.screenshot({path:'test-results/visual-editorial-result-mobile.png',fullPage:true});
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('.s3lessonart svg')).toHaveAttribute('aria-label',/पौधा/);
+ await page.screenshot({path:'test-results/visual-editorial-science-mobile.png',fullPage:true});
+ const widths=await page.evaluate(()=>({vw:innerWidth,doc:document.documentElement.scrollWidth}));
+ expect(widths.doc).toBeLessThanOrEqual(widths.vw);
+ }finally{await context.close()}
+});
+
+test('teacher voice shares sentence pacing and cancels delayed voice loading on navigation',async({page})=>{
+ await page.addInitScript(()=>{
+  class MockUtterance{constructor(text){this.text=text}}
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
+  const voices=[],listeners=new Set();window.__voiceList=voices;window.__spoken=[];
+  Object.defineProperty(window,'speechSynthesis',{value:{paused:false,getVoices(){return voices},
+   speak(u){window.__spoken.push(u);window.__current=u},cancel(){},pause(){this.paused=true},resume(){this.paused=false},
+   addEventListener(name,fn){if(name==='voiceschanged')listeners.add(fn)},removeEventListener(name,fn){listeners.delete(fn)}
+  },configurable:true});window.__loadVoices=()=>{voices.push({lang:'hi-IN',name:'Swara Natural',localService:true});for(const fn of [...listeners])fn()};
+ });
+ await page.goto('/');await page.locator('#language').click();await page.locator('#openBook').click();await page.locator('#audioPlay').click();
+ await page.locator('#audioStop').click();
+ await page.evaluate(()=>window.__loadVoices());expect(await page.evaluate(()=>window.__spoken.length)).toBe(0);
+ await page.locator('#audioPlay').click();
+ const first=await page.evaluate(()=>({text:window.__current.text,lang:window.__current.lang,voice:window.__current.voice.name,pitch:window.__current.pitch}));
+ expect(first.lang).toBe('hi-IN');expect(first.voice).toBe('Swara Natural');expect(first.pitch).toBe(1.12);
+ await page.evaluate(()=>window.__current.onend());expect(await page.evaluate(()=>window.__spoken.length)).toBe(2);
+ await page.evaluate(()=>{window.__stale=window.__current});await page.locator('#audioStop').click();
+ await page.evaluate(()=>window.__stale.onend());expect(await page.evaluate(()=>window.__spoken.length)).toBe(2);
+});
