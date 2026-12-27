@@ -93,6 +93,8 @@ test('Stage 3 prompt lesson supports practice, sample reveal, scoring and saved 
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('agyan-s3-progress')))).toMatchObject({1:true});
   await page.locator('#s3Back').click();
   await expect(page.locator('#s3Progress1')).toContainText('Completed');
+  await page.reload();
+  await expect(page.locator('#s3Progress1')).toContainText('Completed');
 });
 
 test('Stage 3 photosynthesis lesson scores two MCQs and explains the science', async ({ page }) => {
@@ -189,4 +191,15 @@ test('published book catalog is public but chapter pages and daily unlock are no
 
   const unlockResponse = await request.post(`${base}/rest/v1/rpc/unlock_daily_chapter`, { headers, data: { p_chapter_id: chapters[0].id } });
   expect(unlockResponse.ok()).toBeFalsy();
+});
+
+
+test('main navigation keeps unfinished areas clearly disabled', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#navHome')).toBeEnabled();
+  await expect(page.locator('#navBooks')).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Explore/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Profile/ })).toBeDisabled();
+  await page.locator('#navBooks').click();
+  await expect(page.locator('#stage3Library')).toBeInViewport();
 });
