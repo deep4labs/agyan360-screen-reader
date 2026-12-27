@@ -769,23 +769,25 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  if(!free){
   const hero=document.querySelector(".hero"),link=document.getElementById("freeBookLink"),top=document.querySelector(".topline"),language=document.getElementById("language");
   if(hero&&link&&top&&language){
-   const actions=create("div","stitch-head-actions"),account=button("","Sign in",()=>{const panel=document.getElementById("accountPanel");if(panel?.classList.contains("hide")){document.getElementById("s3Back")?.click();document.getElementById("back")?.click()}scroll(panel);document.getElementById("authEmail")?.focus({preventScroll:true})});account.id="stitchSignIn";language.before(actions);actions.append(account,language);
+   const actions=create("div","stitch-head-actions"),account=button("","Sign in",()=>{const panel=document.getElementById("accountPanel");if(document.body.classList.contains("lesson-open"))document.getElementById("s3Back")?.click();if(document.body.classList.contains("reader-open"))document.getElementById("back")?.click();closeBook();document.body.classList.add("stitch-account-open");window.scrollTo({top:0,behavior:"auto"});document.getElementById("authEmail")?.focus({preventScroll:true})});account.id="stitchSignIn";language.before(actions);actions.append(account,language);
    const photo=img("stitch-hero-photo",teacher,"Illustration of an Indian teacher using a tablet in a classroom");photo.decoding="async";
    const meta=create("div","stitch-meta"),pill=create("span","stitch-pill","Free book available"),metaText=create("span","","3 chapters • Hinglish");meta.append(pill,metaText);
    const card=create("article","stitch-card"),info=create("div",""),edition=create("div","stitch-edition","TEACHERS EDITION"),name=create("h2","",title),desc=create("p","","Practical AI tools for classroom activities, quizzes and visual lessons."),full=create("div","stitch-full");
    info.append(edition,name,desc);card.append(img("stitch-cover",cover,"AI se Class Interesting Banao book cover"),info,full);full.append(link);
    const overview=create("section","stitch-overview");overview.id="stitchBook";overview.hidden=true;
-   const close=button("secondary","← Home",()=>{overview.hidden=true;showChapters.setAttribute("aria-expanded","false");scroll(card);showChapters.focus({preventScroll:true})});
+   const closeBook=()=>{overview.hidden=true;document.body.classList.remove("stitch-book-open");showChapters.setAttribute("aria-expanded","false");};
+   const close=button("secondary","← Home",()=>{closeBook();window.scrollTo({top:0,behavior:"auto"});showChapters.focus({preventScroll:true})});
    const row=create("div","stitch-book-row"),rowText=create("div",""),label=create("span","stitch-pill","Free e-book"),bookTitle=create("h2","",title),bookMeta=create("p","","3 chapters • Read & Listen");rowText.append(label,bookTitle,bookMeta);row.append(img("",cover,"Free e-book cover"),rowText);
    const guide=create("div","stitch-guide"),guideHead=create("div","stitch-guide-head"),guideName=create("strong","","अGyan360 Teacher Guide"),guideCopy=create("p","","Discover classroom activities, quizzes and visual lessons with three practical chapters. No login required.");guideHead.append(img("stitch-avatar",teacher,"Teacher illustration"),guideName);guide.append(guideHead,guideCopy);
    const list=create("div","stitch-chapter-list"),listTitle=create("h3","","Chapters");chapterTitles.forEach((name,i)=>{const a=create("a","");a.href="?free=1#free-chapter-"+(i+1);const text=create("div","");text.append(create("small","","Chapter "+(i+1)),create("strong","",name));a.append(text,create("span","","→"));list.append(a)});
    overview.append(close,row,guide,listTitle,list);
-   const showChapters=button("","View chapters",()=>{overview.hidden=false;showChapters.setAttribute("aria-expanded","true");scroll(overview);close.focus({preventScroll:true})});showChapters.setAttribute("aria-controls","stitchBook");showChapters.setAttribute("aria-expanded","false");full.append(showChapters);
+   const showChapters=button("","View chapters",()=>{document.body.classList.remove("stitch-account-open");overview.hidden=false;document.body.classList.add("stitch-book-open");showChapters.setAttribute("aria-expanded","true");window.scrollTo({top:0,behavior:"auto"});close.focus({preventScroll:true})});showChapters.setAttribute("aria-controls","stitchBook");showChapters.setAttribute("aria-expanded","false");full.append(showChapters);
    const shortcuts=create("div","stitch-shortcuts"),library=button("","",()=>scroll(document.querySelector("#library"))),reader=button("","",()=>{location.href="?free=1"});library.append(create("small","","LIBRARY"),create("span","","My Books →"));reader.append(create("small","","READ & LISTEN"),create("span","","Free book →"));shortcuts.append(library,reader);
    hero.prepend(photo,meta,card);hero.append(shortcuts,overview);
-   const panel=document.querySelector("#accountPanel"),auth=create("div","stitch-auth-guide");auth.append(img("stitch-avatar",teacher,"Teacher illustration"),create("span","","अGyan360 • Smart Reader"));panel?.prepend(auth);
-   function copy(){account.textContent=t("Sign in","साइन इन");pill.textContent=t("Free book available","फ्री किताब उपलब्ध");metaText.textContent=t("3 chapters • Hinglish","3 अध्याय • Hinglish");desc.textContent=t("Practical AI tools for classroom activities, quizzes and visual lessons.","क्लास एक्टिविटी, क्विज और विजुअल लेसन के लिए AI टूल्स।");showChapters.textContent=t("View chapters","अध्याय देखें");close.textContent=t("← Home","← होम");listTitle.textContent=t("Chapters","अध्याय");library.lastElementChild.textContent=t("My Books →","मेरी किताबें →");reader.lastElementChild.textContent=t("Free book →","फ्री किताब →");}
-   language.addEventListener("click",()=>setTimeout(copy,0));copy();
+   const panel=document.querySelector("#accountPanel"),auth=create("div","stitch-auth-guide");auth.append(img("stitch-avatar",teacher,"Teacher illustration"),create("span","","अGyan360 • Smart Reader"));panel?.prepend(auth);const backAccount=button("secondary stitch-auth-back","← Home",()=>{document.body.classList.remove("stitch-account-open");window.scrollTo({top:0,behavior:"auto"});account.focus({preventScroll:true})});panel?.prepend(backAccount);
+   ["navHome","navBooks"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>{closeBook();document.body.classList.remove("stitch-account-open")},true));
+   function copy(){backAccount.textContent=t("← Home","← होम");account.textContent=t("Sign in","साइन इन");pill.textContent=t("Free book available","फ्री किताब उपलब्ध");metaText.textContent=t("3 chapters • Hinglish","3 अध्याय • Hinglish");desc.textContent=t("Practical AI tools for classroom activities, quizzes and visual lessons.","क्लास एक्टिविटी, क्विज और विजुअल लेसन के लिए AI टूल्स।");showChapters.textContent=t("View chapters","अध्याय देखें");close.textContent=t("← Home","← होम");listTitle.textContent=t("Chapters","अध्याय");library.lastElementChild.textContent=t("My Books →","मेरी किताबें →");reader.lastElementChild.textContent=t("Free book →","फ्री किताब →");}
+   language.addEventListener("click",copy);copy();
    if(location.hash==="#stitchBook")showChapters.click();
   }
   return;
@@ -793,18 +795,40 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  const root=document.getElementById("freeBookReader"),wrap=root?.querySelector(".free-content");if(!wrap)return;
  const home=wrap.querySelector("a"),head=create("div","stitch-reader-top"),brand=create("span","","अGyan360 • Read & Listen"),books=create("a","","Chapters");books.href="./#stitchBook";if(home){home.before(head);head.append(home,brand,books)}
  let jumpDone=false;
+ const follow=document.getElementById("freeFollow"), hint=wrap.querySelector(".free-follow-hint");
+ if(hint)hint.textContent="Scroll manually to stop following. Device narration highlights exact speech chunks. Recorded audio uses approximate reading position.";
+ let activeRecorded=null,recordedMarker=null;
+ function clearRecorded(){recordedMarker?.classList.remove("stitch-recorded-active");recordedMarker=null}
+ function recordingPosition(a,n){
+   if(a.paused||a.ended||!follow?.checked||!Number.isFinite(a.duration)||a.duration<=0){clearRecorded();return}
+   const h=document.getElementById("free-chapter-"+n);if(!h)return;
+   let node=h.nextElementSibling;const spans=[];
+   while(node&&!node.matches("h2")){if(node.classList.contains("free-page"))spans.push(...node.querySelectorAll(".free-speech-segment"));node=node.nextElementSibling}
+   if(!spans.length)return;const weights=spans.map(x=>Math.max(1,x.textContent.trim().length));let pos=Math.max(0,Math.min(0.9999,a.currentTime/a.duration))*weights.reduce((x,y)=>x+y,0);
+   let i=0;while(i<weights.length-1&&pos>=weights[i]){pos-=weights[i];i++}const target=spans[i];
+   if(target===recordedMarker)return;clearRecorded();recordedMarker=target;target.classList.add("stitch-recorded-active");target.scrollIntoView({block:"center",inline:"nearest",behavior:reduce()});
+ }
+ const manualRecorded=()=>{if(activeRecorded&&!activeRecorded.paused&&follow?.checked){follow.checked=false;follow.dispatchEvent(new Event("change",{bubbles:true}));clearRecorded()}};
+ root.addEventListener("wheel",manualRecorded,{passive:true});root.addEventListener("touchmove",manualRecorded,{passive:true});
+ root.addEventListener("keydown",e=>{if(["PageDown","PageUp","Home","End"].includes(e.key)||(["ArrowDown","ArrowUp"," "].includes(e.key)&&!e.target.closest("button,input,a,textarea,select,audio")))manualRecorded()});
+ follow?.addEventListener("change",()=>{if(!follow.checked)clearRecorded();else if(activeRecorded)recordingPosition(activeRecorded,activeRecorded.dataset.chapterAudio)});
  const wire=()=>{
   const headings=[...wrap.querySelectorAll("h2")],players=[...wrap.querySelectorAll("audio")];
   headings.forEach((h,i)=>{h.id="free-chapter-"+(i+1);h.dataset.chapter=String(i+1)});
+  [...wrap.querySelectorAll(".free-controls")].forEach(c=>{if(!c.hasAttribute("aria-label")){c.setAttribute("role","group");c.setAttribute("aria-label","Optional device voice");}});
   players.forEach((a)=>{
    if(a.dataset.stitchAudio)return; a.dataset.stitchAudio="1"; a.preload="metadata";
    const match=(a.getAttribute("src")||"").match(/ch(\d+)\.wav(?:\?|$)/);if(!match)return;
-   const key="agyan-free-audio-v1:"+match[1];
+   const key="agyan-free-audio-v1:"+match[1];a.dataset.chapterAudio=match[1];a.setAttribute("aria-label","Recorded narration, chapter "+match[1]);const recordingLabel=create("p","stitch-recorded-label","Recorded narration");a.before(recordingLabel);
+   a.addEventListener("play",()=>{activeRecorded=a;recordingPosition(a,match[1])});
+   a.addEventListener("timeupdate",()=>{if(activeRecorded===a)recordingPosition(a,match[1])});
+   a.addEventListener("pause",()=>{if(activeRecorded===a){activeRecorded=null;clearRecorded()}});
+   a.addEventListener("ended",()=>{if(activeRecorded===a){activeRecorded=null;clearRecorded()}});
    const get=()=>{try{return Number(localStorage.getItem(key)||0)}catch{return 0}};
-   const save=()=>{try{if(a.currentTime>=0&&a.currentTime<a.duration-1)localStorage.setItem(key,String(a.currentTime))}catch{}};
+   const save=()=>{try{if(a.currentTime>0.1&&a.currentTime<a.duration-1)localStorage.setItem(key,String(a.currentTime))}catch{}};
    const restore=()=>{const n=get();if(Number.isFinite(a.duration)&&n>1&&n<a.duration-1)a.currentTime=n};
    if(a.readyState>=1)restore();else a.addEventListener("loadedmetadata",restore,{once:true});
-   a.addEventListener("timeupdate",save);a.addEventListener("pause",save);a.addEventListener("ended",()=>{try{localStorage.removeItem(key)}catch{}});
+   a.addEventListener("timeupdate",save);a.addEventListener("pause",save);window.addEventListener("pagehide",save);a.addEventListener("ended",()=>{try{localStorage.removeItem(key)}catch{}});
   });
   if(!headings.length)return;
   // Insert one navigation bar after each chapter without replacing original audio controls or article text.
@@ -822,5 +846,44 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  new MutationObserver(wire).observe(wrap,{childList:true,subtree:true});wire();
 })();
 </script>
+
+<style id="stitch-mobile-polish">
+/* Compact first view. Preserve existing learning headline for screen readers, no duplicate visual hero. */
+.hero>small,.hero>h1,.hero>p{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+.top{padding-top:10px}.hero{margin-top:13px;gap:9px}.stitch-hero-photo{height:clamp(155px,47vw,300px)}.stitch-card{margin-top:4px}.stitch-shortcuts button{min-height:64px}.stitch-shortcuts small{line-height:1.2}
+@media(min-width:900px){.hero{grid-template-columns:1fr 1fr;align-items:center}.hero .stitch-hero-photo{grid-column:1;grid-row:1/3;height:300px}.hero .stitch-meta,.hero .stitch-card{grid-column:2;grid-row:auto}.hero .stitch-shortcuts{grid-column:1/-1}.hero .stitch-overview{grid-column:1/-1}}
+@media(max-width:480px){.top{padding:9px 16px 16px}.stitch-hero-photo{height:clamp(153px,44vw,190px)}.stitch-card{padding:16px}.stitch-card .stitch-cover{width:88px}.stitch-card{grid-template-columns:88px minmax(0,1fr)}.stitch-shortcuts{gap:9px}.stitch-shortcuts button{min-height:64px;padding:10px 12px}.stitch-card .stitch-full{gap:7px}.bottom button{padding:5px 7px;font-size:11px}}
+/* Real focus screens backed by the existing elements. */
+body.stitch-book-open .hero{display:block;max-width:720px}
+body.stitch-book-open .hero>:not(.stitch-overview){display:none!important}
+body.stitch-book-open .hero .stitch-overview{display:block!important;margin:4px auto 0;border-radius:18px}
+body.stitch-book-open main.wrap{display:none}body.stitch-book-open .bottom{display:none}
+body.stitch-book-open .stitch-book-row{padding-top:12px}
+body.stitch-book-open .stitch-guide{margin-top:18px}
+body.stitch-account-open .hero{display:none!important}
+body.stitch-account-open .wrap{max-width:540px;margin:24px auto 0;padding:0 18px 60px}
+body.stitch-account-open .wrap>:not(#accountPanel){display:none!important}
+body.stitch-account-open #accountPanel{margin-top:0!important;padding:22px!important;box-shadow:0 6px 22px #17233c08}
+body.stitch-account-open .bottom{display:none}
+.stitch-auth-back{display:none}
+body.stitch-account-open .stitch-auth-back{display:inline-block;margin-bottom:18px}
+body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body.stitch-account-open #authForm #signUpBtn{width:100%;min-height:44px}
+/* First-class recorded audio, clear optional device reading. */
+#freeBookReader .stitch-reader-top{position:sticky;top:0;z-index:4;min-height:56px;background:#fbf9f5;padding-top:0;border-bottom:1px solid var(--line)}
+#freeBookReader .stitch-reader-top a{font-size:12px;white-space:nowrap;padding:8px 9px}
+#freeBookReader .stitch-reader-top span{line-height:1.2;font-size:11px}
+#freeBookReader .free-follow{top:56px;z-index:3;margin:4px 0;font-size:14px}
+#freeBookReader .free-follow-hint{font-size:12px;line-height:1.3}
+#freeBookReader h2{scroll-margin-top:116px}
+#freeBookReader .stitch-recorded-label{font-family:system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.3px;color:#6d28d9;margin:5px 0}
+#freeBookReader audio{height:56px!important;margin-top:4px!important}
+#freeBookReader .free-controls{position:relative;background:#fbf9f5;border-style:dashed;padding:28px 10px 10px;margin-bottom:13px}
+#freeBookReader .free-controls:before{content:"OPTIONAL DEVICE VOICE";position:absolute;top:7px;left:11px;color:#64615e;font:600 10px/1.3 system-ui;letter-spacing:.5px}
+#freeBookReader .free-controls button{font-size:12px;padding:9px 10px;min-height:44px}
+#freeBookReader .free-controls button:first-child{background:#efe6fb;color:#4d2098}
+#freeBookReader .stitch-recorded-active{background:#fff0c5;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#freeBookReader .stitch-reader-nav button{min-height:48px;font-size:13px}
+@media(max-width:380px){#freeBookReader{padding:8px 12px 48px}#freeBookReader .stitch-reader-top a{font-size:11px;padding:8px 6px}#freeBookReader .stitch-reader-top span{font-size:10px}#freeBookReader .free-follow{font-size:13px}}
+</style>
 
 </body></html>
