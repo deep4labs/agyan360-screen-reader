@@ -727,7 +727,6 @@ new MutationObserver(() => {
       document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
     };
     b.parentElement.before(audio);
-    b.parentElement.style.display = "none";
   });
 }).observe(document.body, { childList: true, subtree: true });
 </script>
