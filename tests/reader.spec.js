@@ -25,6 +25,8 @@ test('opens a book and supports manual page navigation', async ({ page }) => {
 
   await page.locator('#back').click();
   await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#stage3Library')).toBeVisible();
+  await expect(page.locator('#accountPanel')).toBeVisible();
 });
 
 test('shows the timer warning without automatically advancing', async ({ page }) => {
@@ -74,6 +76,7 @@ test('provides page read-aloud controls and speaks the current page', async ({ p
 test('Stage 3 prompt lesson supports practice, sample reveal, scoring and saved progress', async ({ page }) => {
   await page.goto('/');
   await page.locator('#s3Open1').click();
+  await expect(page.locator('#accountPanel')).toBeHidden();
   await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
   await expect(page.locator('#s3Title')).toContainText('Get better answers from ChatGPT');
   await expect(page.locator('#s3TryInput')).toBeVisible();
