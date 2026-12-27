@@ -731,4 +731,54 @@ new MutationObserver(() => {
   });
 }).observe(document.body, { childList: true, subtree: true });
 </script>
+
+<script>
+// Optional free-book statistics; no identifiers or events before adult opt-in.
+(() => {
+  if (new URLSearchParams(location.search).get("free") !== "1") return;
+  const wrap = document.querySelector("#freeBookReader .free-content");
+  if (!wrap) return;
+  const day = () => new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const storageKey = "agyan360-reader-stats-day-v1";
+  const endpoint = "https://vzaomlrebciotqabwzja.supabase.co/rest/v1/reader_stats";
+  const key = "sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO";
+  let visitor = null, enabled = false, visitorDay = null;
+  const label = document.createElement("label");
+  label.style.cssText = "display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;color:#43516a;margin:12px 0";
+  const consent = document.createElement("input");
+  consent.type = "checkbox"; consent.checked = false;
+  label.append(consent, document.createTextNode(" Optional (18+): share book opens and chapter audio starts using a random daily browser ID. No name or email. Reading and audio work without this."));
+  wrap.prepend(label);
+  const idForToday = () => {
+    const today=day();
+    let saved=null;
+    try { saved=JSON.parse(localStorage.getItem(storageKey)||"null"); } catch {}
+    if(saved?.day===today && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.id))return saved.id;
+    const id=crypto.randomUUID();
+    try { localStorage.setItem(storageKey,JSON.stringify({day:today,id})); } catch {}
+    return id;
+  };
+  const log = event => {
+    if(!enabled||!visitor)return;
+    try { if(visitorDay!==day()){visitor=idForToday();visitorDay=day();} fetch(endpoint,{method:"POST",headers:{apikey:key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({visitor,event})}).catch(()=>{}); } catch {}
+  };
+  let pending = new WeakSet();
+  consent.addEventListener("change",()=>{
+    if(consent.checked){
+      try{visitor=idForToday();visitorDay=day();enabled=true;log("open");}catch{consent.checked=false;enabled=false;visitor=null;}
+    }else{enabled=false;visitor=null;visitorDay=null;pending=new WeakSet();try{localStorage.removeItem(storageKey);}catch{}}
+  });
+  document.addEventListener("play",e=>{if(enabled&&e.target instanceof HTMLAudioElement&&wrap.contains(e.target))pending.add(e.target);},true);
+  document.addEventListener("playing",e=>{
+    const audio=e.target;
+    if(!enabled||!(audio instanceof HTMLAudioElement)||!wrap.contains(audio)||!pending.has(audio))return;
+    pending.delete(audio);
+    try{
+      const url=new URL(audio.currentSrc||audio.src,location.href);
+      const match=url.origin===location.origin&&url.pathname.match(/\/audio\/ch([123])\.wav$/);
+      if(match)log("play_ch"+match[1]);
+    }catch{}
+  },true);
+})();
+</script>
 </body></html>
