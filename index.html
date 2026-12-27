@@ -45,6 +45,14 @@ body.lesson-open .bottom,body.reader-open .bottom{display:none}
  .s3actions button{flex:1 1 100%}
  .bottom{gap:8px;font-size:11px}
 }
+/* Stitch handoff: prominent reader controls, compact journey and accessible steps. */
+.s3journey{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.s3journey button{min-height:44px;flex:1 1 auto;background:#e9efff;color:var(--navy);font-size:13px;padding:8px 10px;border-radius:10px}
+.s3journey button:first-child{background:var(--blue);color:white}
+.s3audio{background:#f0f5ff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.s3audio button{min-height:44px;padding:9px 12px}.s3audio select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:white;padding:7px}.s3audio .audioStatus{flex:1 1 100%;font-size:13px;line-height:1.5}
+.s3view .s3block{scroll-margin-top:16px}.s3view .s3block p{font-size:16px;line-height:1.65}
+@media(min-width:1100px){.s3journey,.s3audio{max-width:680px;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
@@ -86,6 +94,15 @@ body.lesson-open .bottom,body.reader-open .bottom{display:none}
   <button class="secondary" id="s3Back">← Back to library</button>
   <div class="s3progress" id="s3Step">LESSON 1 • LEARN BY DOING</div>
   <h2 id="s3Title"></h2><p id="s3Subtitle" class="s3intro"></p>
+  <div class="s3audio" id="s3AudioBar" role="group" aria-label="Lesson read-aloud controls">
+    <button class="primary" id="s3AudioPlay" type="button">▶ Listen to lesson</button>
+    <button class="secondary" id="s3AudioPause" type="button" disabled>Pause</button>
+    <button class="secondary" id="s3AudioStop" type="button" disabled>Stop</button>
+    <label class="sub" id="s3AudioSpeedLabel" for="s3AudioSpeed">Speed</label>
+    <select id="s3AudioSpeed" aria-label="Audio speed"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+    <span id="s3AudioStatus" class="audioStatus" role="status">Read-aloud uses the browser's available voices.</span>
+  </div>
+  <nav id="s3Journey" class="s3journey" aria-label="Learning journey"></nav>
   <div class="s3layout">
     <aside class="s3side" aria-label="Lesson navigation"><h3>LESSON MAP</h3>
       <button class="s3navitem" id="s3Nav1" type="button">01 · Better prompts</button>
@@ -220,6 +237,59 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
 (()=> {
  const $3=id=>document.getElementById(id);
  let current=1, quizChecked=false, quizScore=null, plantScore=null;
+ let lessonUtterance=null, lessonPaused=false;
+ function lessonAudioText(state){
+  const hi=lang==="hi";
+  const labels={idle:hi?"पाठ सुनाने के लिए ब्राउज़र की उपलब्ध आवाज इस्तेमाल होगी।":"Read-aloud uses available browser voices.",
+   playing:hi?"पाठ पढ़कर सुनाया जा रहा है।":"Reading the lesson aloud.",
+   paused:hi?"ऑडियो रुका है।":"Audio paused.",stopped:hi?"ऑडियो बंद है।":"Audio stopped.",
+   finished:hi?"पाठ सुनना पूरा हुआ।":"Finished listening.",unsupported:hi?"इस ब्राउज़र में आवाज उपलब्ध नहीं है। आप पाठ पढ़ सकते हैं।":"Voice is unavailable in this browser. You can still read the lesson.",
+   error:hi?"ऑडियो नहीं चल सका। आप पाठ पढ़ सकते हैं।":"Audio could not play. You can still read the lesson."};
+  $3("s3AudioStatus").textContent=labels[state];
+  $3("s3AudioPlay").textContent=hi?"▶ पाठ सुनें":"▶ Listen to lesson";
+  $3("s3AudioPause").textContent=lessonPaused?(hi?"जारी रखें":"Resume"):(hi?"रोकें":"Pause");
+  $3("s3AudioStop").textContent=hi?"बंद करें":"Stop";
+  $3("s3AudioSpeedLabel").textContent=hi?"गति":"Speed";
+  $3("s3AudioSpeed").setAttribute("aria-label",hi?"ऑडियो की गति":"Audio speed");
+  $3("s3AudioBar").setAttribute("aria-label",hi?"पाठ सुनने के कंट्रोल":"Lesson read-aloud controls");
+  $3("s3AudioPlay").disabled=!!lessonUtterance;$3("s3AudioPause").disabled=!lessonUtterance;$3("s3AudioStop").disabled=!lessonUtterance;
+ }
+ function stopLessonAudio(state="idle"){
+  const wasActive=!!lessonUtterance;
+  lessonUtterance=null;lessonPaused=false;
+  if(wasActive&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+  lessonAudioText(state);
+ }
+ function speakLesson(){
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){lessonAudioText("unsupported");return}
+  stopLessonAudio();window.speechSynthesis.cancel();
+  // Only authored lesson narrative is read, never a student's prompt, answers or account fields.
+  const chunks=Array.from($3("s3Dynamic").querySelectorAll(".s3block")).slice(0, current===1?4:3).map(el=>el.innerText.trim());
+  const content=[$3("s3Title").textContent,...chunks].filter(Boolean).join(". ");
+  const utterance=new SpeechSynthesisUtterance(content);utterance.lang=lang==="hi"?"hi-IN":"en-IN";utterance.rate=Number($3("s3AudioSpeed").value);
+  const available=window.speechSynthesis.getVoices();const prefix=lang==="hi"?"hi":"en";
+  const voice=available.find(v=>v.lang.toLowerCase().startsWith(prefix)&&v.localService===true);
+  if(voice)utterance.voice=voice;
+  utterance.onend=()=>{if(lessonUtterance===utterance){lessonUtterance=null;lessonPaused=false;lessonAudioText("finished")}};
+  utterance.onerror=()=>{if(lessonUtterance===utterance){lessonUtterance=null;lessonPaused=false;lessonAudioText("error")}};
+  lessonUtterance=utterance;lessonAudioText("playing");
+  try{window.speechSynthesis.speak(utterance)}catch{stopLessonAudio("error")}
+ }
+ $3("s3AudioPlay").onclick=speakLesson;
+ $3("s3AudioPause").onclick=()=>{if(!lessonUtterance)return;if(lessonPaused){window.speechSynthesis.resume();lessonPaused=false;lessonAudioText("playing")}else{window.speechSynthesis.pause();lessonPaused=true;lessonAudioText("paused")}};
+ $3("s3AudioStop").onclick=()=>stopLessonAudio("stopped");
+ window.addEventListener("pagehide",()=>stopLessonAudio());
+ function buildJourney(){
+  const hi=lang==="hi";
+  const labels=current===1
+   ? (hi?["देखें","समझें","तुलना करें","खुद आजमाएं","सीखें"]:["See","Understand","Compare","Try Yourself","Learn"])
+   : (hi?["देखें","समझें","सोचें","सीखें"]:["See","Understand","Reflect","Learn"]);
+  const targets=current===1?[0,3,1,4,5]:[0,1,2,3];
+  const blocks=$3("s3Dynamic").querySelectorAll(".s3block"),nav=$3("s3Journey");
+  nav.replaceChildren();nav.setAttribute("aria-label",hi?"सीखने का सफर":"Learning journey");
+  labels.forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+label;
+   b.onclick=()=>{const block=blocks[targets[i]];if(block){block.tabIndex=-1;block.focus({preventScroll:true});block.scrollIntoView({block:"start"})}};nav.append(b)});
+ }
  const saved=()=>{try{return JSON.parse(localStorage.getItem("agyan-s3-progress")||"{}")}catch{return {}}};
  const progress=saved();
  const words={
@@ -233,7 +303,7 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   $3("s3Nav1").textContent=lang==="hi"?"01 · बेहतर Prompt":"01 · Better prompts";$3("s3Nav2").textContent=lang==="hi"?"02 · प्रकाश संश्लेषण":"02 · Photosynthesis";
    $3("s3Progress1").textContent=progress[1]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";$3("s3Progress2").textContent=progress[2]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";
  }
- function open(id){quizScore=null;plantScore=null;$3("stage3Library").classList.add("hide");$3("accountPanel").classList.add("hide");document.body.classList.add("lesson-open");current=id;quizChecked=false;$3("library").classList.add("hide");$3("reader").style.display="none";$3("s3LessonView").classList.add("active");$3("s3Title").textContent=id===1?t().l1:t().l2;$3("s3Subtitle").textContent=id===1?t().d1:t().d2;$3("s3Step").textContent=(lang==="hi"?"पाठ ":"LESSON ")+id+" • "+(lang==="hi"?"देखें → समझें → करें":"SEE → UNDERSTAND → TRY");draw();window.scrollTo(0,0)}
+ function open(id){stopLessonAudio();quizScore=null;plantScore=null;$3("stage3Library").classList.add("hide");$3("accountPanel").classList.add("hide");document.body.classList.add("lesson-open");current=id;quizChecked=false;$3("library").classList.add("hide");$3("reader").style.display="none";$3("s3LessonView").classList.add("active");$3("s3Title").textContent=id===1?t().l1:t().l2;$3("s3Subtitle").textContent=id===1?t().d1:t().d2;$3("s3Step").textContent=(lang==="hi"?"पाठ ":"LESSON ")+id+" • "+(lang==="hi"?"देखें → समझें → करें":"SEE → UNDERSTAND → TRY");draw();window.scrollTo(0,0)}
  function draw(){
   const w=t(),hi=lang==="hi";
   const priorPrompt=$3("s3TryInput")?.value ?? "";
@@ -256,7 +326,7 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     <label><input type="radio" name="plantq2" value="1">${w.water} + ${w.co2}</label><label><input type="radio" name="plantq2" value="0">${hi?"ऑक्सीजन और मिट्टी":"Oxygen and soil"}</label></div>
   <button class="primary" id="s3CheckPlant">${w.check}</button><div id="s3PlantResult" aria-live="polite"></div></article><article class="s3block"><h3>${w.memory}</h3><p>${w.memory2}</p></article>`;
  }
- $3("s3Dynamic").innerHTML=h;
+ $3("s3Dynamic").innerHTML=h;buildJourney();
   if(current===1){
     if($3("s3TryInput"))$3("s3TryInput").value=priorPrompt;
     priorAnswers.forEach((value,index)=>{
@@ -281,13 +351,13 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     $3("s3PlantResult").innerHTML='<div class="s3feedback"><strong>'+(hi?"आपका स्कोर: ":"Your score: ")+plantScore+"/2</strong><p>"+(hi?"धूप ऊर्जा देती है। पानी और कार्बन डाइऑक्साइड से पौधा ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।":"Sunlight supplies energy. Plants use water and carbon dioxide to make glucose and release oxygen.")+'</p></div>';
   };
  }
- function complete(){progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback">'+t().done+'</div>')}
- $3("s3Open1").onclick=()=>open(1);$3("s3Open2").onclick=()=>open(2);$3("s3Back").onclick=()=>{$3("s3LessonView").classList.remove("active");document.body.classList.remove("lesson-open");$3("stage3Library").classList.remove("hide");$3("accountPanel").classList.remove("hide");$3("library").classList.remove("hide");render();window.scrollTo(0,0)};$3("s3Mark").onclick=()=>{progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Subtitle").textContent=t().saved};$3("s3Finish").onclick=complete;
+ function complete(){stopLessonAudio();progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback">'+t().done+'</div>')}
+ $3("s3Open1").onclick=()=>open(1);$3("s3Open2").onclick=()=>open(2);$3("s3Back").onclick=()=>{stopLessonAudio();$3("s3LessonView").classList.remove("active");document.body.classList.remove("lesson-open");$3("stage3Library").classList.remove("hide");$3("accountPanel").classList.remove("hide");$3("library").classList.remove("hide");render();window.scrollTo(0,0)};$3("s3Mark").onclick=()=>{progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Subtitle").textContent=t().saved};$3("s3Finish").onclick=complete;
   $3("s3Nav1").onclick=()=>open(1);$3("s3Nav2").onclick=()=>open(2);
   document.getElementById("navHome").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();window.scrollTo({top:0,behavior:"smooth"});};
   document.getElementById("navBooks").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();$3("stage3Library").scrollIntoView({behavior:"smooth",block:"start"});};
  window.addEventListener("storage",render);render();
- const langBtn=$3("language");if(langBtn)langBtn.addEventListener("click",()=>setTimeout(()=>{if($3("s3LessonView").classList.contains("active")){$3("s3Title").textContent=current===1?t().l1:t().l2;$3("s3Subtitle").textContent=current===1?t().d1:t().d2;draw()}render()},0));
+ const langBtn=$3("language");if(langBtn)langBtn.addEventListener("click",()=>setTimeout(()=>{if($3("s3LessonView").classList.contains("active")){stopLessonAudio();$3("s3Title").textContent=current===1?t().l1:t().l2;$3("s3Subtitle").textContent=current===1?t().d1:t().d2;draw()}render()},0));
 })();
 </script>
 

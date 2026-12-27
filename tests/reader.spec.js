@@ -279,3 +279,52 @@ test('mobile touch emulation can open, answer and return from a lesson', async (
   await expect(page.locator('#stage3Library')).toBeVisible();
   await context.close();
 });
+
+test('Stage 3 bilingual lesson audio and journey are usable at 390px; speech is mocked', async ({ browser }) => {
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ try {
+ await page.addInitScript(()=>{
+  class MockUtterance{constructor(text){this.text=text}}
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
+  Object.defineProperty(window,'speechSynthesis',{value:{
+   getVoices(){return [{lang:'en-IN',localService:true},{lang:'hi-IN',localService:true}]},
+   speak(u){window.__lessonAudio={text:u.text,lang:u.lang,rate:u.rate};},
+   cancel(){window.__lessonCancelled=(window.__lessonCancelled||0)+1},
+   pause(){window.__lessonPaused=true},resume(){window.__lessonPaused=false}
+  },configurable:true});
+ });
+ await page.goto('/');
+ await page.locator('#s3Open1').click();
+ await expect(page.locator('#s3AudioPlay')).toBeVisible();
+ await expect(page.locator('#s3Journey button')).toHaveCount(5);
+ await expect(page.locator('#s3Journey')).toContainText('Try Yourself');
+ await page.locator('#s3TryInput').fill('Private sample input that should not be spoken');
+ await page.locator('#s3AudioSpeed').selectOption('1.25');
+ await page.locator('#s3AudioPlay').click();
+ const en=await page.evaluate(()=>window.__lessonAudio);
+ expect(en.lang).toBe('en-IN');expect(en.rate).toBe(1.25);expect(en.text).toContain('A real classroom problem');expect(en.text).not.toContain('Private sample input');
+ await page.locator('#s3AudioPause').click();
+ await expect(page.locator('#s3AudioPause')).toHaveText('Resume');
+ await page.locator('#s3AudioPause').click();
+ await page.locator('#language').click();
+ await expect(page.locator('#s3AudioPlay')).toContainText('पाठ सुनें');
+ await expect(page.locator('#s3Journey')).toContainText('खुद आजमाएं');
+ await expect(page.locator('#s3AudioPlay')).toBeEnabled();
+ await page.locator('#s3AudioPlay').click();
+ expect((await page.evaluate(()=>window.__lessonAudio)).lang).toBe('hi-IN');
+ await page.locator('#s3AudioStop').click();
+ await expect(page.locator('#s3AudioStatus')).toContainText('बंद');
+ await page.locator('#s3Back').click();
+ await page.locator('#s3Open2').click();
+ await expect(page.locator('#s3Journey button')).toHaveCount(4);
+ await expect(page.locator('#s3AudioPlay')).toBeVisible();
+ await page.locator('#s3AudioPlay').click();
+ expect((await page.evaluate(()=>window.__lessonAudio)).text).toContain('प्रकाश संश्लेषण');
+ await page.locator('#s3Back').click();
+ await expect(page.locator('#s3AudioBar')).toBeHidden();
+ await expect(page.locator('#stage3Library')).toBeVisible();
+ const widths=await page.evaluate(()=>({vw:innerWidth,doc:document.documentElement.scrollWidth}));
+ expect(widths.doc).toBeLessThanOrEqual(widths.vw);
+ } finally {await context.close()}
+});
