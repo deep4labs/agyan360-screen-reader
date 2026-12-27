@@ -204,9 +204,9 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
  const improved="Act as an experienced primary school science teacher. Explain photosynthesis to Class 5 students in simple Hindi. Use a relatable example, a short classroom activity, a simple flowchart and 3 quiz questions. Keep the explanation under 150 words.";
  function render(){
   const w=t(); $3("s3LibraryTitle").textContent=w.library;$3("s3LibraryIntro").textContent=w.intro;$3("s3Lesson1Title").textContent=w.l1;$3("s3Lesson1Desc").textContent=w.d1;$3("s3Lesson2Title").textContent=w.l2;$3("s3Lesson2Desc").textContent=w.d2;$3("s3Open1").textContent=w.start;$3("s3Open2").textContent=w.start;$3("s3Back").textContent=w.back;$3("s3Mark").textContent=w.save;$3("s3Finish").textContent=w.finish;
-  $3("s3Progress1").textContent=progress[1]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";$3("s3Progress2").textContent=progress[2]?(window.lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";
+  $3("s3Progress1").textContent=progress[1]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";$3("s3Progress2").textContent=progress[2]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";
  }
- function open(id){quizScore=null;plantScore=null;$3("stage3Library").classList.add("hide");current=id;quizChecked=false;$3("library").classList.add("hide");$3("reader").style.display="none";$3("s3LessonView").classList.add("active");$3("s3Title").textContent=id===1?t().l1:t().l2;$3("s3Subtitle").textContent=id===1?t().d1:t().d2;$3("s3Step").textContent=(window.lang==="hi"?"पाठ ":"LESSON ")+id+" • "+(window.lang==="hi"?"देखें → समझें → करें":"SEE → UNDERSTAND → TRY");draw();window.scrollTo(0,0)}
+ function open(id){quizScore=null;plantScore=null;$3("stage3Library").classList.add("hide");current=id;quizChecked=false;$3("library").classList.add("hide");$3("reader").style.display="none";$3("s3LessonView").classList.add("active");$3("s3Title").textContent=id===1?t().l1:t().l2;$3("s3Subtitle").textContent=id===1?t().d1:t().d2;$3("s3Step").textContent=(lang==="hi"?"पाठ ":"LESSON ")+id+" • "+(lang==="hi"?"देखें → समझें → करें":"SEE → UNDERSTAND → TRY");draw();window.scrollTo(0,0)}
  function draw(){
   const w=t(),hi=lang==="hi";
   const priorPrompt=$3("s3TryInput")?.value ?? "";
