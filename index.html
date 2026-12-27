@@ -247,7 +247,7 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     priorPlantAnswers.forEach((value,index)=>{
       if(value!==null){const input=document.querySelector('input[name="plantq'+(index+1)+'"][value="'+value+'"]');if(input)input.checked=true;}
     });
-    if(plantScore!==null)$3("s3PlantResult").innerHTML='<div class="s3feedback"><strong>'+(hi?"आपका स्कोर: ":"Your score: ")+plantScore+"/2</strong><p>'+(hi?"धूप ऊर्जा देती है। पानी और कार्बन डाइऑक्साइड से पौधा ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।":"Sunlight supplies energy. Plants use water and carbon dioxide to make glucose and release oxygen.")+'</p></div>';
+    if(plantScore!==null)$3("s3PlantResult").innerHTML='<div class="s3feedback"><strong>'+(hi?"आपका स्कोर: ":"Your score: ")+plantScore+"/2</strong><p>"+(hi?"धूप ऊर्जा देती है। पानी और कार्बन डाइऑक्साइड से पौधा ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।":"Sunlight supplies energy. Plants use water and carbon dioxide to make glucose and release oxygen.")+'</p></div>';
   }
 
  const reveal=$3("s3Reveal");if(reveal)reveal.onclick=()=>{$3("s3Sample").hidden=!$3("s3Sample").hidden};
