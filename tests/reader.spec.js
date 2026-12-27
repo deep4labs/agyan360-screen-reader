@@ -612,3 +612,35 @@ test('free book follows actual speech chunks at mobile size, with keyboard and m
   await expect(second).toBeEnabled();
   await context.close();
 });
+
+
+test('speech adapter removes quote delimiters, preserves technical text, and reads exact authored Hindi without altering the ebook',async({page})=>{
+ await page.route('**/npm/@supabase/supabase-js@2',async route=>route.fulfill({contentType:'application/javascript',body:`
+ window.supabase={createClient(url,key,options){if(!options)return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}}};return {from(table){const q={select(){return q},eq(){return q},order(){return q},limit(){return q},then(resolve){const data=table==='books'?[{id:'free',title:'AI se Class Interesting Banao',description:'Teacher guide'}]:table==='chapters'?[{id:'one',chapter_number:1,title:'ChatGPT se activity ideas'}]:[{content:"Boring definition se shuru karne ke bajay, ek sawaal ya game se shuru karein.\\n\\nChatGPT se poochhein:\\n\\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\\"\\n\\nSmart city example: students sochein ki road ke kinare lage ped ko khana kahan se milta hai.\\n\\nClass se pehle facts textbook se check karein. Student ka naam ya personal data na daalein."}];return Promise.resolve({data,error:null}).then(resolve);}};return q;}};}};
+ `}));
+ await page.addInitScript(()=>{
+  class U {constructor(text){this.text=text;}};Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
+  const utterances=[];window.__utterances=utterances;
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'en-IN',name:'English voice'},{lang:'hi-US',name:'Other Hindi natural'},{lang:'hi-IN',name:'Hindi Indian Natural'}],cancel(){},pause(){},resume(){},speak(u){utterances.push(u);}}});
+ });
+ await page.goto('/?free=1');
+ const reader=page.locator('#freeBookReader');
+ const visible=await reader.locator('.free-page').textContent();
+ expect(visible).toBe("Boring definition se shuru karne ke bajay, ek sawaal ya game se shuru karein.\n\nChatGPT se poochhein:\n\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\"\n\nSmart city example: students sochein ki road ke kinare lage ped ko khana kahan se milta hai.\n\nClass se pehle facts textbook se check karein. Student ka naam ya personal data na daalein.");
+ await reader.getByRole('button',{name:'Listen to chapter 1'}).click();
+ await page.evaluate(()=>window.__utterances[0].onstart());
+ await expect(reader.locator('.free-spoken')).toHaveText('ChatGPT se activity ideas');
+ expect(await page.evaluate(()=>window.__utterances[0].text)).toBe('चैट जीपीटी से एक्टिविटी के आइडिया।');
+ expect(await page.evaluate(()=>window.__utterances[0].voice.name)).toBe('Hindi Indian Natural');
+ await page.evaluate(()=>{window.__utterances[0].onend();window.__utterances[1].onstart();window.__utterances[1].onend();window.__utterances[2].onstart();});
+ expect(await page.evaluate(()=>window.__utterances[2].text)).toContain('क्लास 5 साइंस के लिए फोटोसिंथेसिस');
+ expect(await page.evaluate(()=>window.__utterances[2].text)).not.toMatch(/["“”]/);
+ await expect(reader.locator('.free-spoken')).toContainText('"Class 5 science');
+ expect(await reader.locator('.free-page').textContent()).toBe(visible);
+ await reader.getByRole('button',{name:'Stop audio'}).click();
+ await page.evaluate(()=>window.__utterances[2].onstart());
+ await expect(reader.locator('.free-spoken')).toHaveCount(0);
+ await page.evaluate(()=>speakText('“पेड़ अपना खाना कैसे बनाते हैं?” ChatGPT से एक आसान उदाहरण पूछिए। Gemini 3.8, Node.js. Don’t remove numbers. **Keep text**.', 'hi'));
+ await page.evaluate(()=>{window.__utterances[3].onend();window.__utterances[4].onend();window.__utterances[5].onend();window.__utterances[6].onend();});
+ expect(await page.evaluate(()=>window.__utterances.slice(3).map(u=>u.text))).toEqual(['पेड़ अपना खाना कैसे बनाते हैं?','ChatGPT से एक आसान उदाहरण पूछिए।','Gemini 3.8, Node.js.','Don’t remove numbers.','Keep text.']);
+});

@@ -191,9 +191,30 @@ const second={en:{title:"Focus & Study Habits",chapter:"Make focus easier to beg
 const $=id=>document.getElementById(id);
 function bookData(){return book===0?content[0][lang]:second[lang]}let activeUtterance=null;
 let speechRequestId=0;
+// Speech-only adapter: keep the visible source and highlight indices unchanged.
+// Split at real sentence terminators, not decimal points, dotted technical names or list numbers.
+function narrationParts(text){
+ const raw=String(text),parts=[];let start=0;
+ for(let i=0;i<raw.length;i++){
+  if(!/[.!?।]/.test(raw[i]))continue;
+  if(raw[i]==="."&&((i>0&&/\d/.test(raw[i-1])&&/\d/.test(raw[i+1]||""))||(/\S/.test(raw[i+1]||"")&&!/["'”’»)\]}!?।.]/.test(raw[i+1]||""))||/^\s*\d+$/.test(raw.slice(start,i))))continue;
+  let end=i+1;while(end<raw.length&&/[.!?।"'”’»)\]}]/.test(raw[end]))end++;
+  parts.push(raw.slice(start,end));start=end;i=end-1;
+ }
+ if(start<raw.length)parts.push(raw.slice(start));return parts;
+}
+function normalizeNarrationText(text){
+ return String(text)
+  .replace(/[\"“”„‟«»‹›`]/g,"")
+  .replace(/[‘’']/gu,(quote,index,source)=>/[\p{L}\p{M}\p{N}]/u.test(source[index-1]||"")&&/[\p{L}\p{M}\p{N}]/u.test(source[index+1]||"")?quote:"")
+  .replace(/\*\*([^*\n]+)\*\*/g,"$1")
+  .replace(/(^|\s)#{1,6}(?=\s)/g,"$1")
+  .replace(/[\t ]+/g," ").trim();
+}
 function preferredVoice(language){
  const voices=window.speechSynthesis.getVoices();
- const matches=voices.filter(v=>v.lang.toLowerCase().startsWith(language==="hi"?"hi":"en"));
+ const locale=language==="hi"?"hi":"en";const matches=voices.filter(v=>String(v.lang||"").toLowerCase().split(/[-_]/)[0]===locale);
+ const exact=matches.filter(v=>String(v.lang).toLowerCase().replace("_","-")===locale+"-in");if(exact.length)matches.splice(0,matches.length,...exact);
  if(!matches.length)return null;
  if(language==="hi"){
   const lively=matches.find(v=>/swara|kalpana|heera|aditi|female|natural/i.test(v.name));
@@ -209,14 +230,15 @@ function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{},onC
  const run=()=>{
   if(requestId!==speechRequestId)return;
   const voice=preferredVoice(language);
-  const sentences=(Array.isArray(text)?text:(String(text).match(/[^।.!?]+[।.!?]*/g)||[String(text)])).map(x=>x.trim()).filter(Boolean);
+  if(!voice&&synth.getVoices().length){onError({error:"language-unavailable"});return;}
+  const sentences=(Array.isArray(text)?text:narrationParts(text)).map((x,sourceIndex)=>({text:normalizeNarrationText(x),sourceIndex})).filter(x=>/[\p{L}\p{N}]/u.test(x.text));
   if(!sentences.length){onDone();return;}
   let index=0;
   const next=()=>{
    if(requestId!==speechRequestId)return;
    if(index>=sentences.length){onDone();return;}
-   const chunkIndex=index++;const u=new SpeechSynthesisUtterance(sentences[chunkIndex]);
-   u.onstart=()=>{if(requestId===speechRequestId&&chunkIndex===index-1)onChunkStart(chunkIndex);};
+   const chunkIndex=index++;const u=new SpeechSynthesisUtterance(sentences[chunkIndex].text);
+   u.onstart=()=>{if(requestId===speechRequestId&&chunkIndex===index-1)onChunkStart(sentences[chunkIndex].sourceIndex);};
    u.lang=language==="hi"?"hi-IN":"en-IN";
    if(voice)u.voice=voice;
    u.rate=rate;
@@ -599,7 +621,31 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
  const stopFreeAudio=()=>{if(!currentAudio)return;const session=currentAudio;currentAudio=null;speechRequestId++;if("speechSynthesis" in window)window.speechSynthesis.cancel();resetControls(session,"Audio stopped");};
  window.addEventListener("pagehide",stopFreeAudio);home.addEventListener("click",stopFreeAudio);
  // Preserve the exact visible text, including punctuation and newlines; one element per spoken sentence.
- const appendSegments=(element,text,segments)=>{let offset=0;const raw=String(text);for(const m of raw.matchAll(/[^।.!?]+[।.!?]*/g)){if(m.index>offset)element.append(document.createTextNode(raw.slice(offset,m.index)));const token=m[0],spoken=token.trim();if(spoken){const span=document.createElement("span");span.className="free-speech-segment";span.textContent=token;element.append(span);segments.push({text:spoken,node:span});}else element.append(document.createTextNode(token));offset=m.index+token.length;}if(offset<raw.length)element.append(document.createTextNode(raw.slice(offset)));};
+ // Exact authored aliases for this original teacher guide, not a guessed transliteration of user text.
+ const teacherNarration=new Map(Object.entries({
+  "ChatGPT se activity ideas": "चैट जीपीटी से एक्टिविटी के आइडिया।",
+  "NotebookLM se quiz": "नोटबुक एल एम से क्विज़।",
+  "Canva se visual lesson": "कैनवा से विज़ुअल लेसन।",
+  "Boring definition se shuru karne ke bajay, ek sawaal ya game se shuru karein.": "बोरिंग डेफिनिशन से शुरू करने के बजाय, एक सवाल या गेम से शुरू करें।",
+  "ChatGPT se poochhein:\n\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do.": "चैट जीपीटी से पूछें: क्लास 5 साइंस के लिए फोटोसिंथेसिस पर 10 मिनट की ग्रुप एक्टिविटी दो।",
+  "40 students hain, extra saamaan nahi hai.": "40 स्टूडेंट्स हैं, एक्स्ट्रा सामान नहीं है।",
+  "Simple Hinglish.\"": "सिंपल हिंग्लिश।",
+  "Smart city example: students sochein ki road ke kinare lage ped ko khana kahan se milta hai.": "स्मार्ट सिटी का उदाहरण: स्टूडेंट्स सोचें कि रोड के किनारे लगे पेड़ को खाना कहां से मिलता है।",
+  "Class se pehle facts textbook se check karein.": "क्लास से पहले फैक्ट्स टेक्स्टबुक से चेक करें।",
+  "Student ka naam ya personal data na daalein.": "स्टूडेंट का नाम या पर्सनल डेटा न डालें।",
+  "NotebookLM aapke upload kiye sources se quiz aur flashcards bana sakta hai.": "नोटबुक एल एम आपके अपलोड किए सोर्स से क्विज़ और फ्लैश कार्ड बना सकता है।",
+  "1. Ek notebook banayein.": "पहला कदम। एक नोटबुक बनाएं।",
+  "2. Apne class notes upload karein.": "दूसरा कदम। अपने क्लास नोट्स अपलोड करें।",
+  "3. Quiz banayein aur difficulty chunein.": "तीसरा कदम। क्विज़ बनाएं और डिफिकल्टी चुनें।",
+  "Har sawaal aur answer khud check karein.": "हर सवाल और आंसर खुद चेक करें।",
+  "Sirf wahi material upload karein jise use karne ki permission ho.": "सिर्फ वही मटीरियल अपलोड करें, जिसे इस्तेमाल करने की परमिशन हो।",
+  "Canva mein ek topic par 5 slides banayein: sawaal, picture, explanation, activity, recap.": "कैनवा में एक टॉपिक पर 5 स्लाइड्स बनाएं: सवाल, पिक्चर, एक्सप्लेनेशन, एक्टिविटी और रीकैप।",
+  "Canva ke AI features se pehla draft ban sakta hai.": "कैनवा के ए आई फीचर्स से पहला ड्राफ्ट बन सकता है।",
+  "Features aapke account aur plan par depend karte hain.": "फीचर्स आपके अकाउंट और प्लान पर डिपेंड करते हैं।",
+  "Ek slide, ek idea.": "एक स्लाइड, एक आइडिया।",
+  "Smart city example: water cycle samjhate waqt rainwater harvesting ki picture dikhayein.": "स्मार्ट सिटी का उदाहरण: वाटर साइकल समझाते वक्त रेन वॉटर हार्वेस्टिंग की पिक्चर दिखाएं।"
+}));
+ const appendSegments=(element,text,segments,authored)=>{for(const token of narrationParts(text)){const visible=token.trim();const spoken=authored&&teacherNarration.has(visible)?teacherNarration.get(visible):normalizeNarrationText(visible);if(/[\p{L}\p{N}]/u.test(spoken)){const span=document.createElement("span");span.className="free-speech-segment";span.textContent=token;element.append(span);segments.push({text:spoken,node:span});}else element.append(document.createTextNode(token));}};
  try{
   const db=window.supabase.createClient("https://vzaomlrebciotqabwzja.supabase.co","sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO",{auth:{persistSession:false,autoRefreshToken:false,storageKey:"free-reader"}});
   const ok=r=>{if(r.error)throw r.error;return r.data;};
@@ -609,10 +655,10 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   const chapters=ok(await db.from("chapters").select("id,chapter_number,title").eq("book_id",book.id).eq("is_published",true).order("chapter_number"));
   for(const c of chapters){
    const pages=ok(await db.from("chapter_pages").select("content").eq("chapter_id",c.id).order("page_number"));
-   const segments=[],heading=add("h2","","font-size:20px;margin-top:32px");heading.append(document.createTextNode(c.chapter_number+". "));appendSegments(heading,c.title,segments);
+   const segments=[],heading=add("h2","","font-size:20px;margin-top:32px");heading.append(document.createTextNode(c.chapter_number+". "));const authored=book.title==="AI se Class Interesting Banao";appendSegments(heading,c.title,segments,authored);
    const controls=add("div","");controls.className="free-controls";
    const play=document.createElement("button"),pause=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=pause.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;pause.textContent="Pause audio";stop.textContent="Stop audio";pause.disabled=stop.disabled=true;audioStatus.setAttribute("role","status");controls.append(play,pause,stop,audioStatus);
-   pages.forEach(p=>{const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments);});
+   pages.forEach(p=>{const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments,authored);});
    play.onclick=()=>{stopFreeAudio();if(!pages.length||!segments.length){audioStatus.textContent="No readable pages.";return;}play.disabled=true;stop.disabled=false;audioStatus.textContent="Device voice starting…";const session={play,pause,stop,status:audioStatus,active:null,lastIndex:null,paused:false};currentAudio=session;
     const finish=message=>{if(currentAudio!==session)return;currentAudio=null;resetControls(session,message);};
     const activate=index=>{if(currentAudio!==session)return;session.lastIndex=index;if(session.paused)return;clearMarker(session);const target=segments[index]?.node;if(!target)return;session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");pause.disabled=false;audioStatus.textContent="Listening…";scrollActive();};
