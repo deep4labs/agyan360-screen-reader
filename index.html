@@ -57,7 +57,7 @@ input,select,textarea{max-width:100%}
   </div>
 </section>
 <section id="accountPanel" style="background:#fff;border:1px solid #e2e7ef;border-radius:18px;padding:16px;margin:16px 0">
-  <h2 style="margin:0 0 8px;font-size:19px">Smart Reader Account</h2>
+  <h2 id="authTitle" style="margin:0 0 8px;font-size:19px">Smart Reader Account</h2>
   <p id="authStatus" style="color:#6b7485;font-size:13px">Sign in to access published chapters and your daily reading unlock.</p>
   <div id="authForm" style="display:grid;gap:8px;max-width:460px">
     <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address" style="padding:12px;border:1px solid #d8deea;border-radius:10px;font:inherit">
@@ -66,7 +66,7 @@ input,select,textarea{max-width:100%}
   </div>
   <p id="authMessage" role="status" style="font-size:13px;margin:10px 0 0"></p>
   <div id="backendLibrary" class="hide" style="margin-top:16px">
-    <h3 style="font-size:16px">Published books</h3>
+    <h3 id="backendBooksTitle" style="font-size:16px">Published books</h3>
     <div id="backendBooks"></div>
     <div id="backendChapters"></div>
     <div id="backendPages"></div>
@@ -133,10 +133,26 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const el = id => document.getElementById(id);
   const say = (message, error=false) => { el("authMessage").textContent=message; el("authMessage").style.color=error?"#b42318":"#28734a"; };
+  const isHindi=()=>lang==="hi";
+  const localized=value=>{const parts=String(value??"").split(" | ");return parts.length>1?parts[isHindi()?1:0]:value;};
+  function updateAuthCopy(){
+    const hi=isHindi();
+    el("authTitle").textContent=hi?"Smart Reader खाता":"Smart Reader Account";
+    el("authStatus").textContent=hi?"साइन इन करके प्रकाशित किताबें और आज का पढ़ने का अध्याय खोलें।":"Sign in to access published chapters and your daily reading unlock.";
+    el("authEmail").placeholder=hi?"ईमेल पता":"Email address";
+    el("authEmail").setAttribute("aria-label",el("authEmail").placeholder);
+    el("authPassword").placeholder=hi?"पासवर्ड (कम से कम 8 अक्षर)":"Password (minimum 8 characters)";
+    el("authPassword").setAttribute("aria-label",el("authPassword").placeholder);
+    el("signInBtn").textContent=hi?"साइन इन":"Sign in";
+    el("signUpBtn").textContent=hi?"खाता बनाएं":"Create account";
+    el("signOutBtn").textContent=hi?"साइन आउट":"Sign out";
+    el("backendBooksTitle").textContent=hi?"प्रकाशित किताबें":"Published books";
+  }
   const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   async function refreshSession(session) {
     const signedIn = !!session;
-    el("authStatus").textContent = signedIn ? "Signed in as " + session.user.email : "Sign in to access published chapters and your daily reading unlock.";
+    updateAuthCopy();
+    el("authStatus").textContent = signedIn ? (isHindi()?"साइन इन: ":"Signed in as ") + session.user.email : (isHindi()?"साइन इन करके प्रकाशित किताबें और आज का पढ़ने का अध्याय खोलें।":"Sign in to access published chapters and your daily reading unlock.");
     el("authEmail").classList.toggle("hide", signedIn);
     el("authPassword").classList.toggle("hide", signedIn);
     el("signInBtn").classList.toggle("hide", signedIn);
@@ -150,12 +166,12 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     const {data,error}=await client.from("books").select("id,title,description,language").eq("is_published",true).order("title");
     if(error){say("Could not load published books: "+error.message,true);return;}
     const host=el("backendBooks"); host.replaceChildren();
-    if(!data.length){host.textContent="No published books yet. Add and publish a book in the Supabase database to see it here.";return;}
+    if(!data.length){host.textContent=isHindi()?"अभी कोई प्रकाशित किताब नहीं है।":"No published books yet.";return;}
     data.forEach(book=>{
       const card=document.createElement("div");card.style.cssText="border:1px solid #e2e7ef;border-radius:12px;padding:12px;margin:8px 0";
-      const title=document.createElement("strong");title.textContent=book.title;
-      const desc=document.createElement("p");desc.textContent=book.description||book.language;desc.style.cssText="margin:6px 0;color:#6b7485;font-size:13px";
-      const btn=document.createElement("button");btn.className="secondary";btn.textContent="View chapters";btn.onclick=()=>loadChapters(book.id,book.title);
+      const title=document.createElement("strong");title.textContent=localized(book.title);
+      const desc=document.createElement("p");desc.textContent=localized(book.description||book.language);desc.style.cssText="margin:6px 0;color:#6b7485;font-size:13px";
+      const btn=document.createElement("button");btn.className="secondary";btn.textContent=isHindi()?"अध्याय देखें":"View chapters";btn.onclick=()=>loadChapters(book.id,book.title);
       card.append(title,desc,btn);host.append(card);
     });
   }
@@ -163,12 +179,12 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     el("backendChapters").replaceChildren();el("backendPages").replaceChildren();
     const {data,error}=await client.from("chapters").select("id,chapter_number,title").eq("book_id",bookId).eq("is_published",true).order("chapter_number");
     if(error){say("Could not load chapters: "+error.message,true);return;}
-    const heading=document.createElement("h3");heading.textContent="Chapters — "+bookTitle;heading.style.fontSize="16px";el("backendChapters").append(heading);
-    if(!data.length){el("backendChapters").append("No published chapters yet.");return;}
+    const heading=document.createElement("h3");heading.textContent=(isHindi()?"अध्याय — ":"Chapters — ")+localized(bookTitle);heading.style.fontSize="16px";el("backendChapters").append(heading);
+    if(!data.length){el("backendChapters").append(isHindi()?"अभी कोई प्रकाशित अध्याय नहीं है।":"No published chapters yet.");return;}
     data.forEach(chapter=>{
       const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e2e7ef";
-      const label=document.createElement("span");label.textContent=chapter.chapter_number+". "+chapter.title;
-      const btn=document.createElement("button");btn.className="primary";btn.textContent="Unlock today's chapter";
+      const label=document.createElement("span");label.textContent=chapter.chapter_number+". "+localized(chapter.title);
+      const btn=document.createElement("button");btn.className="primary";btn.textContent=isHindi()?"आज का अध्याय खोलें":"Unlock today's chapter";
       btn.onclick=async()=>{
         btn.disabled=true;
         const {data:grant,error:grantError}=await client.rpc("unlock_daily_chapter",{p_chapter_id:chapter.id});
@@ -176,20 +192,21 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
         const result=grant?.[0];
         if(!result){say("No unlock result returned.",true);btn.disabled=false;return;}
         if(result.chapter_id!==chapter.id){say("Today's chapter is already unlocked. Only one chapter is allowed per day.",true);btn.disabled=false;return;}
-        say(result.newly_unlocked?"Chapter unlocked for today.":"This chapter is already unlocked for today.");
+        say(result.newly_unlocked?(isHindi()?"आज के लिए अध्याय खुल गया।":"Chapter unlocked for today."):(isHindi()?"यह अध्याय आज के लिए पहले से खुला है।":"This chapter is already unlocked for today."));
         const {data:pages,error:pageError}=await client.from("chapter_pages").select("page_number,content").eq("chapter_id",chapter.id).order("page_number");
         if(pageError){say("Chapter unlocked, but page loading failed: "+pageError.message,true);btn.disabled=false;return;}
         const area=el("backendPages");area.replaceChildren();
-        const h=document.createElement("h3");h.textContent="Today's chapter: "+chapter.title;h.style.fontSize="18px";area.append(h);
-        pages.forEach(page=>{const article=document.createElement("article");article.style.cssText="padding:12px 0;border-bottom:1px solid #e2e7ef;line-height:1.7";const n=document.createElement("strong");n.textContent="Page "+page.page_number;const p=document.createElement("p");p.textContent=page.content;p.style.cssText="margin:8px 0;white-space:pre-line;line-height:1.75";const listen=document.createElement("button");listen.className="backendListen";listen.type="button";listen.textContent="▶ Listen to page";listen.onclick=()=>{if(!("speechSynthesis" in window)){say("Text-to-speech is not supported in this browser.",true);return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(page.content);utterance.lang=/[\u0900-\u097F]/.test(page.content)?"hi-IN":"en-IN";window.speechSynthesis.speak(utterance);say("Reading page "+page.page_number+" aloud.");};article.append(n,p,listen);area.append(article);});
-        if(!pages.length)area.append("No page content has been added to this chapter yet.");
+        const h=document.createElement("h3");h.textContent=(isHindi()?"आज का अध्याय: ":"Today's chapter: ")+localized(chapter.title);h.style.fontSize="18px";area.append(h);
+        pages.forEach(page=>{const article=document.createElement("article");article.style.cssText="padding:12px 0;border-bottom:1px solid #e2e7ef;line-height:1.7";const n=document.createElement("strong");n.textContent=(isHindi()?"पेज ":"Page ")+page.page_number;const p=document.createElement("p");p.textContent=page.content;p.style.cssText="margin:8px 0;white-space:pre-line;line-height:1.75";const listen=document.createElement("button");listen.className="backendListen";listen.type="button";listen.textContent=isHindi()?"▶ पेज सुनें":"▶ Listen to page";listen.onclick=()=>{if(!("speechSynthesis" in window)){say("Text-to-speech is not supported in this browser.",true);return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(page.content);utterance.lang=/[\u0900-\u097F]/.test(page.content)?"hi-IN":"en-IN";window.speechSynthesis.speak(utterance);say("Reading page "+page.page_number+" aloud.");};article.append(n,p,listen);area.append(article);});
+        if(!pages.length)area.append(isHindi()?"इस अध्याय में अभी पेज सामग्री नहीं जोड़ी गई है।":"No page content has been added to this chapter yet.");
       };
       row.append(label,btn);el("backendChapters").append(row);
     });
   }
-  el("signInBtn").onclick=async()=>{const {data,error}=await client.auth.signInWithPassword({email:el("authEmail").value.trim(),password:el("authPassword").value});if(error){say(error.message,true);return;}say("Signed in successfully.");await refreshSession(data.session);};
-  el("signUpBtn").onclick=async()=>{const {data,error}=await client.auth.signUp({email:el("authEmail").value.trim(),password:el("authPassword").value});if(error){say(error.message,true);return;}say(data.session?"Account created and signed in.":"Account created. Check your email to confirm, then sign in.");if(data.session)await refreshSession(data.session);};
-  el("signOutBtn").onclick=async()=>{const {error}=await client.auth.signOut();if(error){say(error.message,true);return;}say("Signed out.");await refreshSession(null);};
+  el("signInBtn").onclick=async()=>{const {data,error}=await client.auth.signInWithPassword({email:el("authEmail").value.trim(),password:el("authPassword").value});if(error){say(error.message,true);return;}say(isHindi()?"सफलतापूर्वक साइन इन हुआ।":"Signed in successfully.");await refreshSession(data.session);};
+  el("signUpBtn").onclick=async()=>{const {data,error}=await client.auth.signUp({email:el("authEmail").value.trim(),password:el("authPassword").value});if(error){say(error.message,true);return;}say(data.session?(isHindi()?"खाता बन गया और साइन इन हो गया।":"Account created and signed in."):(isHindi()?"खाता बन गया। ईमेल की पुष्टि करके साइन इन करें।":"Account created. Check your email to confirm, then sign in."));if(data.session)await refreshSession(data.session);};
+  el("signOutBtn").onclick=async()=>{const {error}=await client.auth.signOut();if(error){say(error.message,true);return;}say(isHindi()?"साइन आउट हो गया।":"Signed out.");await refreshSession(null);};
+  el("language").addEventListener("click",()=>setTimeout(()=>client.auth.getSession().then(({data})=>refreshSession(data.session)),0));
   client.auth.getSession().then(({data})=>refreshSession(data.session));
   client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>refreshSession(session),0);});
 })();
