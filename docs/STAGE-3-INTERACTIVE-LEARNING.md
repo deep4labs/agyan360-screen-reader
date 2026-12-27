@@ -1,11 +1,11 @@
 # Smart Reader Stage 3 — Interactive Learning Experience
 
-**Status:** Stage 3 scope and sample lesson authored on branch `stage-3-interactive-learning`.
+**Status:** Stage 3 interactive MVP is implemented on `main`; responsive, locale-state, quiz-score and Supabase anonymous-access hardening is in progress on `qa-mobile-content-auth-hardening`.
 **Product:** अGyan360 Smart Reader
 **Goal:** Move beyond passive ebook pages to short, practical, interactive learning units.
 **Stage 1 baseline:** Supabase schema, RLS, and server-enforced one-chapter-per-IST-day unlock.
 **Stage 2 baseline:** Mobile-first bilingual reader prototype, account UI, reader timer, manual page navigation, watermark and device speech synthesis.
-**Stage 3 scope:** Content block model, reusable lesson flow, sample prompt-engineering lesson, and interaction/QA requirements. This document does not claim these features are already wired into the live app.
+**Stage 3 implementation:** Two interactive lesson flows are wired into the live app: better ChatGPT prompts and Class 5 photosynthesis. They include bilingual copy, Before/After, editable prompt practice, labelled sample reveal, scored quizzes, and local completion state. The lesson renderer is still hand-authored rather than a fully data-driven modular block engine.
 
 ## Learning loop
 
@@ -89,20 +89,47 @@ Provide a QR/link card for a reusable prompt template, related short video, or p
 - Preserve audio controls for lesson text where supported by browser/device voices.
 - Include keyboard focus, accessible labels, and responsive checks.
 
-## Stage 3 acceptance checklist
+## Verification status
 
-- [ ] A lesson can render a variable sequence of modular blocks.
-- [ ] Sample “Better ChatGPT prompts” lesson is available in Hindi and English.
-- [ ] Before/After comparison works responsively.
-- [ ] Try-it-yourself interaction supports input and example reveal without pretending to call an AI model.
-- [ ] Quiz answers, score, and explanations work.
-- [ ] Memory tip and QR/resource card display only verified resource destinations.
-- [ ] Lesson reading, timer, manual navigation, and speech controls continue to work.
-- [ ] Authenticated published content still requires the existing server-side daily unlock.
-- [ ] Mobile and desktop UI checks pass.
-- [ ] README accurately describes implemented vs planned functionality.
+### Implemented
+- [x] Two interactive lessons exist in Hindi and English.
+- [x] Before/After prompt comparison is rendered.
+- [x] Try-it-yourself editor, labelled sample reveal, and copy control work without claiming a real AI call.
+- [x] Prompt quiz calculates a score and displays explanations.
+- [x] Photosynthesis lesson includes an input/output flow and a two-question knowledge check.
+- [x] Completion state is saved locally on the current device.
+- [x] Stage 2 timer remains a manual reading aid; audio uses device speech synthesis.
+- [x] Published content is fetched only after Supabase sign-in; page access is protected by RLS and the server-side daily unlock function.
+- [x] The public unlock wrapper now runs as SECURITY INVOKER; the private implementation remains SECURITY DEFINER with an explicit auth.uid() check.
+- [x] Supabase Security Advisor returned no security lints after the wrapper privilege change.
 
-## Not in Stage 3
+### Automated QA passed
+- [x] 320 / 390 / 768 / 1440px viewport checks report zero horizontal overflow; desktop uses the three-column lesson layout.
+- [x] Mobile and desktop home/lesson screenshots captured as a GitHub Actions artifact and visually inspected.
+- [x] Prompt text, selected quiz answers and revealed sample persist across Hindi/English changes.
+- [x] Prompt quiz 0/3, 2/3 and 3/3 paths; unanswered state is blocked with a clear message.
+- [x] Photosynthesis two-question quiz computes 2/2 and explains the science.
+- [x] Completion state survives reload on the same device.
+- [x] Main navigation works; unfinished Explore/Profile controls are disabled.
+- [x] Published reader account controls and bilingual book/chapter labels switch with the language setting.
+- [x] Account panel is hidden while a lesson or legacy reader is open, keeping focus on the active reading experience.
+- [x] Live Supabase anonymous catalog/page/RPC access regression tests pass.
+- [x] Browser runtime reports no JavaScript page errors.
+- **Result:** 19/19 Playwright tests passed in GitHub Actions (run 38), including bilingual account controls and mobile touch emulation.
+
+### Published Supabase content
+- 4 published books, 4 published chapters and 12 pages total.
+- Two new bilingual books are live in the database: Better Prompts and Class 5 Photosynthesis (3 pages each).
+
+### Still not verified
+- Real user signup, email confirmation, sign-in, sign-out and session restoration using a real inbox.
+- Authenticated end-to-end unlock, idempotent same-chapter access, and second-chapter denial using a disposable test account.
+- Physical Android browser QA and pixel-level visual comparison against every Stitch frame.
+- Full modular block authoring engine, actual lesson photos, verified QR resources, and complete Home/My Books/Explore/Profile navigation.
+
+The live Stitch screenshots are partial viewport references, not exported source assets. The current UI follows the observed palette and layout direction but is not claimed to be a pixel-perfect recreation.
+
+## Not in the current MVP
 
 - No new AI model/API or API key requirement.
 - No paid service or infrastructure.

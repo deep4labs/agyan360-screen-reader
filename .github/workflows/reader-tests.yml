@@ -23,3 +23,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser tests
         run: npm test
+      - name: Upload visual QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-reader-visual-qa
+          path: test-results/visual-*.png
+          if-no-files-found: ignore

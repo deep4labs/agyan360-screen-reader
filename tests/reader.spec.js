@@ -23,8 +23,14 @@ test('opens a book and supports manual page navigation', async ({ page }) => {
   await expect(page.locator('#pageLabel')).toContainText('Page 2 of 3');
   await expect(page.locator('#prev')).toBeEnabled();
 
+  await expect(page.locator('body')).toHaveClass(/reader-open/);
+  await expect(page.locator('.hero')).toBeHidden();
+  await expect(page.locator('.bottom')).toBeHidden();
   await page.locator('#back').click();
+  await expect(page.locator('body')).not.toHaveClass(/reader-open/);
   await expect(page.locator('#library')).toBeVisible();
+  await expect(page.locator('#stage3Library')).toBeVisible();
+  await expect(page.locator('#accountPanel')).toBeVisible();
 });
 
 test('shows the timer warning without automatically advancing', async ({ page }) => {
@@ -74,6 +80,10 @@ test('provides page read-aloud controls and speaks the current page', async ({ p
 test('Stage 3 prompt lesson supports practice, sample reveal, scoring and saved progress', async ({ page }) => {
   await page.goto('/');
   await page.locator('#s3Open1').click();
+  await expect(page.locator('#accountPanel')).toBeHidden();
+  await expect(page.locator('body')).toHaveClass(/lesson-open/);
+  await expect(page.locator('.hero')).toBeHidden();
+  await expect(page.locator('.bottom')).toBeHidden();
   await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
   await expect(page.locator('#s3Title')).toContainText('Get better answers from ChatGPT');
   await expect(page.locator('#s3TryInput')).toBeVisible();
@@ -93,17 +103,19 @@ test('Stage 3 prompt lesson supports practice, sample reveal, scoring and saved 
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('agyan-s3-progress')))).toMatchObject({1:true});
   await page.locator('#s3Back').click();
   await expect(page.locator('#s3Progress1')).toContainText('Completed');
+  await page.reload();
+  await expect(page.locator('#s3Progress1')).toContainText('Completed');
 });
 
-test('Stage 3 photosynthesis lesson checks the three required inputs', async ({ page }) => {
+test('Stage 3 photosynthesis lesson scores two MCQs and explains the science', async ({ page }) => {
   await page.goto('/');
   await page.locator('#s3Open2').click();
   await expect(page.locator('#s3Title')).toContainText('How plants make their food');
-  await page.locator('input.s3plant[value="light"]').check();
-  await page.locator('input.s3plant[value="water"]').check();
-  await page.locator('input.s3plant[value="co2"]').check();
+  await page.locator('input[name="plantq1"][value="1"]').check();
+  await page.locator('input[name="plantq2"][value="1"]').check();
   await page.locator('#s3CheckPlant').click();
-  await expect(page.locator('#s3PlantResult')).toContainText('Correct');
+  await expect(page.locator('#s3PlantResult')).toContainText('2/2');
+  await expect(page.locator('#s3PlantResult')).toContainText('water and carbon dioxide');
   await page.locator('#s3Finish').click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('agyan-s3-progress')))).toMatchObject({2:true});
 });
@@ -114,4 +126,156 @@ test('Stage 3 lesson content switches to Hindi while a lesson is open', async ({
   await page.locator('#language').click();
   await expect(page.locator('#s3Title')).toContainText('ChatGPT से बेहतर जवाब पाएं');
   await expect(page.locator('#s3Dynamic')).toContainText('खुद');
+});
+
+
+test('Stage 3 quiz computes 0/3, 2/3 and requires all answers', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s3Open1').click();
+  await page.locator('#s3Check').click();
+  await expect(page.locator('#s3QuizResult')).toContainText('Please answer all three questions');
+
+  await page.locator('input[name="s3q1"][value="0"]').check();
+  await page.locator('input[name="s3q2"][value="0"]').check();
+  await page.locator('input[name="s3q3"][value="0"]').check();
+  await page.locator('#s3Check').click();
+  await expect(page.locator('#s3QuizResult')).toContainText('0/3');
+
+  await page.locator('input[name="s3q2"][value="1"]').check();
+  await page.locator('input[name="s3q3"][value="1"]').check();
+  await page.locator('#s3Check').click();
+  await expect(page.locator('#s3QuizResult')).toContainText('2/3');
+});
+
+test('switching language preserves prompt, selected answers and sample reveal', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s3Open1').click();
+  await page.locator('#s3TryInput').fill('Explain the water cycle to Class 5 with four steps.');
+  await page.locator('input[name="s3q1"][value="1"]').check();
+  await page.locator('#s3Reveal').click();
+  await page.locator('#language').click();
+  await expect(page.locator('#s3Title')).toContainText('ChatGPT से बेहतर जवाब पाएं');
+  await expect(page.locator('#s3TryInput')).toHaveValue('Explain the water cycle to Class 5 with four steps.');
+  await expect(page.locator('input[name="s3q1"][value="1"]')).toBeChecked();
+  await expect(page.locator('#s3Sample')).toBeVisible();
+});
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`responsive layout has no horizontal overflow at ${width}px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('#stage3Library')).toBeVisible();
+    if (width === 390) await page.screenshot({ path: 'test-results/visual-mobile-home.png', fullPage: true });
+    if (width === 1440) await page.screenshot({ path: 'test-results/visual-desktop-home.png', fullPage: true });
+    let dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+
+    await page.locator('#s3Open1').click();
+    await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
+    if (width === 390) await page.screenshot({ path: 'test-results/visual-mobile-lesson.png', fullPage: true });
+    if (width === 1440) await page.screenshot({ path: 'test-results/visual-desktop-lesson.png', fullPage: true });
+    dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+    if (width >= 1100) {
+      const columns = await page.locator('.s3layout').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      expect(columns).toBe(3);
+    }
+    await context.close();
+  });
+}
+
+test('published book catalog is public but chapter pages and daily unlock are not public', async ({ request }) => {
+  const base = 'https://vzaomlrebciotqabwzja.supabase.co';
+  const key = 'sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO';
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+  const booksResponse = await request.get(`${base}/rest/v1/books?select=id,title&is_published=eq.true&limit=1`, { headers });
+  expect(booksResponse.ok()).toBeTruthy();
+  const books = await booksResponse.json();
+  expect(books.length).toBeGreaterThan(0);
+
+  const chaptersResponse = await request.get(`${base}/rest/v1/chapters?select=id,book_id&book_id=eq.${books[0].id}&is_published=eq.true&limit=1`, { headers });
+  expect(chaptersResponse.ok()).toBeTruthy();
+  const chapters = await chaptersResponse.json();
+  expect(chapters.length).toBeGreaterThan(0);
+
+  const pagesResponse = await request.get(`${base}/rest/v1/chapter_pages?select=id&chapter_id=eq.${chapters[0].id}`, { headers });
+  if (pagesResponse.ok()) expect(await pagesResponse.json()).toHaveLength(0);
+  else expect([401, 403]).toContain(pagesResponse.status());
+
+  const unlockResponse = await request.post(`${base}/rest/v1/rpc/unlock_daily_chapter`, { headers, data: { p_chapter_id: chapters[0].id } });
+  expect(unlockResponse.ok()).toBeFalsy();
+});
+
+
+test('main navigation keeps unfinished areas clearly disabled', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#navHome')).toBeEnabled();
+  await expect(page.locator('#navBooks')).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Explore/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Profile/ })).toBeDisabled();
+  await page.locator('#navBooks').click();
+  await expect(page.locator('#stage3Library')).toBeInViewport();
+  await page.locator('#openBook').click();
+  await expect(page.locator('#reader')).toBeVisible();
+  await expect(page.locator('body')).toHaveClass(/reader-open/);
+  await expect(page.locator('.hero')).toBeHidden();
+  await expect(page.locator('.bottom')).toBeHidden();
+  await page.locator('#back').click();
+  await expect(page.locator('#reader')).toBeHidden();
+  await expect(page.locator('body')).not.toHaveClass(/reader-open/);
+  await expect(page.locator('#stage3Library')).toBeVisible();
+});
+
+
+test('diagnostic: Stage 3 runtime binds its lesson controls', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  const state = await page.evaluate(() => ({
+    open1: typeof document.querySelector('#s3Open1')?.onclick,
+    open2: typeof document.querySelector('#s3Open2')?.onclick,
+    nav1: !!document.querySelector('#s3Nav1'),
+    lesson: !!document.querySelector('#s3LessonView'),
+    language: typeof lang
+  }));
+  console.log('STAGE3_DIAGNOSTIC', JSON.stringify(state), 'PAGE_ERRORS', JSON.stringify(errors));
+  expect(state.open1).toBe('function');
+  expect(errors).toEqual([]);
+});
+
+
+test('published reader account controls switch between English and Hindi', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#authTitle')).toContainText('Smart Reader Account');
+  await expect(page.locator('#signInBtn')).toHaveText('Sign in');
+  await page.locator('#language').click();
+  await expect(page.locator('#authTitle')).toContainText('Smart Reader खाता');
+  await expect(page.locator('#authEmail')).toHaveAttribute('placeholder', 'ईमेल पता');
+  await expect(page.locator('#signInBtn')).toHaveText('साइन इन');
+  await expect(page.locator('#backendBooksTitle')).toContainText('प्रकाशित किताबें');
+});
+
+
+test('mobile touch emulation can open, answer and return from a lesson', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.locator('#s3Open1').tap();
+  await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
+  await page.locator('input[name="s3q1"][value="1"]').tap();
+  await page.locator('input[name="s3q2"][value="1"]').tap();
+  await page.locator('input[name="s3q3"][value="1"]').tap();
+  await page.locator('#s3Check').tap();
+  await expect(page.locator('#s3QuizResult')).toContainText('3/3');
+  const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  await page.locator('#s3Back').tap();
+  await expect(page.locator('#stage3Library')).toBeVisible();
+  await context.close();
 });
