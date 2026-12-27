@@ -110,9 +110,15 @@ Provide a QR/link card for a reusable prompt template, related short video, or p
 - [x] Photosynthesis two-question quiz computes 2/2 and explains the science.
 - [x] Completion state survives reload on the same device.
 - [x] Main navigation works; unfinished Explore/Profile controls are disabled.
+- [x] Published reader account controls and bilingual book/chapter labels switch with the language setting.
+- [x] Account panel is hidden while a lesson or legacy reader is open, keeping focus on the active reading experience.
 - [x] Live Supabase anonymous catalog/page/RPC access regression tests pass.
 - [x] Browser runtime reports no JavaScript page errors.
-- **Result:** 17/17 Playwright tests passed in GitHub Actions (run 23).
+- **Result:** 18/18 Playwright tests passed in GitHub Actions (run 28), including bilingual account controls.
+
+### Published Supabase content
+- 4 published books, 4 published chapters and 12 pages total.
+- Two new bilingual books are live in the database: Better Prompts and Class 5 Photosynthesis (3 pages each).
 
 ### Still not verified
 - Real user signup, email confirmation, sign-in, sign-out and session restoration using a real inbox.
