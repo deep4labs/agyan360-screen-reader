@@ -570,4 +570,75 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
 })();
 </script>
 
+<script>
+// Free e-book: open with ?free=1 (no sign-in)
+(async()=>{
+ if(new URLSearchParams(location.search).get("free")!=="1")return;
+ const box=document.createElement("main");
+ box.id="freeBookReader";box.setAttribute("aria-label","Free book reader");
+ const wrap=document.createElement("div");wrap.className="free-content";box.append(wrap);document.body.append(box);for(const child of document.body.children){if(child!==box&&child.tagName!=="SCRIPT"&&child.tagName!=="STYLE"&&child.tagName!=="LINK")child.inert=true;}
+ const add=(tag,text,css="")=>{const e=document.createElement(tag);e.textContent=text;e.style.cssText=css;wrap.append(e);return e;};
+ const home=add("a","← अGyan360 Smart Reader");home.href="./";
+ home.focus();const status=add("p","Book load ho rahi hai…");status.setAttribute("role","status");
+ let currentAudio=null;
+ const stopFreeAudio=()=>{if(!currentAudio)return;speechRequestId++;if("speechSynthesis" in window)window.speechSynthesis.cancel();currentAudio.play.disabled=false;currentAudio.stop.disabled=true;currentAudio.status.textContent="Audio stopped";currentAudio=null;};
+ window.addEventListener("pagehide",stopFreeAudio);home.addEventListener("click",stopFreeAudio);
+ try{
+  const db=window.supabase.createClient("https://vzaomlrebciotqabwzja.supabase.co","sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO",{auth:{persistSession:false,autoRefreshToken:false,storageKey:"free-reader"}});
+  const ok=r=>{if(r.error)throw r.error;return r.data;};
+  const book=ok(await db.from("books").select("id,title,description").eq("is_free",true).eq("is_published",true).limit(1))[0];
+  if(!book)throw new Error("no free book");
+  add("h1",book.title,"font-size:26px;line-height:1.3");add("p",book.description);add("p","Free book • Hinglish text • Device voice (where available)");
+  const chapters=ok(await db.from("chapters").select("id,chapter_number,title").eq("book_id",book.id).eq("is_published",true).order("chapter_number"));
+  for(const c of chapters){
+   const pages=ok(await db.from("chapter_pages").select("content").eq("chapter_id",c.id).order("page_number"));
+   add("h2",c.chapter_number+". "+c.title,"font-size:20px;margin-top:32px");
+   const controls=add("div","");controls.className="free-controls";
+   const play=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;stop.textContent="Stop audio";stop.disabled=true;audioStatus.setAttribute("role","status");controls.append(play,stop,audioStatus);
+   play.onclick=()=>{stopFreeAudio();if(!pages.length){audioStatus.textContent="No readable pages.";return;}play.disabled=true;stop.disabled=false;audioStatus.textContent="Device voice starting…";const session={play,stop,status:audioStatus};currentAudio=session;
+    const finish=message=>{if(currentAudio!==session)return;currentAudio=null;play.disabled=false;stop.disabled=true;audioStatus.textContent=message;};
+    try{if(!speakText(c.title+". "+pages.map(p=>p.content).join("\n"),"hi",0.95,()=>finish("Finished listening"),()=>finish("Audio unavailable on this device. You can still read the chapter.")))finish("Device voice is not supported. You can still read.");}catch{finish("Audio unavailable on this device. You can still read the chapter.");}};
+   stop.onclick=stopFreeAudio;pages.forEach(p=>{const el=add("p",p.content);el.className="free-page";});
+  }
+  status.remove();
+ }catch(e){status.textContent="Book abhi load nahi hui. Thodi der baad try karein.";console.error(e);}
+})();
+</script>
+<style>
+/* Classic theme */
+:root{--navy:#182b4b;--blue:#182b4b;--bg:#faf6ee;--ink:#182b4b;--muted:#5d6678;--line:#d9cdb4;--gold:#f6e9c8}
+body{font-family:"Source Sans 3",system-ui,sans-serif;padding-bottom:40px}
+h1,h2,h3,.brand,.reader article,#backendPages p{font-family:"Literata",Georgia,serif}
+button{border-radius:8px;min-height:44px}
+.top{border-radius:0;border-bottom:3px solid #b8904e}
+.book,.s3card,#accountPanel,.reader{border-radius:8px;box-shadow:none;background:#fffdf8;border-color:var(--line)}
+.cover{border-radius:3px 8px 8px 3px;box-shadow:0 8px 18px rgba(24,43,75,.25)}
+.wrap{padding-bottom:130px}html{scroll-padding-bottom:110px}
+.reader article{font-size:19px;line-height:1.8;max-width:680px;margin:auto}
+.s3tag:not(.s3card .s3tag){display:none!important}
+#freeBookReader{position:fixed;inset:0;z-index:9999;overflow:auto;background:#faf6ee;color:#182b4b;padding:20px 16px 60px;line-height:1.75}
+#freeBookReader .free-content{max-width:680px;margin:auto}
+#freeBookReader .free-page{white-space:pre-line;background:#fffdf8;border:1px solid #d9cdb4;border-radius:8px;padding:16px}
+#freeBookReader .free-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#freeBookReader button{min-height:44px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<script>
+(()=>{
+ const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+ const applyCopy=()=>{
+  const hi=lang==="hi";
+  set("welcome",hi?"पढ़ो • सीखो • आगे बढ़ो":"READ • LEARN • GROW");
+  set("headline",hi?"रोज एक अध्याय, एक उपयोगी विचार।":"Read one chapter, learn one new skill.");
+  set("intro",hi?"अGyan360 की काम की गाइड, फोन पर आराम से पढ़ें।":"Practical अGyan360 guides, comfortably on your phone.");
+  set("libraryTitle",hi?"आपकी लाइब्रेरी":"Your library");
+  const a=document.getElementById("freeBookLink");if(a)a.textContent=hi?"फ्री किताब पढ़ें →":"Read the free book →";
+ };
+ // free book button under the headline
+ const hero=document.querySelector(".hero");
+ if(hero){const a=document.createElement("a");a.id="freeBookLink";a.href="?free=1";a.textContent="Read the free book →";
+  a.style.cssText="display:inline-block;margin-top:16px;padding:12px 18px;border-radius:8px;background:#f6e9c8;color:#182b4b;font-weight:600;text-decoration:none";hero.append(a);}
+ applyCopy();document.getElementById("language").addEventListener("click",applyCopy);
+})();
+</script>
 </body></html>

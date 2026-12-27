@@ -189,7 +189,14 @@ test('published book catalog is public but chapter pages and daily unlock are no
   const base = 'https://vzaomlrebciotqabwzja.supabase.co';
   const key = 'sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO';
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
-  const booksResponse = await request.get(`${base}/rest/v1/books?select=id,title&is_published=eq.true&limit=1`, { headers });
+  // Before the free-book migration all books are protected. After it, select only a protected title.
+  const schemaProbe = await request.get(`${base}/rest/v1/books?select=is_free&limit=1`, { headers });
+  const freeColumnExists = schemaProbe.ok();
+  if (!freeColumnExists) {
+    expect(schemaProbe.status()).toBe(400);
+    expect((await schemaProbe.json()).message).toMatch(/is_free/);
+  }
+  const booksResponse = await request.get(`${base}/rest/v1/books?select=id,title&is_published=eq.true${freeColumnExists ? "&is_free=eq.false" : ""}&limit=1`, { headers });
   expect(booksResponse.ok()).toBeTruthy();
   const books = await booksResponse.json();
   expect(books.length).toBeGreaterThan(0);
@@ -485,4 +492,57 @@ test('teacher voice shares sentence pacing and cancels delayed voice loading on 
  await page.evaluate(()=>window.__current.onend());expect(await page.evaluate(()=>window.__spoken.length)).toBe(2);
  await page.evaluate(()=>{window.__stale=window.__current});await page.locator('#audioStop').click();
  await page.evaluate(()=>window.__stale.onend());expect(await page.evaluate(()=>window.__spoken.length)).toBe(2);
+});
+
+
+test('classic free book is accessible without sign-in; only scoped mock public reads and device voice', async ({ page }) => {
+  await page.route('**/npm/@supabase/supabase-js@2', async route => route.fulfill({contentType:'application/javascript', body:`
+    window.__freeReads = [];
+    window.supabase = {createClient(url,key,options) {
+      if (!options) return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}}};
+      window.__freeOptions=options;
+      return {from(table){
+        const conditions={};
+        const query={select(fields){conditions.select=fields;return query},eq(k,v){conditions[k]=v;return query},order(k){conditions.order=k;return query},limit(n){conditions.limit=n;return query},
+          then(resolve,reject){window.__freeReads.push({table,...conditions});
+            let data=[];
+            if(table==='books'&&conditions.is_free===true&&conditions.is_published===true)data=[{id:'book-1',title:'Fictional free teachers guide',description:'Demo text'}];
+            if(table==='chapters'&&conditions.book_id==='book-1'&&conditions.is_published===true)data=[1,2,3].map(n=>({id:'chapter-'+n,chapter_number:n,title:'Synthetic chapter '+n}));
+            if(table==='chapter_pages'&&/^chapter-[123]$/.test(conditions.chapter_id))data=[{content:'Synthetic lesson content '+conditions.chapter_id}];
+            return Promise.resolve({data,error:null}).then(resolve,reject);
+          }};
+        return query;
+      }};
+    }};
+  `}));
+  await page.addInitScript(() => {
+    class U { constructor(text){this.text=text;} }
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+      getVoices:()=>[{lang:'hi-IN',name:'Mock Hindi'}],cancel:()=>{},
+      speak(u){window.__freeSpoken=u.text;setTimeout(()=>u.onend?.(),5)}
+    }});
+  });
+  await page.goto('/');
+  await expect(page.locator('#language')).toBeVisible();
+  await expect(page.locator('#demoNote')).toBeVisible();
+  await expect(page.locator('#freeBookLink')).toBeVisible();
+  await page.locator('#language').click();
+  await expect(page.locator('#freeBookLink')).toContainText('फ्री किताब');
+  await page.locator('#freeBookLink').click();
+  const reader=page.locator('#freeBookReader');
+  await expect(reader.getByRole('heading',{level:1})).toHaveText('Fictional free teachers guide');
+  await expect(reader.getByRole('heading',{level:2})).toHaveCount(3);
+  await expect(reader.locator('.free-page')).toHaveCount(3);
+  const reads=await page.evaluate(()=>window.__freeReads);
+  expect(reads).toHaveLength(5);
+  expect(reads[0]).toMatchObject({table:'books',is_free:true,is_published:true});
+  expect(reads[1]).toMatchObject({table:'chapters',book_id:'book-1',is_published:true});
+  expect(await page.evaluate(()=>window.__freeOptions.auth.persistSession)).toBe(false);
+  await reader.getByRole('button',{name:'Listen to chapter 1'}).click();
+  await expect.poll(()=>page.evaluate(()=>window.__freeSpoken)).toContain('Synthetic lesson content chapter-1');
+  await expect(reader.getByText('Finished listening')).toBeVisible();
+  await reader.getByRole('link',{name:/Smart Reader/}).click();
+  await expect(page.locator('#freeBookReader')).toHaveCount(0);
+  await expect(page.locator('#language')).toBeVisible();
 });
