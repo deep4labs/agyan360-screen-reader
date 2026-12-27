@@ -26,7 +26,7 @@
 .s3card p{font-size:15px;line-height:1.65}
 input,select,textarea{max-width:100%}
 #accountPanel input{width:100%;min-height:44px}
-.bottom span{min-width:54px;text-align:center}
+.bottom button{min-width:54px;text-align:center;background:transparent;color:var(--muted);padding:7px 9px;font-size:12px;min-height:40px}.bottom button:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:1100px){
  .s3layout{grid-template-columns:190px minmax(0,680px) 210px;justify-content:center;gap:18px}
  .s3side,.s3resources{display:block;position:sticky;top:16px}
@@ -60,8 +60,8 @@ input,select,textarea{max-width:100%}
   <h2 style="margin:0 0 8px;font-size:19px">Smart Reader Account</h2>
   <p id="authStatus" style="color:#6b7485;font-size:13px">Sign in to access published chapters and your daily reading unlock.</p>
   <div id="authForm" style="display:grid;gap:8px;max-width:460px">
-    <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" style="padding:12px;border:1px solid #d8deea;border-radius:10px;font:inherit">
-    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (minimum 8 characters)" style="padding:12px;border:1px solid #d8deea;border-radius:10px;font:inherit">
+    <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address" style="padding:12px;border:1px solid #d8deea;border-radius:10px;font:inherit">
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (minimum 8 characters)" aria-label="Password (minimum 8 characters)" style="padding:12px;border:1px solid #d8deea;border-radius:10px;font:inherit">
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="signInBtn">Sign in</button><button class="secondary" id="signUpBtn">Create account</button><button class="secondary hide" id="signOutBtn">Sign out</button></div>
   </div>
   <p id="authMessage" role="status" style="font-size:13px;margin:10px 0 0"></p>
@@ -100,7 +100,12 @@ input,select,textarea{max-width:100%}
 <section class="reader" id="reader"><div class="readerhead"><button class="secondary" id="back">← Library</button><div class="sub" id="chapterLabel">BOOK 1 • CHAPTER 1</div><h2 id="chapterTitle">A useful first step</h2><div class="meter"><div id="progressBar"></div></div><div class="timerrow"><span id="pageLabel">Page 1 of 3</span><span>Page timer <b class="timer" id="timer">20s</b></span></div></div>
 <div class="audioBar" aria-label="Page audio controls"><button class="primary" id="audioPlay" type="button">▶ Listen to page</button><button class="secondary" id="audioPause" type="button" disabled>Pause</button><button class="secondary" id="audioStop" type="button" disabled>Stop</button><label class="sub" for="audioSpeed">Speed</label><select id="audioSpeed" aria-label="Audio speed"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><span class="audioStatus" id="audioStatus" role="status">Hindi / English voice uses your device voices.</span></div><div class="reading" id="reading"><h3 id="pageHeading">Start with one clear problem</h3><div id="pageContent"></div><div class="watermark">अGyan360 Smart Reader • Demo Reader</div><div class="warning" id="warning"><div><h3 id="warningTitle">20 seconds are up</h3><p id="warningText">Pause here, reflect, then manually move to the next page.</p><button id="warningNext">Next page →</button></div></div></div>
 <div class="controls"><button class="secondary" id="prev">← Previous</button><button class="primary" id="next">Next page →</button></div></section>
-</main><nav class="bottom"><span><strong>⌂ Home</strong></span><span>▤ My Books</span><span>◎ Explore</span><span>◉ Profile</span></nav>
+</main><nav class="bottom" aria-label="Main navigation">
+  <button id="navHome" type="button"><strong>⌂ Home</strong></button>
+  <button id="navBooks" type="button">▤ My Books</button>
+  <button type="button" disabled aria-disabled="true" title="Coming soon">◎ Explore · Soon</button>
+  <button type="button" disabled aria-disabled="true" title="Coming soon">◉ Profile · Soon</button>
+</nav>
 <script>
 const content=[
 {en:{title:"AI Tools: A Practical Starter",chapter:"Start with one clear problem",pages:[["Begin with the task, not the tool","Before trying an AI app, write down the task you want help with. For example: explain a difficult concept, draft a first version of an email, or organize notes. A clear task makes it easier to judge whether the tool actually helped."],["Give context and check the result","Tell the tool who the answer is for, what format you need, and what facts it must preserve. Then verify names, dates, numbers and important claims. AI can sound confident while being wrong, so keep human review in the loop."],["Make a small repeatable workflow","Choose one low-risk task and test a simple process: provide context, ask for a draft, review it, and improve the prompt. Save the useful workflow only after checking its quality."]]},hi:{title:"AI टूल्स: एक व्यावहारिक शुरुआत",chapter:"एक स्पष्ट समस्या से शुरुआत करें",pages:[["टूल नहीं, काम चुनें","किसी AI ऐप को आजमाने से पहले लिखें कि आपको किस काम में मदद चाहिए। जैसे कठिन विषय समझना, ईमेल का पहला ड्राफ्ट बनाना या नोट्स व्यवस्थित करना। स्पष्ट काम से पता चलता है कि टूल सच में उपयोगी था या नहीं।"],["संदर्भ दें और जवाब जांचें","बताएं कि जवाब किसके लिए है, किस रूप में चाहिए और कौन-से तथ्य सही रहने चाहिए। फिर नाम, तारीख, संख्या और महत्वपूर्ण दावों की जांच करें। AI आत्मविश्वास से गलत जवाब भी दे सकता है, इसलिए मानवीय समीक्षा जरूरी है।"],["छोटा और दोहराने योग्य तरीका बनाएं","एक कम जोखिम वाला काम चुनें और सरल प्रक्रिया आजमाएं: संदर्भ दें, ड्राफ्ट मांगें, समीक्षा करें और prompt सुधारें। उपयोगी workflow को गुणवत्ता जांचने के बाद ही सेव करें।"]]}}
@@ -204,7 +209,8 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
  const improved="Act as an experienced primary school science teacher. Explain photosynthesis to Class 5 students in simple Hindi. Use a relatable example, a short classroom activity, a simple flowchart and 3 quiz questions. Keep the explanation under 150 words.";
  function render(){
   const w=t(); $3("s3LibraryTitle").textContent=w.library;$3("s3LibraryIntro").textContent=w.intro;$3("s3Lesson1Title").textContent=w.l1;$3("s3Lesson1Desc").textContent=w.d1;$3("s3Lesson2Title").textContent=w.l2;$3("s3Lesson2Desc").textContent=w.d2;$3("s3Open1").textContent=w.start;$3("s3Open2").textContent=w.start;$3("s3Back").textContent=w.back;$3("s3Mark").textContent=w.save;$3("s3Finish").textContent=w.finish;
-  $3("s3Progress1").textContent=progress[1]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";$3("s3Progress2").textContent=progress[2]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";
+  $3("s3Nav1").textContent=lang==="hi"?"01 · बेहतर Prompt":"01 · Better prompts";$3("s3Nav2").textContent=lang==="hi"?"02 · प्रकाश संश्लेषण":"02 · Photosynthesis";
+   $3("s3Progress1").textContent=progress[1]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";$3("s3Progress2").textContent=progress[2]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";
  }
  function open(id){quizScore=null;plantScore=null;$3("stage3Library").classList.add("hide");current=id;quizChecked=false;$3("library").classList.add("hide");$3("reader").style.display="none";$3("s3LessonView").classList.add("active");$3("s3Title").textContent=id===1?t().l1:t().l2;$3("s3Subtitle").textContent=id===1?t().d1:t().d2;$3("s3Step").textContent=(lang==="hi"?"पाठ ":"LESSON ")+id+" • "+(lang==="hi"?"देखें → समझें → करें":"SEE → UNDERSTAND → TRY");draw();window.scrollTo(0,0)}
  function draw(){
@@ -243,6 +249,8 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
  function complete(){progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback">'+t().done+'</div>')}
  $3("s3Open1").onclick=()=>open(1);$3("s3Open2").onclick=()=>open(2);$3("s3Back").onclick=()=>{$3("s3LessonView").classList.remove("active");$3("stage3Library").classList.remove("hide");$3("library").classList.remove("hide");render();window.scrollTo(0,0)};$3("s3Mark").onclick=()=>{progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Subtitle").textContent=t().saved};$3("s3Finish").onclick=complete;
   $3("s3Nav1").onclick=()=>open(1);$3("s3Nav2").onclick=()=>open(2);
+  document.getElementById("navHome").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();window.scrollTo({top:0,behavior:"smooth"});};
+  document.getElementById("navBooks").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();$3("stage3Library").scrollIntoView({behavior:"smooth",block:"start"});};
  window.addEventListener("storage",render);render();
  const langBtn=$3("language");if(langBtn)langBtn.addEventListener("click",()=>setTimeout(()=>{if($3("s3LessonView").classList.contains("active")){$3("s3Title").textContent=current===1?t().l1:t().l2;$3("s3Subtitle").textContent=current===1?t().d1:t().d2;draw()}render()},0));
 })();
