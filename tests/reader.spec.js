@@ -70,3 +70,48 @@ test('provides page read-aloud controls and speaks the current page', async ({ p
   await page.locator('#audioPlay').click();
   await expect.poll(() => page.evaluate(() => window.__lastSpokenText)).toContain('Begin with the task');
 });
+
+test('Stage 3 prompt lesson supports practice, sample reveal, scoring and saved progress', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s3Open1').click();
+  await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
+  await expect(page.locator('#s3Title')).toContainText('Get better answers from ChatGPT');
+  await expect(page.locator('#s3TryInput')).toBeVisible();
+
+  await page.locator('#s3TryInput').fill('Act as a teacher. Explain the water cycle to Class 5 in simple Hindi using a short example.');
+  await page.locator('#s3Reveal').click();
+  await expect(page.locator('#s3Sample')).toBeVisible();
+
+  await page.locator('input[name="s3q1"][value="1"]').check();
+  await page.locator('input[name="s3q2"][value="1"]').check();
+  await page.locator('input[name="s3q3"][value="1"]').check();
+  await page.locator('#s3Check').click();
+  await expect(page.locator('#s3QuizResult')).toContainText('3/3');
+
+  await page.locator('#s3Finish').click();
+  await expect(page.locator('#s3Dynamic')).toContainText('Progress is saved');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('agyan-s3-progress')))).toMatchObject({1:true});
+  await page.locator('#s3Back').click();
+  await expect(page.locator('#s3Progress1')).toContainText('Completed');
+});
+
+test('Stage 3 photosynthesis lesson checks the three required inputs', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s3Open2').click();
+  await expect(page.locator('#s3Title')).toContainText('How plants make their food');
+  await page.locator('input.s3plant[value="light"]').check();
+  await page.locator('input.s3plant[value="water"]').check();
+  await page.locator('input.s3plant[value="co2"]').check();
+  await page.locator('#s3CheckPlant').click();
+  await expect(page.locator('#s3PlantResult')).toContainText('Correct');
+  await page.locator('#s3Finish').click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('agyan-s3-progress')))).toMatchObject({2:true});
+});
+
+test('Stage 3 lesson content switches to Hindi while a lesson is open', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s3Open1').click();
+  await page.locator('#language').click();
+  await expect(page.locator('#s3Title')).toContainText('ChatGPT से बेहतर जवाब पाएं');
+  await expect(page.locator('#s3Dynamic')).toContainText('खुद');
+});
