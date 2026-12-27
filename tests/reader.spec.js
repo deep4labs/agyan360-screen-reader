@@ -290,7 +290,7 @@ test('Stitch lesson comparison tabs and labelled prompt example work', async ({ 
   await page.locator('#tabPrompt').click();
   await expect(page.locator('#comparePrompt')).toBeVisible();
   await page.locator('.prompt-chip').first().click();
-  await expect(page.locator('#s3TryInput')).toContainText('For Class 5');
+  await expect(page.locator('#s3TryInput')).toHaveValue(/For Class 5/);
   await page.locator('#s3Try').click();
   await expect(page.locator('#s3SampleOutput')).toBeVisible();
 });
