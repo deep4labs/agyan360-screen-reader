@@ -105,6 +105,7 @@ Provide a QR/link card for a reusable prompt template, related short video, or p
 
 ### Automated QA passed
 - [x] 320 / 390 / 768 / 1440px viewport checks report zero horizontal overflow; desktop uses the three-column lesson layout.
+- [x] Mobile and desktop home/lesson screenshots captured as a GitHub Actions artifact and visually inspected.
 - [x] Prompt text, selected quiz answers and revealed sample persist across Hindi/English changes.
 - [x] Prompt quiz 0/3, 2/3 and 3/3 paths; unanswered state is blocked with a clear message.
 - [x] Photosynthesis two-question quiz computes 2/2 and explains the science.
@@ -114,7 +115,7 @@ Provide a QR/link card for a reusable prompt template, related short video, or p
 - [x] Account panel is hidden while a lesson or legacy reader is open, keeping focus on the active reading experience.
 - [x] Live Supabase anonymous catalog/page/RPC access regression tests pass.
 - [x] Browser runtime reports no JavaScript page errors.
-- **Result:** 18/18 Playwright tests passed in GitHub Actions (run 28), including bilingual account controls.
+- **Result:** 19/19 Playwright tests passed in GitHub Actions (run 38), including bilingual account controls and mobile touch emulation.
 
 ### Published Supabase content
 - 4 published books, 4 published chapters and 12 pages total.
