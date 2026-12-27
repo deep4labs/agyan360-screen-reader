@@ -289,7 +289,7 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   $3("s3SlidePrev").textContent=hi?"← पिछला":"← Previous";$3("s3SlidePrev").disabled=position===0;
   const score=current===1?quizScore:plantScore,next=$3("s3SlideNext");
   next.textContent=position===last?(current===1?(hi?"अगला अध्याय →":"Next chapter →"):(hi?"लाइब्रेरी में जाएं":"Back to library")):(hi?"अगला →":"Next →");
-  next.disabled=position===last-1&&score===null;
+  next.disabled=position>=last-1&&score===null;
   if(next.disabled)next.setAttribute("title",hi?"पहले सवालों के जवाब जांचें":"Check the quiz answers first");else next.removeAttribute("title");
   Array.from($3("s3Journey").children).forEach((b,i)=>{if(i===Math.min(position,last-1))b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
   result.hidden=!slideMode||position!==last;result.replaceChildren();
@@ -433,6 +433,12 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     plantScore=Number(a.value)+Number(b.value);
     $3("s3PlantResult").innerHTML='<div class="s3feedback"><strong>'+(hi?"आपका स्कोर: ":"Your score: ")+plantScore+"/2</strong><p>"+(hi?"धूप ऊर्जा देती है। पानी और कार्बन डाइऑक्साइड से पौधा ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।":"Sunlight supplies energy. Plants use water and carbon dioxide to make glucose and release oxygen.")+'</p></div>';updateSlides();
   };
+  $3("s3Dynamic").querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener("change",()=>{
+   // Edited answers invalidate a previous graded result until checked again.
+   if(current===1){quizChecked=false;quizScore=null;$3("s3QuizResult").textContent=""}
+   else{plantScore=null;$3("s3PlantResult").textContent=""}
+   updateSlides();
+  }));
   updateSlides();
  }
  function complete(){stopLessonAudio();storeCurrentLesson();progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback">'+t().done+'</div>')}

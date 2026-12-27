@@ -369,6 +369,14 @@ test('Stitch-inspired slide mode: real navigation, authored comparisons, quiz re
  await expect(page.locator('#s3SlideResult')).toBeVisible();
  await expect(page.locator('#s3SlideResult')).toContainText('2/3');
  await expect(page.locator('#s3SlideStatus')).toContainText('6/6');
+ await page.locator('#s3SlidePrev').click();
+ await page.locator('input[name="s3q2"][value="1"]').check();
+ await expect(page.locator('#s3SlideNext')).toBeDisabled();
+ await expect(page.locator('#s3QuizResult')).toBeEmpty();
+ await page.locator('input[name="s3q2"][value="0"]').check();
+ await page.locator('#s3Check').click();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3SlideResult')).toContainText('2/3');
  await page.screenshot({path:'test-results/visual-mobile-slides-result.png',fullPage:true});
  await page.locator('#s3SlideNext').click();
  await expect(page.locator('#s3Title')).toContainText('पौधे');
