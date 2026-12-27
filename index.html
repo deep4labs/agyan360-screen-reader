@@ -261,11 +261,11 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
    :"Imagine a leaf as a tiny kitchen. Chlorophyll captures sunlight. The plant uses water and carbon dioxide to make glucose, releasing oxygen. Sunlight supplies energy; water and carbon dioxide are the raw materials.";
   const questions1=[
    {q:hi?"कक्षा 5 के लिए कौन-सा prompt अधिक उपयोगी है?":"Which prompt is more useful for a Class 5 lesson?",a:[hi?"प्रकाश संश्लेषण समझाओ।":"Explain photosynthesis.",hi?"कक्षा 5 को सरल हिंदी में उदाहरण सहित प्रकाश संश्लेषण समझाओ।":"Explain photosynthesis to Class 5 in simple Hindi with an example."],correct:1,why:hi?"दूसरा prompt कक्षा, भाषा और उदाहरण बताता है।":"The second prompt gives the audience, language and an example."},
-   {q:hi?"जवाब का फॉर्मेट बताने से क्या फायदा है?":"Why specify an output format?",a:[hi?"जवाब काम के अनुसार बनता है।":"It makes the answer fit the task.",hi?"जवाब अपने आप सही हो जाता है।":"It automatically makes the answer correct."],correct:0,why:hi?"फॉर्मेट जवाब को उपयोगी बनाता है, लेकिन सत्यता की गारंटी नहीं देता।":"A format makes an answer more useful, not automatically accurate."},
+   {q:hi?"जवाब का फॉर्मेट बताने से क्या फायदा है?":"Why specify an output format?",a:[hi?"जवाब अपने आप सही हो जाता है।":"It automatically makes the answer correct.",hi?"जवाब काम के अनुसार बनता है।":"It makes the answer fit the task."],correct:1,why:hi?"फॉर्मेट जवाब को उपयोगी बनाता है, लेकिन सत्यता की गारंटी नहीं देता।":"A format makes an answer more useful, not automatically accurate."},
    {q:hi?"AI के जवाब में क्या जांचना चाहिए?":"What should you verify in an AI answer?",a:[hi?"सिर्फ spelling।":"Only spelling.",hi?"नाम, तारीख, संख्या और जरूरी दावे।":"Names, dates, numbers and important claims."],correct:1,why:hi?"AI आत्मविश्वास से गलत तथ्य भी दे सकता है।":"AI can state incorrect facts confidently; verify important claims."}
   ];
   const questions2=[
-   {q:hi?"पौधे को भोजन बनाने की ऊर्जा कहां से मिलती है?":"Where does a plant get the energy to make food?",a:[hi?"सूरज की रोशनी से":"Sunlight","मिट्टी से"],correct:0,why:hi?"सूरज की रोशनी ऊर्जा देती है।":"Sunlight supplies the energy."},
+   {q:hi?"पौधे को भोजन बनाने की ऊर्जा कहां से मिलती है?":"Where does a plant get the energy to make food?",a:[hi?"मिट्टी":"Soil",hi?"सूरज की रोशनी":"Sunlight"],correct:1,why:hi?"सूरज की रोशनी ऊर्जा देती है।":"Sunlight supplies the energy."},
    {q:hi?"भोजन बनाने के लिए कौन-से कच्चे पदार्थ चाहिए?":"Which raw materials are needed to make food?",a:[hi?"ऑक्सीजन और मिट्टी":"Oxygen and soil",hi?"पानी और कार्बन डाइऑक्साइड":"Water and carbon dioxide"],correct:1,why:hi?"पौधे पानी और कार्बन डाइऑक्साइड का उपयोग करते हैं।":"Plants use water and carbon dioxide."}
   ];
   const blocks=current===1?[
