@@ -417,3 +417,44 @@ test('Stitch home shows real lesson progress, resumes the next chapter and reset
  await expect(page.locator('#s3HomeProgressText')).toContainText('0 / 2 पाठ पूरे');
  await expect(page.locator('#s3ResumeLesson')).toContainText('पढ़ना जारी रखें');
 });
+
+test('Stitch editorial artwork, slide entry, prompt chips and actual per-answer result work on mobile', async ({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ try{
+ await page.goto('/');
+ await expect(page.locator('#s3HomeArt1 svg')).toBeVisible();
+ await expect(page.locator('#s3HomeArt2 svg')).toBeVisible();
+ await expect(page.locator('#s3HomeArt1 svg')).toHaveAttribute('aria-label',/teacher and two pupils/);
+ await expect(page.locator('#s3HomeArt2 svg')).toHaveAttribute('aria-label',/green plant/);
+ await page.screenshot({path:'test-results/visual-editorial-home-mobile.png',fullPage:true});
+ await page.locator('#s3StartSlides1').click();
+ await expect(page.locator('#s3SlideToggle')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#s3Dynamic .s3lessonart svg')).toBeVisible();
+ await page.screenshot({path:'test-results/visual-editorial-story-mobile.png',fullPage:true});
+ await page.locator('#s3Journey button').nth(3).click();
+ const editor=page.locator('#s3TryInput');await editor.fill('Explain the water cycle.');
+ await page.getByRole('button',{name:'Audience',exact:true}).click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students.');
+ await page.getByRole('button',{name:'Audience',exact:true}).click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students.');
+ await page.locator('#language').click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students.');
+ await page.getByRole('button',{name:'भाषा',exact:true}).click();
+ await expect(editor).toHaveValue('Explain the water cycle. For Class 5 students. आसान हिंदी में।');
+ await page.screenshot({path:'test-results/visual-editorial-prompt-mobile.png',fullPage:true});
+ await page.locator('#s3SlideNext').click();
+ await page.locator('input[name="s3q1"][value="1"]').check();await page.locator('input[name="s3q2"][value="0"]').check();await page.locator('input[name="s3q3"][value="1"]').check();
+ await page.locator('#s3Check').click();await page.locator('#s3SlideNext').click();
+ await expect(page.locator('.s3resultbadge')).toHaveText('2/3');
+ await expect(page.locator('.s3answerlist li[data-correct="true"]')).toHaveCount(2);
+ await expect(page.locator('.s3answerlist li[data-correct="false"]')).toHaveCount(1);
+ await expect(page.locator('#s3ResourcesInline')).toContainText('जांच के बाद');
+ await page.screenshot({path:'test-results/visual-editorial-result-mobile.png',fullPage:true});
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('.s3lessonart svg')).toHaveAttribute('aria-label',/पौधा/);
+ await page.screenshot({path:'test-results/visual-editorial-science-mobile.png',fullPage:true});
+ const widths=await page.evaluate(()=>({vw:innerWidth,doc:document.documentElement.scrollWidth}));
+ expect(widths.doc).toBeLessThanOrEqual(widths.vw);
+ }finally{await context.close()}
+});
