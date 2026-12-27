@@ -279,3 +279,42 @@ test('mobile touch emulation can open, answer and return from a lesson', async (
   await expect(page.locator('#stage3Library')).toBeVisible();
   await context.close();
 });
+
+
+test('Stitch lesson comparison tabs and labelled prompt example work', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s3Open1').click();
+  await page.locator('#tabAnswer').click();
+  await expect(page.locator('#compareAnswer')).toBeVisible();
+  await expect(page.locator('#compareAnswer')).toContainText('not a live AI response');
+  await page.locator('#tabPrompt').click();
+  await expect(page.locator('#comparePrompt')).toBeVisible();
+  await page.locator('.prompt-chip').first().click();
+  await expect(page.locator('#s3TryInput')).toContainText('For Class 5');
+  await page.locator('#s3Try').click();
+  await expect(page.locator('#s3SampleOutput')).toBeVisible();
+});
+
+test('finishing Lesson 01 opens the actual next chapter and preserves home progress', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#s3Open1').click();
+  await page.locator('#s3Finish').click();
+  await expect(page.locator('#lessonCompletion')).toContainText('Progress is saved');
+  await page.locator('#nextChapter').click();
+  await expect(page.locator('#s3Title')).toContainText('How plants make their food');
+  await page.locator('#s3Back').click();
+  await expect(page.locator('#journeyCount')).toContainText('1 / 2');
+  await page.reload();
+  await expect(page.locator('#journeyCount')).toContainText('1 / 2');
+});
+
+test('demo progress can be reset from My Books', async ({ page }) => {
+  await page.addInitScript(() => { window.confirm = () => true; });
+  await page.goto('/');
+  await page.locator('#s3Open1').click();
+  await page.locator('#s3Finish').click();
+  await page.locator('#s3Back').click();
+  await page.locator('#resetLearning').click();
+  await expect(page.locator('#journeyCount')).toContainText('0 / 2');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('agyan-s3-progress'))).toBeNull();
+});
