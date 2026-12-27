@@ -289,7 +289,7 @@ test('Stage 3 bilingual lesson audio and journey are usable at 390px; speech is 
   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
   Object.defineProperty(window,'speechSynthesis',{value:{
    getVoices(){return [{lang:'en-IN',name:'English basic',localService:true},{lang:'en-IN',name:'English Natural Female',localService:true},{lang:'hi-IN',name:'Hindi basic',localService:true},{lang:'hi-IN',name:'Swara Natural',localService:true}]},
-   speak(u){window.__lessonAudio={text:u.text,lang:u.lang,rate:u.rate,pitch:u.pitch,voice:u.voice?.name};window.__lessonCurrent=u;(window.__lessonSentences??=[]).push(window.__lessonAudio);},
+   speak(u){window.__lessonAudio={text:u.text,lang:u.lang,rate:u.rate,pitch:u.pitch,voice:u.voice?.name};window.__lessonCurrent=u;(window.__lessonSentences??=[]).push(window.__lessonAudio);u.onstart?.();},
    cancel(){window.__lessonCancelled=(window.__lessonCancelled||0)+1},
    pause(){window.__lessonPaused=true},resume(){window.__lessonPaused=false}
   },configurable:true});
@@ -485,4 +485,56 @@ test('teacher voice shares sentence pacing and cancels delayed voice loading on 
  await page.evaluate(()=>window.__current.onend());expect(await page.evaluate(()=>window.__spoken.length)).toBe(2);
  await page.evaluate(()=>{window.__stale=window.__current});await page.locator('#audioStop').click();
  await page.evaluate(()=>window.__stale.onend());expect(await page.evaluate(()=>window.__spoken.length)).toBe(2);
+});
+
+test('real speech start is distinguished from loading, reports device failure categories and detects missing language',async({page})=>{
+ await page.addInitScript(()=>{
+  class MockUtterance{constructor(text){this.text=text}}
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
+  window.__available=[{lang:'en-IN',name:'Device English',localService:true}];
+  window.__calls=0;
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return window.__available},
+   speak(u){window.__utterance=u;window.__calls++},cancel(){},pause(){},resume(){},addEventListener(){},removeEventListener(){}
+  },configurable:true});
+ });
+ await page.goto('/');await page.locator('#s3Open1').click();
+ await page.locator('#s3VoiceCheck').click();
+ await expect(page.locator('#s3VoiceInfo')).toContainText('1 English (1 local)');
+ await page.locator('#s3AudioPlay').click();
+ await expect(page.locator('#s3AudioStatus')).toContainText('Starting lesson audio');
+ await expect(page.locator('#s3AudioPause')).toBeDisabled();await expect(page.locator('#s3AudioStop')).toBeEnabled();
+ await page.evaluate(()=>window.__utterance.onstart());
+ await expect(page.locator('#s3AudioStatus')).toContainText('Reading the lesson aloud');
+ await expect(page.locator('#s3AudioPause')).toBeEnabled();
+ await page.evaluate(()=>window.__utterance.onerror({error:'audio-hardware'}));
+ await expect(page.locator('#s3AudioStatus')).toContainText('audio-hardware');
+ await expect(page.locator('#s3AudioStatus')).toContainText('Check speakers');
+ await expect(page.locator('#s3AudioPlay')).toBeEnabled();await expect(page.locator('#s3AudioStop')).toBeDisabled();
+ await page.locator('#language').click();await page.locator('#s3VoiceCheck').click();
+ await expect(page.locator('#s3VoiceInfo')).toContainText('0 हिंदी');
+ await page.locator('#s3AudioPlay').click();
+ await expect(page.locator('#s3AudioStatus')).toContainText('language-unavailable');
+ expect(await page.evaluate(()=>window.__calls)).toBe(1);
+ await page.evaluate(()=>{window.__available=[]});
+ await page.locator('#s3VoiceCheck').click();await expect(page.locator('#s3VoiceInfo')).toContainText('सूची में नहीं हैं');
+ await page.locator('#s3AudioPlay').click();
+ await expect.poll(()=>page.evaluate(()=>window.__calls)).toBe(2);
+ await page.evaluate(()=>window.__utterance.onerror({error:'synthesis-unavailable'}));
+ await expect(page.locator('#s3AudioStatus')).toContainText('synthesis-unavailable');
+ await expect(page.locator('#s3AudioPlay')).toBeEnabled();
+});
+test('legacy reader stops queued narration when leaving the reader or completing the chapter',async({page})=>{
+ await page.addInitScript(()=>{
+  class MockUtterance{constructor(text){this.text=text}}
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});window.__spoken=0;
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return [{lang:'en-IN',name:'English',localService:true}]},speak(u){window.__spoken++;window.__current=u;u.onstart?.()},cancel(){},pause(){},resume(){}},configurable:true});
+ });
+ await page.goto('/');await page.locator('#openBook').click();await page.locator('#audioPlay').click();
+ await page.locator('#back').click();await page.evaluate(()=>window.__current.onend());
+ expect(await page.evaluate(()=>window.__spoken)).toBe(1);
+ await page.locator('#openBook').click();await page.locator('#next').click();await page.locator('#next').click();await page.locator('#audioPlay').click();
+ await page.locator('#next').click();await page.evaluate(()=>window.__current.onend());
+ expect(await page.evaluate(()=>window.__spoken)).toBe(2);
+ await expect(page.locator('#chapterTitle')).toContainText('Chapter completed');
+ await expect(page.locator('#audioPlay')).toBeEnabled();
 });
