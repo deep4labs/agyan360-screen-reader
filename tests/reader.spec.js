@@ -203,3 +203,20 @@ test('main navigation keeps unfinished areas clearly disabled', async ({ page })
   await page.locator('#navBooks').click();
   await expect(page.locator('#stage3Library')).toBeInViewport();
 });
+
+
+test('diagnostic: Stage 3 runtime binds its lesson controls', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  const state = await page.evaluate(() => ({
+    open1: typeof document.querySelector('#s3Open1')?.onclick,
+    open2: typeof document.querySelector('#s3Open2')?.onclick,
+    nav1: !!document.querySelector('#s3Nav1'),
+    lesson: !!document.querySelector('#s3LessonView'),
+    language: typeof lang
+  }));
+  console.log('STAGE3_DIAGNOSTIC', JSON.stringify(state), 'PAGE_ERRORS', JSON.stringify(errors));
+  expect(state.open1).toBe('function');
+  expect(errors).toEqual([]);
+});
