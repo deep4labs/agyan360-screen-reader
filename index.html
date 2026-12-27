@@ -203,25 +203,26 @@ function preferredVoice(language){
  }
  return matches.find(v=>/natural|jenny|aria|female/i.test(v.name))||matches.find(v=>/google/i.test(v.name))||matches[0];
 }
-function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{}){
+function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{},onChunkStart=()=>{}){
  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return false;
  const synth=window.speechSynthesis;const requestId=++speechRequestId;synth.cancel();
  const run=()=>{
   if(requestId!==speechRequestId)return;
   const voice=preferredVoice(language);
-  const sentences=(String(text).match(/[^।.!?]+[।.!?]*/g)||[String(text)]).map(x=>x.trim()).filter(Boolean);
+  const sentences=(Array.isArray(text)?text:(String(text).match(/[^।.!?]+[।.!?]*/g)||[String(text)])).map(x=>x.trim()).filter(Boolean);
   if(!sentences.length){onDone();return;}
   let index=0;
   const next=()=>{
    if(requestId!==speechRequestId)return;
    if(index>=sentences.length){onDone();return;}
-   const u=new SpeechSynthesisUtterance(sentences[index++]);
+   const chunkIndex=index++;const u=new SpeechSynthesisUtterance(sentences[chunkIndex]);
+   u.onstart=()=>{if(requestId===speechRequestId&&chunkIndex===index-1)onChunkStart(chunkIndex);};
    u.lang=language==="hi"?"hi-IN":"en-IN";
    if(voice)u.voice=voice;
    u.rate=rate;
    u.pitch=language==="hi"?1.12:1.04;
-   u.onend=next;
-   u.onerror=event=>{if(requestId===speechRequestId&&event.error!=="canceled"&&event.error!=="interrupted")onError(event);};
+   u.onend=()=>{if(requestId===speechRequestId&&chunkIndex===index-1)next();};
+   u.onerror=event=>{if(requestId===speechRequestId&&chunkIndex===index-1&&event.error!=="canceled"&&event.error!=="interrupted")onError(event);};
    synth.speak(u);
   };
   next();
@@ -580,9 +581,25 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
  const add=(tag,text,css="")=>{const e=document.createElement(tag);e.textContent=text;e.style.cssText=css;wrap.append(e);return e;};
  const home=add("a","← अGyan360 Smart Reader");home.href="./";
  home.focus();const status=add("p","Book load ho rahi hai…");status.setAttribute("role","status");
- let currentAudio=null;
- const stopFreeAudio=()=>{if(!currentAudio)return;speechRequestId++;if("speechSynthesis" in window)window.speechSynthesis.cancel();currentAudio.play.disabled=false;currentAudio.stop.disabled=true;currentAudio.status.textContent="Audio stopped";currentAudio=null;};
+ let currentAudio=null,followEnabled=true;
+ const followLabel=add("label","");followLabel.className="free-follow";
+ const follow=document.createElement("input");follow.type="checkbox";follow.id="freeFollow";follow.checked=true;
+ followLabel.append(follow,document.createTextNode(" Follow narration (auto-scroll)"));
+ const followHint=add("p","Scroll manually to stop following. Turn Follow narration back on to resume.");followHint.className="free-follow-hint";followHint.id="freeFollowHint";follow.setAttribute("aria-describedby",followHint.id);
+ const clearMarker=session=>{if(session?.active){session.active.classList.remove("free-spoken");session.active.removeAttribute("aria-current");session.active=null;}};
+ const scrollActive=()=>{const session=currentAudio;if(!session||session.paused||!followEnabled||!session.active)return;session.active.scrollIntoView({block:"center",inline:"nearest",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
+ const changeFollow=enabled=>{followEnabled=enabled;follow.checked=enabled;if(enabled)scrollActive();};
+ follow.addEventListener("change",()=>changeFollow(follow.checked));
+ const manual=()=>{if(currentAudio&&!currentAudio.paused&&followEnabled)changeFollow(false);};
+ box.addEventListener("wheel",manual,{passive:true});
+ box.addEventListener("touchmove",manual,{passive:true});
+ box.addEventListener("pointerdown",e=>{if(e.target===box&&e.pointerType==="mouse")manual();});
+ box.addEventListener("keydown",e=>{if(["PageDown","PageUp","Home","End"].includes(e.key)||(["ArrowDown","ArrowUp"," "].includes(e.key)&&!e.target.closest("button,input,a,textarea,select")))manual();});
+ const resetControls=(session,message)=>{clearMarker(session);session.play.disabled=false;session.pause.disabled=true;session.pause.textContent="Pause audio";session.stop.disabled=true;session.status.textContent=message;};
+ const stopFreeAudio=()=>{if(!currentAudio)return;const session=currentAudio;currentAudio=null;speechRequestId++;if("speechSynthesis" in window)window.speechSynthesis.cancel();resetControls(session,"Audio stopped");};
  window.addEventListener("pagehide",stopFreeAudio);home.addEventListener("click",stopFreeAudio);
+ // Preserve the exact visible text, including punctuation and newlines; one element per spoken sentence.
+ const appendSegments=(element,text,segments)=>{let offset=0;const raw=String(text);for(const m of raw.matchAll(/[^।.!?]+[।.!?]*/g)){if(m.index>offset)element.append(document.createTextNode(raw.slice(offset,m.index)));const token=m[0],spoken=token.trim();if(spoken){const span=document.createElement("span");span.className="free-speech-segment";span.textContent=token;element.append(span);segments.push({text:spoken,node:span});}else element.append(document.createTextNode(token));offset=m.index+token.length;}if(offset<raw.length)element.append(document.createTextNode(raw.slice(offset)));};
  try{
   const db=window.supabase.createClient("https://vzaomlrebciotqabwzja.supabase.co","sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO",{auth:{persistSession:false,autoRefreshToken:false,storageKey:"free-reader"}});
   const ok=r=>{if(r.error)throw r.error;return r.data;};
@@ -592,13 +609,16 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   const chapters=ok(await db.from("chapters").select("id,chapter_number,title").eq("book_id",book.id).eq("is_published",true).order("chapter_number"));
   for(const c of chapters){
    const pages=ok(await db.from("chapter_pages").select("content").eq("chapter_id",c.id).order("page_number"));
-   add("h2",c.chapter_number+". "+c.title,"font-size:20px;margin-top:32px");
+   const segments=[],heading=add("h2","","font-size:20px;margin-top:32px");heading.append(document.createTextNode(c.chapter_number+". "));appendSegments(heading,c.title,segments);
    const controls=add("div","");controls.className="free-controls";
-   const play=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;stop.textContent="Stop audio";stop.disabled=true;audioStatus.setAttribute("role","status");controls.append(play,stop,audioStatus);
-   play.onclick=()=>{stopFreeAudio();if(!pages.length){audioStatus.textContent="No readable pages.";return;}play.disabled=true;stop.disabled=false;audioStatus.textContent="Device voice starting…";const session={play,stop,status:audioStatus};currentAudio=session;
-    const finish=message=>{if(currentAudio!==session)return;currentAudio=null;play.disabled=false;stop.disabled=true;audioStatus.textContent=message;};
-    try{if(!speakText(c.title+". "+pages.map(p=>p.content).join("\n"),"hi",0.95,()=>finish("Finished listening"),()=>finish("Audio unavailable on this device. You can still read the chapter.")))finish("Device voice is not supported. You can still read.");}catch{finish("Audio unavailable on this device. You can still read the chapter.");}};
-   stop.onclick=stopFreeAudio;pages.forEach(p=>{const el=add("p",p.content);el.className="free-page";});
+   const play=document.createElement("button"),pause=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=pause.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;pause.textContent="Pause audio";stop.textContent="Stop audio";pause.disabled=stop.disabled=true;audioStatus.setAttribute("role","status");controls.append(play,pause,stop,audioStatus);
+   pages.forEach(p=>{const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments);});
+   play.onclick=()=>{stopFreeAudio();if(!pages.length||!segments.length){audioStatus.textContent="No readable pages.";return;}play.disabled=true;stop.disabled=false;audioStatus.textContent="Device voice starting…";const session={play,pause,stop,status:audioStatus,active:null,lastIndex:null,paused:false};currentAudio=session;
+    const finish=message=>{if(currentAudio!==session)return;currentAudio=null;resetControls(session,message);};
+    const activate=index=>{if(currentAudio!==session)return;session.lastIndex=index;if(session.paused)return;clearMarker(session);const target=segments[index]?.node;if(!target)return;session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");pause.disabled=false;audioStatus.textContent="Listening…";scrollActive();};
+    try{if(!speakText(segments.map(x=>x.text),"hi",0.95,()=>finish("Finished listening"),()=>finish("Audio unavailable on this device. You can still read the chapter."),activate))finish("Device voice is not supported. You can still read.");}catch{finish("Audio unavailable on this device. You can still read the chapter.");}};
+   pause.onclick=()=>{const session=currentAudio;if(!session||session.pause!==pause||session.lastIndex===null)return;if(session.paused){session.paused=false;window.speechSynthesis.resume();pause.textContent="Pause audio";if(session.lastIndex!==null){clearMarker(session);const target=segments[session.lastIndex]?.node;if(target){session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");}}audioStatus.textContent="Listening…";scrollActive();}else{session.paused=true;window.speechSynthesis.pause();clearMarker(session);pause.textContent="Resume audio";audioStatus.textContent="Audio paused";}};
+   stop.onclick=stopFreeAudio;
   }
   status.remove();
  }catch(e){status.textContent="Book abhi load nahi hui. Thodi der baad try karein.";console.error(e);}
@@ -621,6 +641,12 @@ button{border-radius:8px;min-height:44px}
 #freeBookReader .free-page{white-space:pre-line;background:#fffdf8;border:1px solid #d9cdb4;border-radius:8px;padding:16px}
 #freeBookReader .free-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 #freeBookReader button{min-height:44px}
+#freeBookReader .free-follow{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 12px;margin:8px 0;background:#fffdf8;border:1px solid #d9cdb4;border-radius:8px;font-weight:600;cursor:pointer}
+#freeBookReader .free-follow input{width:18px;height:18px;flex:none}
+#freeBookReader .free-follow-hint{font-size:14px;color:#5d6678}
+#freeBookReader .free-speech-segment{scroll-margin-block:76px}
+#freeBookReader .free-spoken{background:#ffe6a0;color:#182b4b;outline:2px solid #a66c15;outline-offset:1px;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(prefers-reduced-motion:reduce){#freeBookReader{scroll-behavior:auto!important}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <script>
