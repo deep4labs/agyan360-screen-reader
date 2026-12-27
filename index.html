@@ -152,6 +152,7 @@ body.lesson-open .brand small{display:inline;font-size:10px;font-weight:600;lett
     <label class="sub" id="s3AudioSpeedLabel" for="s3AudioSpeed">Speed</label>
     <select id="s3AudioSpeed" aria-label="Audio speed"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
     <span id="s3AudioStatus" class="audioStatus" role="status">Read-aloud uses the browser's available voices.</span>
+    <button class="secondary" id="s3VoiceCheck" type="button">Check device voices</button><span id="s3VoiceInfo" class="audioStatus" role="status"></span>
   </div>
   <div id="s3SlidesToolbar" class="s3slidetoolbar">
     <button id="s3SlideToggle" class="primary" type="button" aria-pressed="false">View as slides</button>
@@ -191,6 +192,34 @@ const second={en:{title:"Focus & Study Habits",chapter:"Make focus easier to beg
 const $=id=>document.getElementById(id);
 function bookData(){return book===0?content[0][lang]:second[lang]}let activeUtterance=null;
 let speechRequestId=0;
+function speechErrorMessage(error,language){
+ const hi=language==="hi",code=typeof error==="string"?error:error?.error;
+ const messages={
+  "synthesis-unavailable":hi?"इस डिवाइस में speech engine उपलब्ध नहीं है।":"No speech engine is available on this device.",
+  "language-unavailable":hi?"इस भाषा की आवाज उपलब्ध नहीं है। डिवाइस की Text-to-speech settings में भाषा जांचें।":"A voice for this language is unavailable. Check the device's text-to-speech language settings.",
+  "voice-unavailable":hi?"चुनी हुई आवाज उपलब्ध नहीं है। डिवाइस की Text-to-speech settings जांचें।":"The selected voice is unavailable. Check device text-to-speech settings.",
+  "audio-hardware":hi?"ऑडियो आउटपुट उपलब्ध नहीं है। स्पीकर या हेडफोन जांचें।":"No audio output is available. Check speakers or headphones.",
+  "audio-busy":hi?"ऑडियो आउटपुट व्यस्त है। दूसरा ऑडियो बंद करें।":"The audio output is busy. Stop other audio and try again.",
+  "not-allowed":hi?"ब्राउज़र ने आवाज शुरू नहीं करने दी। फिर सुनें दबाकर डिवाइस की ऑडियो settings जांचें।":"The browser did not allow speech to start. Tap Listen again and check audio settings.",
+  "network":hi?"डिवाइस की आवाज सेवा का नेटवर्क उपलब्ध नहीं है।":"The device's speech service is not reachable.",
+  "synthesis-failed":hi?"डिवाइस की आवाज सेवा में समस्या आई।":"The device speech engine reported a failure.",
+  "text-too-long":hi?"डिवाइस ने पाठ को ज्यादा लंबा बताया।":"The speech engine reported that the text was too long.",
+  "invalid-argument":hi?"डिवाइस की आवाज सेवा ने गति या दूसरी सेटिंग स्वीकार नहीं की।":"The speech engine rejected the speech settings.",
+  "canceled":hi?"डिवाइस ने आवाज रद्द कर दी।":"The device canceled speech.",
+  "interrupted":hi?"डिवाइस ने आवाज बीच में बंद कर दी।":"The device interrupted speech."
+ };
+ const reason=messages[code];
+ return (reason?reason+" ("+code+") ":(hi?"ऑडियो नहीं चल सका। ":"Audio could not play. "))+(hi?"आप पाठ पढ़ सकते हैं।":"You can still read the lesson.");
+}
+function speechVoiceInfo(language){
+ const hi=language==="hi";
+ if(!("speechSynthesis" in window)||typeof window.SpeechSynthesisUtterance!=="function")return hi?"इस ब्राउज़र में Text-to-speech API उपलब्ध नहीं है।":"This browser does not expose text-to-speech.";
+ try{
+  const voices=window.speechSynthesis.getVoices(),matches=voices.filter(v=>v.lang.toLowerCase().startsWith(hi?"hi":"en")),local=matches.filter(v=>v.localService===true).length;
+  const counts=hi?"आवाजें: "+matches.length+" हिंदी ("+local+" डिवाइस पर), कुल "+voices.length+".":"Voices: "+matches.length+" English ("+local+" local), "+voices.length+" total.";
+  return counts+(!voices.length?(hi?" आवाजें अभी सूची में नहीं हैं। डिवाइस की Text-to-speech settings जांचें।":" No voices are currently listed. Check device text-to-speech settings."):!matches.length?(hi?" हिंदी की आवाज जोड़ें।":" Add an English voice in device settings."):"")+(hi?" उपलब्ध सूची आवाज सुनाई देने की गारंटी नहीं है।":" A listed voice does not guarantee audible playback.");
+ }catch{return hi?"आवाजों की सूची पढ़ नहीं सके।":"Could not read the device voice list."}
+}
 function preferredVoice(language){
  const voices=window.speechSynthesis.getVoices();
  const matches=voices.filter(v=>v.lang.toLowerCase().startsWith(language==="hi"?"hi":"en"));
@@ -203,12 +232,13 @@ function preferredVoice(language){
  }
  return matches.find(v=>/natural|jenny|aria|female/i.test(v.name))||matches.find(v=>/google/i.test(v.name))||matches[0];
 }
-function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{}){
- if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return false;
+function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{},onStart=()=>{}){
+ if(!("speechSynthesis" in window)||typeof window.SpeechSynthesisUtterance!=="function")return false;
  const synth=window.speechSynthesis;const requestId=++speechRequestId;synth.cancel();
  const run=()=>{
   if(requestId!==speechRequestId)return;
   const voice=preferredVoice(language);
+  if(!voice&&synth.getVoices().length){onError({error:"language-unavailable"});return}
   const sentences=(String(text).match(/[^।.!?]+[।.!?]*/g)||[String(text)]).map(x=>x.trim()).filter(Boolean);
   if(!sentences.length){onDone();return;}
   let index=0;
@@ -220,9 +250,10 @@ function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{}){
    if(voice)u.voice=voice;
    u.rate=rate;
    u.pitch=language==="hi"?1.12:1.04;
+   u.onstart=()=>{if(requestId===speechRequestId)onStart()};
    u.onend=next;
-   u.onerror=event=>{if(requestId===speechRequestId&&event.error!=="canceled"&&event.error!=="interrupted")onError(event);};
-   synth.speak(u);
+   u.onerror=event=>{if(requestId===speechRequestId){speechRequestId++;onError(event)}};
+   try{synth.speak(u)}catch{if(requestId===speechRequestId){speechRequestId++;onError({error:"synthesis-failed"})}}
   };
   next();
  };
@@ -237,11 +268,12 @@ function speakText(text,language="hi",rate=0.98,onDone=()=>{},onError=()=>{}){
 }
 function stopAudio(){speechRequestId++;if("speechSynthesis" in window){window.speechSynthesis.cancel()}activeUtterance=null;$("audioPause").disabled=true;$("audioStop").disabled=true;$("audioPlay").disabled=false;$("audioPause").textContent=lang==="hi"?"रोकें":"Pause";$("audioStatus").textContent=lang==="hi"?"ऑडियो बंद है":"Audio stopped"}
 function speakCurrentPage(){
- if(!("speechSynthesis" in window)){$("audioStatus").textContent=lang==="hi"?"इस ब्राउज़र में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।":"Text-to-speech is not supported in this browser.";return}
+ if(!("speechSynthesis" in window)||typeof window.SpeechSynthesisUtterance!=="function"){$("audioStatus").textContent=lang==="hi"?"इस ब्राउज़र में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।":"Text-to-speech is not supported in this browser.";return}
  stopAudio();const d=bookData(),p=d.pages[page];const textToRead=p[0]+". "+p[1];activeUtterance={};
- $("audioPlay").disabled=true;$("audioPause").disabled=false;$("audioStop").disabled=false;
- $("audioStatus").textContent=lang==="hi"?"आपकी टीचर पढ़कर सुना रही हैं…":"Your reading voice is starting…";
- speakText(textToRead,lang,Number($("audioSpeed").value),()=>{activeUtterance=null;$("audioPause").disabled=true;$("audioStop").disabled=true;$("audioPlay").disabled=false;$("audioStatus").textContent=lang==="hi"?"पेज सुनना पूरा हुआ":"Finished listening to this page"},()=>{$("audioStatus").textContent=lang==="hi"?"ऑडियो चल नहीं पाया।":"Could not play audio on this device.";$("audioPlay").disabled=false;$("audioPause").disabled=true;$("audioStop").disabled=true});
+ $("audioPlay").disabled=true;$("audioPause").disabled=true;$("audioStop").disabled=false;
+ $("audioStatus").textContent=lang==="hi"?"आवाज शुरू की जा रही है…":"Your reading voice is starting…";
+ const finish=(status)=>{activeUtterance=null;$("audioPause").disabled=true;$("audioStop").disabled=true;$("audioPlay").disabled=false;$("audioStatus").textContent=status};
+ speakText(textToRead,lang,Number($("audioSpeed").value),()=>finish(lang==="hi"?"पेज सुनना पूरा हुआ":"Finished listening to this page"),error=>finish(speechErrorMessage(error,lang)),()=>{$("audioPause").disabled=false;$("audioStatus").textContent=lang==="hi"?"पेज पढ़कर सुनाया जा रहा है।":"Reading this page aloud."});
 }
 $("audioPlay").onclick=speakCurrentPage;$("audioPause").onclick=()=>{if(!activeUtterance)return;if(window.speechSynthesis.paused){window.speechSynthesis.resume();$("audioPause").textContent=lang==="hi"?"रोकें":"Pause";$("audioStatus").textContent=lang==="hi"?"ऑडियो जारी है":"Audio resumed"}else{window.speechSynthesis.pause();$("audioPause").textContent=lang==="hi"?"जारी रखें":"Resume";$("audioStatus").textContent=lang==="hi"?"ऑडियो रुका हुआ है":"Audio paused"}};$("audioStop").onclick=stopAudio;
 
@@ -249,8 +281,8 @@ function paint(){stopAudio();const d=bookData(),p=d.pages[page];$("chapterLabel"
 function stopTimer(){clearInterval(timerId);timerId=null}
 function startTimer(){stopTimer();remaining=20;$("timer").textContent="20s";$("warning").classList.remove("show");timerId=setInterval(()=>{remaining--;$("timer").textContent=remaining+"s";if(remaining<=0){stopTimer();$("warning").classList.add("show");$("next").disabled=true}},1000)}
 function openReader(which){book=which;page=0;$("library").classList.add("hide");$("stage3Library").classList.add("hide");$("accountPanel").classList.add("hide");document.body.classList.add("reader-open");$("reader").style.display="block";paint();startTimer();window.scrollTo(0,0)}
-$("openBook").onclick=()=>openReader(0);$("openBook2").onclick=()=>openReader(1);$("back").onclick=()=>{stopTimer();$("reader").style.display="none";document.body.classList.remove("reader-open");$("library").classList.remove("hide");$("stage3Library").classList.remove("hide");$("accountPanel").classList.remove("hide");window.scrollTo(0,0)};
-function nextPage(){const pages=bookData().pages;if(page<pages.length-1){page++;paint();startTimer()}else{$("warning").classList.remove("show");$("chapterTitle").textContent=lang==="hi"?"अध्याय पूरा हुआ!":"Chapter completed!";$("pageHeading").textContent=lang==="hi"?"शाबाश!":"Well done!";$("pageContent").innerHTML="<p>"+(lang==="hi"?"आपने demo chapter पूरा किया।":"You finished this demo chapter. Your progress is saved in this browser.")+"</p>";stopTimer();$("next").disabled=true}}
+$("openBook").onclick=()=>openReader(0);$("openBook2").onclick=()=>openReader(1);$("back").onclick=()=>{stopAudio();stopTimer();$("reader").style.display="none";document.body.classList.remove("reader-open");$("library").classList.remove("hide");$("stage3Library").classList.remove("hide");$("accountPanel").classList.remove("hide");window.scrollTo(0,0)};
+function nextPage(){const pages=bookData().pages;if(page<pages.length-1){page++;paint();startTimer()}else{stopAudio();$("warning").classList.remove("show");$("chapterTitle").textContent=lang==="hi"?"अध्याय पूरा हुआ!":"Chapter completed!";$("pageHeading").textContent=lang==="hi"?"शाबाश!":"Well done!";$("pageContent").innerHTML="<p>"+(lang==="hi"?"आपने demo chapter पूरा किया।":"You finished this demo chapter. Your progress is saved in this browser.")+"</p>";stopTimer();$("next").disabled=true}}
 $("next").onclick=nextPage;$("warningNext").onclick=()=>{ $("next").disabled=false;nextPage()};$("prev").onclick=()=>{if(page>0){page--;paint();startTimer()}};
 $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.documentElement.lang=lang;$("welcome").textContent=lang==="hi"?"पढ़ें • सीखें • आगे बढ़ें":"READ • LEARN • GROW";$("headline").textContent=lang==="hi"?"एक उपयोगी विचार, एक अध्याय दूर।":"Your next useful idea is one chapter away.";$("intro").textContent=lang==="hi"?"अGyan360 की व्यावहारिक गाइड पढ़ने का सरल, मोबाइल-अनुकूल स्थान।":"A simple, phone-friendly place to read practical guides from अGyan360.";$("libraryTitle").textContent=lang==="hi"?"अपनी लाइब्रेरी देखें":"Explore your library";$("bookTitle").textContent=content[0][lang].title;$("bookDesc").textContent=lang==="hi"?"AI टूल्स को समझें और उन्हें जिम्मेदारी से आजमाना सीखें।":"Understand useful AI tools and learn to try them responsibly."; $("book2Title").textContent=second[lang].title;$("book2Desc").textContent=lang==="hi"?"पढ़ाई की योजना और distractions कम करने की छोटी गाइड।":"A short guide to planning study sessions and reducing distractions.";$("openBook").textContent=lang==="hi"?"पढ़ना शुरू करें →":"Start reading →";$("openBook2").textContent=lang==="hi"?"नमूना खोलें →":"Open sample →";$("demoNote").innerHTML=lang==="hi"?"<strong>प्रोटोटाइप सूचना:</strong> यह नमूना सामग्री है। Reading progress इसी browser में सेव होता है। Published किताबों के लिए sign-in और server-side daily chapter unlock जरूरी है।":"<strong>Prototype notice:</strong> Sample content only. Reading progress is stored in this browser. Published books require sign-in and a server-enforced one-chapter-per-day unlock.";if($("reader").style.display==="block"){paint();startTimer()}};
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -344,7 +376,7 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
 (()=> {
  const $3=id=>document.getElementById(id);
  let current=1, quizChecked=false, quizScore=null, plantScore=null;
- let lessonUtterance=null, lessonPaused=false;
+ let lessonUtterance=null, lessonPaused=false, lessonStarted=false;
  let slideMode=false;
  const slidePosition={1:0,2:0},lessonSessions={};
  function getLessonState(){
@@ -433,42 +465,45 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
    $3("s3Dynamic").children[2]?.append(activity);
   }
  }
- function lessonAudioText(state){
+ function lessonAudioText(state,error){
   const hi=lang==="hi";
   const labels={idle:hi?"पाठ सुनाने के लिए ब्राउज़र की उपलब्ध आवाज इस्तेमाल होगी।":"Read-aloud uses available browser voices.",
-   playing:hi?"पाठ पढ़कर सुनाया जा रहा है।":"Reading the lesson aloud.",
+   loading:hi?"आवाज शुरू की जा रही है…":"Starting lesson audio…",playing:hi?"पाठ पढ़कर सुनाया जा रहा है।":"Reading the lesson aloud.",
    paused:hi?"ऑडियो रुका है।":"Audio paused.",stopped:hi?"ऑडियो बंद है।":"Audio stopped.",
    finished:hi?"पाठ सुनना पूरा हुआ।":"Finished listening.",unsupported:hi?"इस ब्राउज़र में आवाज उपलब्ध नहीं है। आप पाठ पढ़ सकते हैं।":"Voice is unavailable in this browser. You can still read the lesson.",
    error:hi?"ऑडियो नहीं चल सका। आप पाठ पढ़ सकते हैं।":"Audio could not play. You can still read the lesson."};
-  $3("s3AudioStatus").textContent=labels[state];
+  $3("s3AudioStatus").textContent=state==="error"?speechErrorMessage(error,lang):labels[state];
   $3("s3AudioPlay").textContent=hi?"▶ पाठ सुनें":"▶ Listen to lesson";
   $3("s3AudioPause").textContent=lessonPaused?(hi?"जारी रखें":"Resume"):(hi?"रोकें":"Pause");
   $3("s3AudioStop").textContent=hi?"बंद करें":"Stop";
   $3("s3AudioSpeedLabel").textContent=hi?"गति":"Speed";
   $3("s3AudioSpeed").setAttribute("aria-label",hi?"ऑडियो की गति":"Audio speed");
   $3("s3AudioBar").setAttribute("aria-label",hi?"पाठ सुनने के कंट्रोल":"Lesson read-aloud controls");
-  $3("s3AudioPlay").disabled=!!lessonUtterance;$3("s3AudioPause").disabled=!lessonUtterance;$3("s3AudioStop").disabled=!lessonUtterance;
+  $3("s3AudioPlay").disabled=!!lessonUtterance;$3("s3AudioPause").disabled=!lessonUtterance||!lessonStarted;$3("s3AudioStop").disabled=!lessonUtterance;
+  $3("s3VoiceCheck").textContent=hi?"डिवाइस की आवाजें जांचें":"Check device voices";
  }
  function stopLessonAudio(state="idle"){
   const wasActive=!!lessonUtterance;
-  lessonUtterance=null;lessonPaused=false;
+  lessonUtterance=null;lessonPaused=false;lessonStarted=false;
   if(wasActive&&"speechSynthesis" in window){speechRequestId++;window.speechSynthesis.cancel()}
   lessonAudioText(state);
  }
  function speakLesson(){
-  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){lessonAudioText("unsupported");return}
+  if(!("speechSynthesis" in window)||typeof window.SpeechSynthesisUtterance!=="function"){lessonAudioText("unsupported");return}
   stopLessonAudio();window.speechSynthesis.cancel();
   // Only authored lesson narrative is read, never a student's prompt, answers or account fields.
   const chunks=Array.from($3("s3Dynamic").querySelectorAll(".s3block")).slice(0, current===1?4:3).map(el=>el.innerText.trim());
   const content=[$3("s3Title").textContent,...chunks].filter(Boolean).join(". ");
-  const session={};lessonUtterance=session;lessonAudioText("playing");
-  const done=state=>{if(lessonUtterance===session){lessonUtterance=null;lessonPaused=false;lessonAudioText(state)}};
+  const session={};lessonUtterance=session;lessonStarted=false;lessonAudioText("loading");
+  const done=(state,error)=>{if(lessonUtterance===session){lessonUtterance=null;lessonPaused=false;lessonStarted=false;lessonAudioText(state,error)}};
   try{
-   const started=speakText(content,lang,Number($3("s3AudioSpeed").value),()=>done("finished"),()=>done("error"));
+   const started=speakText(content,lang,Number($3("s3AudioSpeed").value),()=>done("finished"),error=>done("error",error),()=>{if(lessonUtterance===session){lessonStarted=true;lessonAudioText("playing")}});
    if(!started)done("unsupported");
   }catch{stopLessonAudio("error")}
  }
  $3("s3AudioPlay").onclick=speakLesson;
+ $3("s3VoiceCheck").onclick=()=>{$3("s3VoiceInfo").textContent=speechVoiceInfo(lang)};
+ $3("language").addEventListener("click",()=>{$3("s3VoiceInfo").textContent=""});
  $3("s3AudioPause").onclick=()=>{if(!lessonUtterance)return;if(lessonPaused){window.speechSynthesis.resume();lessonPaused=false;lessonAudioText("playing")}else{window.speechSynthesis.pause();lessonPaused=true;lessonAudioText("paused")}};
  $3("s3AudioStop").onclick=()=>stopLessonAudio("stopped");
  window.addEventListener("pagehide",()=>stopLessonAudio());
