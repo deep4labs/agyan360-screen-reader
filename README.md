@@ -19,7 +19,7 @@ https://agyan360-smart-reader.onrender.com/
 - Server-side one-chapter-per-IST-day unlock through `unlock_daily_chapter`.
 - RLS protects published catalog, daily access records and chapter pages.
 - Public unlock wrapper uses SECURITY INVOKER; private function checks `auth.uid()` and enforces the daily uniqueness rule.
-- Playwright browser regression tests (18 passing, including 320/390/768/1440px layouts, bilingual state and anonymous Supabase access).
+- Playwright browser regression tests (19 passing, including 320/390/768/1440px layouts, mobile touch emulation, bilingual state and anonymous Supabase access).
 
 ## Run locally
 
