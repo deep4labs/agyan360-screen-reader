@@ -45,6 +45,7 @@ body.lesson-open .bottom,body.reader-open .bottom{display:none}
  .s3actions button{flex:1 1 100%}
  .bottom{gap:8px;font-size:11px}
 }
+ .s3block button[aria-selected="true"]{background:var(--navy);color:#fff}.s3q label{min-height:44px;display:flex;align-items:center;gap:8px}.s3q input{width:18px;height:18px;flex:0 0 auto}.s3resource{overflow-wrap:anywhere}#s3SampleOutput{border-left:4px solid var(--success)}button:disabled{cursor:not-allowed;opacity:.6}
 </style>
 </head>
 <body>
@@ -77,6 +78,7 @@ body.lesson-open .bottom,body.reader-open .bottom{display:none}
   </div>
 </section>
 <div id="library"><div class="sectionhead"><h2 id="libraryTitle">Explore your library</h2><span class="sub">Demo books</span></div>
+<div class="s3card" id="learningJourney" style="margin:12px 0"><div class="sectionhead" style="margin:0 0 8px"><b>Your learning journey</b><span class="sub" id="journeyCount">0 / 2 complete</span></div><div class="meter"><div id="journeyBar"></div></div><div class="s3actions"><button class="primary" id="resumeLesson">Resume lesson →</button><button class="secondary" id="resetLearning">Reset demo progress</button></div></div>
 <article class="book"><div class="cover">✦</div><div><h3 id="bookTitle">AI Tools: A Practical Starter</h3><p id="bookDesc">Understand useful AI tools and learn to try them responsibly. Sample reader content.</p><button class="primary" id="openBook">Start reading →</button></div></article>
 <article class="book"><div class="cover" style="background:linear-gradient(140deg,#c27a36,#653c24)">◎</div><div><h3 id="book2Title">Focus & Study Habits</h3><p id="book2Desc">A short guide to planning study sessions and reducing distractions.</p><button class="secondary" id="openBook2">Open sample →</button></div></article>
 <div class="note" id="demoNote"><strong>Prototype notice:</strong> Sample content only. Reading progress is stored in this browser. The sample books use local browser progress. Published books and daily chapter access are available after sign-in.</div></div>
@@ -232,56 +234,89 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   const w=t(); $3("s3LibraryTitle").textContent=w.library;$3("s3LibraryIntro").textContent=w.intro;$3("s3Lesson1Title").textContent=w.l1;$3("s3Lesson1Desc").textContent=w.d1;$3("s3Lesson2Title").textContent=w.l2;$3("s3Lesson2Desc").textContent=w.d2;$3("s3Open1").textContent=w.start;$3("s3Open2").textContent=w.start;$3("s3Back").textContent=w.back;$3("s3Mark").textContent=w.save;$3("s3Finish").textContent=w.finish;
   $3("s3Nav1").textContent=lang==="hi"?"01 · बेहतर Prompt":"01 · Better prompts";$3("s3Nav2").textContent=lang==="hi"?"02 · प्रकाश संश्लेषण":"02 · Photosynthesis";
    $3("s3Progress1").textContent=progress[1]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";$3("s3Progress2").textContent=progress[2]?(lang==="hi"?"पूरा किया ✓":"Completed ✓"):"";
+   const done=(progress[1]?1:0)+(progress[2]?1:0);
+   if($3("journeyCount"))$3("journeyCount").textContent=lang==="hi"?done+" / 2 पूरे":done+" / 2 complete";
+   if($3("journeyBar"))$3("journeyBar").style.width=(done*50)+"%";
+   if($3("resumeLesson"))$3("resumeLesson").textContent=lang==="hi"?(done===2?"फिर से पढ़ें →":"पढ़ना जारी रखें →"):(done===2?"Review lessons →":"Resume learning →");
+   if($3("resetLearning"))$3("resetLearning").textContent=lang==="hi"?"डेमो प्रगति रीसेट करें":"Reset demo progress";
+   if($3("learningJourney"))$3("learningJourney").querySelector("b").textContent=lang==="hi"?"आपकी सीखने की यात्रा":"Your learning journey";
+
  }
  function open(id){quizScore=null;plantScore=null;$3("stage3Library").classList.add("hide");$3("accountPanel").classList.add("hide");document.body.classList.add("lesson-open");current=id;quizChecked=false;$3("library").classList.add("hide");$3("reader").style.display="none";$3("s3LessonView").classList.add("active");$3("s3Title").textContent=id===1?t().l1:t().l2;$3("s3Subtitle").textContent=id===1?t().d1:t().d2;$3("s3Step").textContent=(lang==="hi"?"पाठ ":"LESSON ")+id+" • "+(lang==="hi"?"देखें → समझें → करें":"SEE → UNDERSTAND → TRY");draw();window.scrollTo(0,0)}
  function draw(){
-  const w=t(),hi=lang==="hi";
-  const priorPrompt=$3("s3TryInput")?.value ?? "";
-  const priorAnswers=[1,2,3].map(i=>document.querySelector('input[name="s3q'+i+'"]:checked')?.value ?? null);
-  const priorPlantAnswers=[1,2].map(i=>document.querySelector('input[name="plantq'+i+'"]:checked')?.value ?? null);
-  const priorRevealed=$3("s3Sample") ? !$3("s3Sample").hidden : false;
-  let h="";
- if(current===1){
- h+=`<article class="s3block"><h3>${w.hook}</h3><p>${hi?"कक्षा 5 की एक शिक्षिका को बच्चों को प्रकाश संश्लेषण समझाना है। वह ChatGPT से पूछती हैं, लेकिन जवाब बहुत सामान्य है और सीधे कक्षा में उपयोग नहीं हो सकता।":"A Class 5 teacher needs to explain photosynthesis. She asks ChatGPT a short question, but the answer is too generic to use in class."}</p></article>`;
- h+=`<div class="s3compare"><article class="s3block s3before"><h3>${w.before}</h3><div class="s3prompt">“Explain photosynthesis.”</div><p>${hi?"सवाल में कक्षा, भाषा, उदाहरण या जवाब का फॉर्मेट नहीं बताया गया।":"No class level, language, example or output format is specified."}</p></article><article class="s3block s3after"><h3>${w.after}</h3><div class="s3prompt">${improved}</div><p>${hi?"अब AI को भूमिका, विद्यार्थी, संदर्भ, फॉर्मेट और लंबाई पता है।":"Now the AI knows the role, audience, context, format and length."}</p></article></div>`;
- h+=`<article class="s3block"><h3>${hi?"बेहतर prompt का फॉर्मूला":"A simple prompt formula"}</h3><div class="s3flow"><span>${w.role}</span><b>+</b><span>${w.audience}</span><b>+</b><span>${w.context}</span><b>+</b><span>${w.format}</span><b>+</b><span>${w.length}</span></div><p>${hi?"जितना सही संदर्भ देंगे, उतना उपयोगी जवाब मिलने की संभावना बढ़ेगी। फिर भी तथ्य जांचना जरूरी है।":"Useful context improves relevance, but always verify factual claims."}</p></article>`;
- h+=`<article class="s3block"><h3>${w.try}</h3><p>${w.tryHint}</p><textarea class="s3textarea" id="s3TryInput" aria-label="Write your improved prompt" placeholder="${hi?"यहां अपना बेहतर prompt लिखें…":"Write your improved prompt here…"}"></textarea><div class="s3actions"><button class="secondary" id="s3Reveal">${w.reveal}</button><button class="secondary" id="s3Copy">${w.copy}</button></div><div id="s3Sample" class="s3feedback" hidden>${hi?"एक उदाहरण: “कक्षा 5 के विद्यार्थियों को सरल हिंदी में जल चक्र समझाने वाले शिक्षक की तरह जवाब दें। रोजमर्रा का उदाहरण, 4 चरण और 3 सवाल दें।”":"Sample: “Act as a Class 5 teacher. Explain the water cycle in simple Hindi using a daily-life example, four steps and three questions.”"}</div></article>`;
- h+=`<article class="s3block"><h3>${w.quiz}</h3><div class="s3q"><b>1. ${w.q1}</b><label><input type="radio" name="s3q1" value="0">${w.q1a}</label><label><input type="radio" name="s3q1" value="1">${w.q1b}</label></div><div class="s3q"><b>2. ${w.q2}</b><label><input type="radio" name="s3q2" value="1">${w.q2a}</label><label><input type="radio" name="s3q2" value="0">${w.q2b}</label></div><div class="s3q"><b>3. ${w.q3}</b><label><input type="radio" name="s3q3" value="0">${w.q3a}</label><label><input type="radio" name="s3q3" value="1">${w.q3b}</label></div><button class="primary" id="s3Check">${w.check}</button><div id="s3QuizResult" aria-live="polite"></div></article>`;
- h+=`<article class="s3block"><h3>${w.memory}</h3><p><b>Role + Audience + Context + Format + Length</b></p></article>`;
- } else {
- h+=`<article class="s3block"><h3>${w.hook}</h3><p>${w.lesson2hook}</p></article><article class="s3block"><h3>${w.photos}</h3><p>${w.plant}</p><div class="s3flow"><span>☀️ ${w.sun}</span><b>+</b><span>💧 ${w.water}</span><b>+</b><span>🌫️ ${w.co2}</span><b>→</b><span>🌿 ${w.food}</span></div><p>${hi?"सरल रूप में: प्रकाश + पानी + कार्बन डाइऑक्साइड → भोजन + ऑक्सीजन।":"In simple terms: light + water + carbon dioxide → food + oxygen."}</p></article><article class="s3block"><h3>${hi?"सोचें और बताएं":"Think about it"}</h3><p>${hi?"अगर पौधे को पानी न मिले तो भोजन बनाने की प्रक्रिया पर क्या असर पड़ेगा?":"What might happen to the food-making process if a plant does not get enough water?"}</p><p>${hi?"पौधे की वृद्धि प्रभावित होगी क्योंकि पानी जरूरी इनपुट है।":"Growth can be affected because water is a necessary input."}</p></article><article class="s3block"><h3>${w.quiz}</h3><p>${w.quiz2}</p>
-  <div class="s3q"><b>1. ${hi?"पौधे को भोजन बनाने की ऊर्जा कहां से मिलती है?":"Where does a plant get the energy to make food?"}</b>
-    <label><input type="radio" name="plantq1" value="1">${w.sun}</label><label><input type="radio" name="plantq1" value="0">${hi?"मिट्टी":"Soil"}</label></div>
-  <div class="s3q"><b>2. ${hi?"भोजन बनाने के लिए कौन-से कच्चे पदार्थ चाहिए?":"Which raw materials are needed to make food?"}</b>
-    <label><input type="radio" name="plantq2" value="1">${w.water} + ${w.co2}</label><label><input type="radio" name="plantq2" value="0">${hi?"ऑक्सीजन और मिट्टी":"Oxygen and soil"}</label></div>
-  <button class="primary" id="s3CheckPlant">${w.check}</button><div id="s3PlantResult" aria-live="polite"></div></article><article class="s3block"><h3>${w.memory}</h3><p>${w.memory2}</p></article>`;
- }
- $3("s3Dynamic").innerHTML=h;
-  if(current===1){
-    if($3("s3TryInput"))$3("s3TryInput").value=priorPrompt;
-    priorAnswers.forEach((value,index)=>{
-      if(value!==null){const input=document.querySelector('input[name="s3q'+(index+1)+'"][value="'+value+'"]');if(input)input.checked=true;}
-    });
-    if(priorRevealed&&$3("s3Sample"))$3("s3Sample").hidden=false;
-    if(quizScore!==null)$3("s3QuizResult").innerHTML='<div class="s3feedback"><div class="s3result">'+w.score+": "+quizScore+"/3</div>"+(hi?"1. दूसरा prompt कक्षा और भाषा बताता है। 2. फॉर्मेट जवाब को उपयोगी बनाता है। 3. जरूरी तथ्यों की जांच करनी चाहिए।":"1. The second prompt specifies class and language. 2. Format makes the answer useful. 3. Important facts must be verified.")+'</div>';
-  } else {
-    priorPlantAnswers.forEach((value,index)=>{
-      if(value!==null){const input=document.querySelector('input[name="plantq'+(index+1)+'"][value="'+value+'"]');if(input)input.checked=true;}
-    });
-    if(plantScore!==null)$3("s3PlantResult").innerHTML='<div class="s3feedback"><strong>'+(hi?"आपका स्कोर: ":"Your score: ")+plantScore+"/2</strong><p>"+(hi?"धूप ऊर्जा देती है। पानी और कार्बन डाइऑक्साइड से पौधा ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।":"Sunlight supplies energy. Plants use water and carbon dioxide to make glucose and release oxygen.")+'</p></div>';
-  }
-
- const reveal=$3("s3Reveal");if(reveal)reveal.onclick=()=>{$3("s3Sample").hidden=!$3("s3Sample").hidden};
- const copy=$3("s3Copy");if(copy)copy.onclick=async()=>{const value=$3("s3TryInput").value;if(!value){$3("s3TryInput").focus();return}try{await navigator.clipboard.writeText(value);copy.textContent=hi?"कॉपी हो गया ✓":"Copied ✓"}catch{$3("s3TryInput").select();document.execCommand("copy");copy.textContent=hi?"कॉपी करने की कोशिश की":"Copy attempted"}};
- const check=$3("s3Check");if(check)check.onclick=()=>{let score=0,all=true;for(let i=1;i<=3;i++){const a=document.querySelector('input[name="s3q'+i+'"]:checked');if(!a)all=false;else score+=Number(a.value)}const out=$3("s3QuizResult");if(!all){out.textContent=hi?"कृपया तीनों सवालों के जवाब चुनें।":"Please answer all three questions.";return}quizChecked=true;quizScore=score;out.innerHTML='<div class="s3feedback"><div class="s3result">'+w.score+": "+score+"/3</div>"+(hi?"1. दूसरा prompt कक्षा और भाषा बताता है। 2. फॉर्मेट जवाब को उपयोगी बनाता है। 3. जरूरी तथ्यों की जांच करनी चाहिए।":"1. The second prompt specifies class and language. 2. Format makes the answer useful. 3. Important facts must be verified.")+'</div>'};
- const plant=$3("s3CheckPlant");if(plant)plant.onclick=()=>{
-    const a=document.querySelector('input[name="plantq1"]:checked'),b=document.querySelector('input[name="plantq2"]:checked');
-    if(!a||!b){$3("s3PlantResult").textContent=hi?"कृपया दोनों सवालों के जवाब चुनें।":"Please answer both questions.";return;}
-    plantScore=Number(a.value)+Number(b.value);
-    $3("s3PlantResult").innerHTML='<div class="s3feedback"><strong>'+(hi?"आपका स्कोर: ":"Your score: ")+plantScore+"/2</strong><p>"+(hi?"धूप ऊर्जा देती है। पानी और कार्बन डाइऑक्साइड से पौधा ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।":"Sunlight supplies energy. Plants use water and carbon dioxide to make glucose and release oxygen.")+'</p></div>';
+  const hi=lang==="hi",w=t();
+  const priorPrompt=$3("s3TryInput")?.value||"";
+  const priorAnswers=[1,2,3].map(i=>document.querySelector('input[name="s3q'+i+'"]:checked')?.value??null);
+  const priorPlantAnswers=[1,2].map(i=>document.querySelector('input[name="plantq'+i+'"]:checked')?.value??null);
+  const priorCompare=$3("compareMode")?.value||"prompt";
+  const priorSample=$3("s3SampleOutput")?.hidden===false;
+  const improvedPrompt=hi
+   ?"कक्षा 5 के बच्चों को आसान हिंदी में प्रकाश संश्लेषण समझाएं। एक रोजमर्रा का उदाहरण, छोटी सुरक्षित activity, flowchart और 3 MCQ दें।"
+   :"Explain photosynthesis for Class 5 students in simple English. Include an everyday example, a short safe activity, a flowchart and three MCQs.";
+  const genericAnswer=hi
+   ?"प्रकाश संश्लेषण वह प्रक्रिया है जिसमें पौधे अपना भोजन बनाते हैं।"
+   :"Photosynthesis is the process by which plants make their food.";
+  const detailedAnswer=hi
+   ?"कक्षा 5 के बच्चों, सोचिए पौधा अपनी पत्तियों में एक छोटी रसोई चलाता है। पत्तियों का क्लोरोफिल सूरज की रोशनी पकड़ता है। पौधा पानी और हवा से कार्बन डाइऑक्साइड लेकर ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।"
+   :"Imagine a leaf as a tiny kitchen. Chlorophyll captures sunlight. The plant uses water and carbon dioxide to make glucose, releasing oxygen. Sunlight supplies energy; water and carbon dioxide are the raw materials.";
+  const questions1=[
+   {q:hi?"कक्षा 5 के लिए कौन-सा prompt अधिक उपयोगी है?":"Which prompt is more useful for a Class 5 lesson?",a:[hi?"प्रकाश संश्लेषण समझाओ।":"Explain photosynthesis.",hi?"कक्षा 5 को सरल हिंदी में उदाहरण सहित प्रकाश संश्लेषण समझाओ।":"Explain photosynthesis to Class 5 in simple Hindi with an example."],correct:1,why:hi?"दूसरा prompt कक्षा, भाषा और उदाहरण बताता है।":"The second prompt gives the audience, language and an example."},
+   {q:hi?"जवाब का फॉर्मेट बताने से क्या फायदा है?":"Why specify an output format?",a:[hi?"जवाब काम के अनुसार बनता है।":"It makes the answer fit the task.",hi?"जवाब अपने आप सही हो जाता है।":"It automatically makes the answer correct."],correct:0,why:hi?"फॉर्मेट जवाब को उपयोगी बनाता है, लेकिन सत्यता की गारंटी नहीं देता।":"A format makes an answer more useful, not automatically accurate."},
+   {q:hi?"AI के जवाब में क्या जांचना चाहिए?":"What should you verify in an AI answer?",a:[hi?"सिर्फ spelling।":"Only spelling.",hi?"नाम, तारीख, संख्या और जरूरी दावे।":"Names, dates, numbers and important claims."],correct:1,why:hi?"AI आत्मविश्वास से गलत तथ्य भी दे सकता है।":"AI can state incorrect facts confidently; verify important claims."}
+  ];
+  const questions2=[
+   {q:hi?"पौधे को भोजन बनाने की ऊर्जा कहां से मिलती है?":"Where does a plant get the energy to make food?",a:[hi?"सूरज की रोशनी से":"Sunlight","मिट्टी से"],correct:0,why:hi?"सूरज की रोशनी ऊर्जा देती है।":"Sunlight supplies the energy."},
+   {q:hi?"भोजन बनाने के लिए कौन-से कच्चे पदार्थ चाहिए?":"Which raw materials are needed to make food?",a:[hi?"ऑक्सीजन और मिट्टी":"Oxygen and soil",hi?"पानी और कार्बन डाइऑक्साइड":"Water and carbon dioxide"],correct:1,why:hi?"पौधे पानी और कार्बन डाइऑक्साइड का उपयोग करते हैं।":"Plants use water and carbon dioxide."}
+  ];
+  const blocks=current===1?[
+   {type:"story"},{type:"comparison"},{type:"formula"},{type:"prompt"},{type:"quiz",items:questions1},{type:"memory"}
+  ]:[
+   {type:"story2"},{type:"diagram"},{type:"observation"},{type:"quiz2",items:questions2},{type:"memory2"}
+  ];
+  const h=blocks.map(block=>{
+   if(block.type==="story")return '<article class="s3block"><h3>'+(hi?"मीरा मैम की कक्षा":"Meera’s classroom")+'</h3><p>'+(hi?"मीरा मैम को कक्षा 5 के बच्चों को प्रकाश संश्लेषण समझाना है। उनका पहला सवाल बहुत छोटा है, इसलिए जवाब बच्चों के स्तर और जरूरत के हिसाब से नहीं आता।":"Meera needs to explain photosynthesis to Class 5. Her first question is too vague, so the answer does not fit her students’ needs.")+'</p><div class="s3resource"><b>'+(hi?"सीखने का लक्ष्य":"Learning goal")+'</b><br>'+(hi?"सही संदर्भ देकर AI से कक्षा के लिए उपयोगी सामग्री बनवाना।":"Use context to ask AI for classroom-ready learning material.")+'</div></article>';
+   if(block.type==="comparison")return '<article class="s3block"><h3>'+(hi?"तुलना करें: पहले और बाद में":"Compare: before and after")+'</h3><div class="s3actions" role="tablist" aria-label="Comparison view"><button type="button" class="secondary" id="tabPrompt" role="tab" aria-selected="'+(priorCompare==="prompt"?"true":"false")+'">'+(hi?"Prompt":"Prompt")+'</button><button type="button" class="secondary" id="tabAnswer" role="tab" aria-selected="'+(priorCompare==="answer"?"true":"false")+'">'+(hi?"जवाब":"Response")+'</button></div><div id="comparePrompt" '+(priorCompare==="answer"?'hidden':'')+'><div class="s3compare"><div class="s3block s3before"><h3>'+(hi?"पहले: सामान्य सवाल":"Before: generic prompt")+'</h3><div class="s3prompt">“Explain photosynthesis.”</div></div><div class="s3block s3after"><h3>'+(hi?"बाद में: शिक्षक वाला prompt":"After: teacher-style prompt")+'</h3><div class="s3prompt">'+improvedPrompt+'</div></div></div></div><div id="compareAnswer" '+(priorCompare!=="answer"?'hidden':'')+'><div class="s3compare"><div class="s3block s3before"><h3>'+(hi?"सामान्य जवाब":"Generic response")+'</h3><p>'+genericAnswer+'</p></div><div class="s3block s3after"><h3>'+(hi?"कक्षा के अनुसार जवाब":"Class-ready response")+'</h3><p>'+detailedAnswer+'</p></div></div><p class="sub">'+(hi?"यह उदाहरण समझाने के लिए लिखा गया है; यह किसी live AI API का output नहीं है।":"This is an illustrative sample, not output from a live AI service.")+'</p></div></article>';
+   if(block.type==="formula")return '<article class="s3block"><h3>'+(hi?"बेहतर prompt का फॉर्मूला":"A better prompt formula")+'</h3><div class="s3flow"><span>'+(hi?"भूमिका":"Role")+'</span><b>+</b><span>'+(hi?"किसके लिए":"Audience")+'</span><b>+</b><span>'+(hi?"संदर्भ":"Context")+'</span><b>+</b><span>'+(hi?"फॉर्मेट":"Format")+'</span></div><p>'+(hi?"सही संदर्भ जवाब को अधिक उपयोगी बना सकता है, लेकिन जरूरी तथ्यों की जांच हमेशा करें।":"Useful context can improve relevance, but always verify important facts.")+'</p></article>';
+   if(block.type==="prompt")return '<article class="s3block"><h3>'+(hi?"अब आप आजमाएं":"Try it yourself")+'</h3><p>'+(hi?"नीचे prompt में बदलाव करें। Quick chips से जरूरी जानकारी जोड़ें और फिर example देखें।":"Edit the prompt below. Use quick chips to add context, then view the example output.")+'</p><div class="s3actions"><button type="button" class="secondary prompt-chip" data-chip="'+(hi?"कक्षा 5 के लिए":"For Class 5")+'">'+(hi?"कक्षा 5":"Class 5")+'</button><button type="button" class="secondary prompt-chip" data-chip="'+(hi?"सरल हिंदी में":"in simple English")+'">'+(hi?"सरल हिंदी":"Simple English")+'</button><button type="button" class="secondary prompt-chip" data-chip="'+(hi?"एक रोजमर्रा का उदाहरण दें":"include a daily-life example")+'">'+(hi?"उदाहरण जोड़ें":"Add example")+'</button></div><textarea class="s3textarea" id="s3TryInput" aria-label="'+(hi?"अपना prompt लिखें":"Edit your prompt")+'" placeholder="'+(hi?"अपना prompt लिखें…":"Write your prompt…")+'">'+(priorPrompt||improvedPrompt)+'</textarea><div class="s3actions"><button class="primary" id="s3Try">'+(hi?"उदाहरण आजमाएं":"Try example")+'</button><button class="secondary" id="s3Copy">'+w.copy+'</button></div><div id="s3SampleOutput" class="s3feedback" '+(!priorSample?'hidden':'')+'><b>'+(hi?"उदाहरण output — AI से live जवाब नहीं":"Example output — not a live AI response")+'</b><p>'+detailedAnswer+'</p></div></article>';
+   if(block.type==="quiz"||block.type==="quiz2")return '<article class="s3block"><h3>'+(hi?"अपनी समझ जांचें":"Check your understanding")+'</h3><p>'+(hi?"सभी सवालों के जवाब चुनें, फिर परिणाम देखें।":"Choose an answer for each question, then check your result.")+'</p>'+block.items.map((item,i)=>'<div class="s3q"><b>'+(i+1)+'. '+item.q+'</b>'+item.a.map((answer,j)=>'<label><input type="radio" name="s3q'+(block.type==="quiz"?"":"plant")+ (i+1)+'" value="'+j+'"> '+answer+'</label>').join("")+'</div>').join("")+'<div class="s3actions"><button class="primary" id="'+(block.type==="quiz"?"s3Check":"s3CheckPlant")+'">'+(hi?"जवाब जांचें":"Check answers")+'</button><button class="secondary" id="s3Retake">'+(hi?"दोबारा प्रयास करें":"Try again")+'</button></div><div id="'+(block.type==="quiz"?"s3QuizResult":"s3PlantResult")+'" aria-live="polite"></div></article>';
+   if(block.type==="memory")return '<article class="s3block"><h3>'+(hi?"याद रखें":"Remember")+'</h3><p><b>Role + Audience + Context + Format</b></p><p>'+(hi?"अच्छा prompt मदद करता है; सही जानकारी की जांच आपकी जिम्मेदारी है।":"A good prompt helps; checking accuracy is still your responsibility.")+'</p></article>';
+   if(block.type==="story2")return '<article class="s3block"><h3>'+(hi?"एक पौधे की कहानी":"A plant’s story")+'</h3><p>'+(hi?"खिड़की के पास रखा पौधा रोशनी पाता है। उसकी पत्तियों में मौजूद क्लोरोफिल रोशनी पकड़ता है। पौधा पानी और हवा से कार्बन डाइऑक्साइड लेकर भोजन बनाता है।":"A plant near a window receives light. Chlorophyll in its leaves captures that light. The plant uses water and carbon dioxide from the air to make food.")+'</p></article>';
+   if(block.type==="diagram")return '<article class="s3block"><h3>'+(hi?"प्रकाश संश्लेषण का सरल चित्र":"Photosynthesis at a glance")+'</h3><div class="s3flow"><span>☀️ '+(hi?"प्रकाश ऊर्जा":"Light energy")+'</span><b>+</b><span>💧 '+(hi?"पानी":"Water")+'</span><b>+</b><span>🌫️ CO₂</span><b>→</b><span>🌿 '+(hi?"ग्लूकोज़":"Glucose")+'</span><b>+</b><span>O₂</span></div><p>'+(hi?"क्लोरोफिल प्रकाश पकड़ता है। प्रकाश ऊर्जा देता है; पानी और कार्बन डाइऑक्साइड कच्चे पदार्थ हैं।":"Chlorophyll captures light. Sunlight supplies energy; water and carbon dioxide are raw materials.")+'</p></article>';
+   if(block.type==="observation")return '<article class="s3block"><h3>'+(hi?"सुरक्षित observation activity":"A safe observation activity")+'</h3><p>'+(hi?"किसी बड़े की निगरानी में दो समान पौधों को समान मात्रा में पानी दें। एक को रोशनी वाली जगह और दूसरे को छायादार जगह रखें। तीन दिन तक बदलाव लिखें। यह गतिविधि अकेले प्रकाश संश्लेषण को सिद्ध नहीं करती।":"With adult supervision, give two similar plants equal water. Place one in a sunny spot and one in shade. Record changes for three days. This observation alone does not prove photosynthesis.")+'</p></article>';
+   return '<article class="s3block"><h3>'+(hi?"याद रखें":"Remember")+'</h3><p>'+(hi?"पौधे प्रकाश की ऊर्जा से भोजन बनाते हैं; वे मिट्टी नहीं खाते।":"Plants use light energy to make food; they do not eat soil.")+'</p></article>';
+  }).join("");
+  $3("s3Dynamic").innerHTML=h;
+  const tabPrompt=$3("tabPrompt"),tabAnswer=$3("tabAnswer");
+  if(tabPrompt)tabPrompt.onclick=()=>{ $3("comparePrompt").hidden=false;$3("compareAnswer").hidden=true;tabPrompt.setAttribute("aria-selected","true");tabAnswer.setAttribute("aria-selected","false"); };
+  if(tabAnswer)tabAnswer.onclick=()=>{ $3("comparePrompt").hidden=true;$3("compareAnswer").hidden=false;tabPrompt.setAttribute("aria-selected","false");tabAnswer.setAttribute("aria-selected","true"); };
+  document.querySelectorAll(".prompt-chip").forEach(btn=>btn.onclick=()=>{const area=$3("s3TryInput");area.value=(area.value.trim()+" "+btn.dataset.chip).trim();area.focus();});
+  const tryBtn=$3("s3Try");if(tryBtn)tryBtn.onclick=()=>{$3("s3SampleOutput").hidden=false;};
+  const copy=$3("s3Copy");if(copy)copy.onclick=async()=>{const value=$3("s3TryInput").value;if(!value){$3("s3TryInput").focus();return;}try{await navigator.clipboard.writeText(value);copy.textContent=hi?"कॉपी हो गया ✓":"Copied ✓";}catch{$3("s3TryInput").select();document.execCommand("copy");copy.textContent=hi?"कॉपी करने की कोशिश की":"Copy attempted";}};
+  const quizItems=current===1?questions1:questions2,quizId=current===1?"s3Check":"s3CheckPlant",resultId=current===1?"s3QuizResult":"s3PlantResult",namePrefix=current===1?"s3q":"plantq";
+  const check=$3(quizId);if(check)check.onclick=()=>{
+   const selected=quizItems.map((_,i)=>document.querySelector('input[name="'+namePrefix+(i+1)+'"]:checked'));
+   if(selected.some(x=>!x)){$3(resultId).textContent=hi?"कृपया सभी सवालों के जवाब चुनें।":"Please answer every question.";return;}
+   const score=selected.reduce((sum,x,i)=>sum+(Number(x.value)===quizItems[i].correct?1:0),0);
+   const feedback=quizItems.map((item,i)=>'<p><b>'+(Number(selected[i].value)===item.correct?(hi?"सही":"Correct"):(hi?"सही जवाब":"Correct answer"))+': '+item.a[item.correct]+'</b> — '+item.why+'</p>').join("");
+   $3(resultId).innerHTML='<div class="s3feedback"><div class="s3result">'+(hi?"आपका स्कोर: ":"Your score: ")+score+'/'+quizItems.length+'</div>'+feedback+'</div>';
+   quizScore=score;plantScore=score;
   };
+  const retake=$3("s3Retake");if(retake)retake.onclick=()=>{document.querySelectorAll('input[name^="'+namePrefix+'"]').forEach(input=>input.checked=false);$3(resultId).innerHTML="";quizScore=null;plantScore=null;};
+  if(current===1)priorAnswers.forEach((value,index)=>{if(value!==null){const input=document.querySelector('input[name="s3q'+(index+1)+'"][value="'+value+'"]');if(input)input.checked=true;}});
+  else priorPlantAnswers.forEach((value,index)=>{if(value!==null){const input=document.querySelector('input[name="plantq'+(index+1)+'"][value="'+value+'"]');if(input)input.checked=true;}});
+  if(priorSample&&$3("s3SampleOutput"))$3("s3SampleOutput").hidden=false;
+  const resumeQuiz=current===1?quizScore:plantScore;
+  if(resumeQuiz!==null&&$3(resultId))$3(resultId).innerHTML='<div class="s3feedback">'+(hi?"आपका पिछला स्कोर: ":"Previous score: ")+resumeQuiz+'/'+quizItems.length+'</div>';
  }
- function complete(){progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback">'+t().done+'</div>')}
+ function complete(){
+  progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();
+  const nextId=current===1?2:null;
+  const message=nextId?(lang==="hi"?"पाठ पूरा हुआ। अब अगला अध्याय खोलें।":"Lesson complete. Continue to the next chapter."):t().done;
+  $3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback" id="lessonCompletion"><b>'+message+'</b>'+(nextId?'<p><button class="primary" id="nextChapter">'+(lang==="hi"?"अगला अध्याय खोलें →":"Open next chapter →")+'</button></p>':'')+'</div>');
+  const next=$3("nextChapter");if(next)next.onclick=()=>open(2);
+ }
+ $3("resumeLesson").onclick=()=>open(progress[1]&&!progress[2]?2:1);
+ $3("resetLearning").onclick=()=>{if(!confirm(lang==="hi"?"क्या आप इस डिवाइस की demo progress रीसेट करना चाहते हैं?":"Reset demo progress on this device?"))return;delete progress[1];delete progress[2];localStorage.removeItem("agyan-s3-progress");quizScore=null;plantScore=null;render();};
  $3("s3Open1").onclick=()=>open(1);$3("s3Open2").onclick=()=>open(2);$3("s3Back").onclick=()=>{$3("s3LessonView").classList.remove("active");document.body.classList.remove("lesson-open");$3("stage3Library").classList.remove("hide");$3("accountPanel").classList.remove("hide");$3("library").classList.remove("hide");render();window.scrollTo(0,0)};$3("s3Mark").onclick=()=>{progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Subtitle").textContent=t().saved};$3("s3Finish").onclick=complete;
   $3("s3Nav1").onclick=()=>open(1);$3("s3Nav2").onclick=()=>open(2);
   document.getElementById("navHome").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();window.scrollTo({top:0,behavior:"smooth"});};
