@@ -328,3 +328,61 @@ test('Stage 3 bilingual lesson audio and journey are usable at 390px; speech is 
  expect(widths.doc).toBeLessThanOrEqual(widths.vw);
  } finally {await context.close()}
 });
+
+test('Stitch-inspired slide mode: real navigation, authored comparisons, quiz result and next chapter retain state', async ({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ try{
+ await page.goto('/');
+ await page.locator('#s3Open1').click();
+ await page.locator('#s3SlideToggle').click();
+ await expect(page.locator('#s3SlideStatus')).toContainText('1/6');
+ await expect(page.locator('#s3Dynamic > :visible')).toHaveCount(1);
+ await expect(page.locator('#s3SlidePrev')).toBeDisabled();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3Dynamic > :visible')).toContainText('A simple prompt formula');
+ await page.locator('#s3Journey button').nth(2).click();
+ await expect(page.locator('#s3SlideStatus')).toContainText('3/6');
+ await page.locator('#s3BeforeExample summary').click();
+ await expect(page.locator('#s3BeforeExample p')).toContainText('not live AI');
+ await page.locator('#s3AfterExample summary').click();
+ await expect(page.locator('#s3AfterExample p')).toContainText('tiny kitchens');
+ await page.locator('#language').click();
+ await expect(page.locator('#s3SlideStatus')).toContainText('3/6');
+ await expect(page.locator('#s3AfterExample')).toHaveAttribute('open','');
+ await expect(page.locator('#s3AfterExample p')).toContainText('क्लोरोफिल');
+ await page.locator('#s3SlideNext').click();
+ await page.locator('#s3TryInput').fill('my sample prompt');
+ await page.locator('#s3Reveal').click();
+ await page.locator('#s3SlidePrev').click();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3TryInput')).toHaveValue('my sample prompt');
+ await expect(page.locator('#s3Sample')).toBeVisible();
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3SlideNext')).toBeDisabled();
+ await page.locator('input[name="s3q1"][value="1"]').check();
+ await page.locator('input[name="s3q2"][value="0"]').check();
+ await page.locator('input[name="s3q3"][value="1"]').check();
+ await page.locator('#s3Check').click();
+ await expect(page.locator('#s3QuizResult')).toContainText('2/3');
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3SlideResult')).toBeVisible();
+ await expect(page.locator('#s3SlideResult')).toContainText('2/3');
+ await expect(page.locator('#s3SlideStatus')).toContainText('6/6');
+ await page.screenshot({path:'test-results/visual-mobile-slides-result.png',fullPage:true});
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('#s3Title')).toContainText('पौधे');
+ await page.locator('#s3SlideNext').click();
+ await expect(page.locator('.s3diagram')).toBeVisible();
+ await expect(page.locator('.s3diagram')).toContainText('कच्चा माल');
+ await page.locator('#s3SlideToggle').click();
+ await expect(page.locator('#s3Dynamic > :visible')).toHaveCount(5);
+ await page.locator('#s3Back').click();
+ await page.locator('#s3Open1').click();
+ await expect(page.locator('#s3TryInput')).toHaveValue('my sample prompt');
+ await expect(page.locator('#s3QuizResult')).toContainText('2/3');
+ await expect(page.locator('#s3Sample')).toBeVisible();
+ const widths=await page.evaluate(()=>({vw:innerWidth,doc:document.documentElement.scrollWidth}));
+ expect(widths.doc).toBeLessThanOrEqual(widths.vw);
+ }finally{await context.close()}
+});
