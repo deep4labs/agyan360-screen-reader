@@ -236,6 +236,20 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   <button class="primary" id="s3CheckPlant">${w.check}</button><div id="s3PlantResult" aria-live="polite"></div></article><article class="s3block"><h3>${w.memory}</h3><p>${w.memory2}</p></article>`;
  }
  $3("s3Dynamic").innerHTML=h;
+  if(current===1){
+    if($3("s3TryInput"))$3("s3TryInput").value=priorPrompt;
+    priorAnswers.forEach((value,index)=>{
+      if(value!==null){const input=document.querySelector('input[name="s3q'+(index+1)+'"][value="'+value+'"]');if(input)input.checked=true;}
+    });
+    if(priorRevealed&&$3("s3Sample"))$3("s3Sample").hidden=false;
+    if(quizScore!==null)$3("s3QuizResult").innerHTML='<div class="s3feedback"><div class="s3result">'+w.score+": "+quizScore+"/3</div>"+(hi?"1. दूसरा prompt कक्षा और भाषा बताता है। 2. फॉर्मेट जवाब को उपयोगी बनाता है। 3. जरूरी तथ्यों की जांच करनी चाहिए।":"1. The second prompt specifies class and language. 2. Format makes the answer useful. 3. Important facts must be verified.")+'</div>';
+  } else {
+    priorPlantAnswers.forEach((value,index)=>{
+      if(value!==null){const input=document.querySelector('input[name="plantq'+(index+1)+'"][value="'+value+'"]');if(input)input.checked=true;}
+    });
+    if(plantScore!==null)$3("s3PlantResult").innerHTML='<div class="s3feedback"><strong>'+(hi?"आपका स्कोर: ":"Your score: ")+plantScore+"/2</strong><p>'+(hi?"धूप ऊर्जा देती है। पानी और कार्बन डाइऑक्साइड से पौधा ग्लूकोज़ बनाता है और ऑक्सीजन छोड़ता है।":"Sunlight supplies energy. Plants use water and carbon dioxide to make glucose and release oxygen.")+'</p></div>';
+  }
+
  const reveal=$3("s3Reveal");if(reveal)reveal.onclick=()=>{$3("s3Sample").hidden=!$3("s3Sample").hidden};
  const copy=$3("s3Copy");if(copy)copy.onclick=async()=>{const value=$3("s3TryInput").value;if(!value){$3("s3TryInput").focus();return}try{await navigator.clipboard.writeText(value);copy.textContent=hi?"कॉपी हो गया ✓":"Copied ✓"}catch{$3("s3TryInput").select();document.execCommand("copy");copy.textContent=hi?"कॉपी करने की कोशिश की":"Copy attempted"}};
  const check=$3("s3Check");if(check)check.onclick=()=>{let score=0,all=true;for(let i=1;i<=3;i++){const a=document.querySelector('input[name="s3q'+i+'"]:checked');if(!a)all=false;else score+=Number(a.value)}const out=$3("s3QuizResult");if(!all){out.textContent=hi?"कृपया तीनों सवालों के जवाब चुनें।":"Please answer all three questions.";return}quizChecked=true;quizScore=score;out.innerHTML='<div class="s3feedback"><div class="s3result">'+w.score+": "+score+"/3</div>"+(hi?"1. दूसरा prompt कक्षा और भाषा बताता है। 2. फॉर्मेट जवाब को उपयोगी बनाता है। 3. जरूरी तथ्यों की जांच करनी चाहिए।":"1. The second prompt specifies class and language. 2. Format makes the answer useful. 3. Important facts must be verified.")+'</div>'};
