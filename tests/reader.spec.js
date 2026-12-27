@@ -546,3 +546,69 @@ test('classic free book is accessible without sign-in; only scoped mock public r
   await expect(page.locator('#freeBookReader')).toHaveCount(0);
   await expect(page.locator('#language')).toBeVisible();
 });
+
+
+test('free book follows actual speech chunks at mobile size, with keyboard and manual override', async ({ browser }) => {
+  const context = await browser.newContext({viewport:{width:390,height:640},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const page = await context.newPage();
+  await page.route('**/npm/@supabase/supabase-js@2', async route => route.fulfill({contentType:'application/javascript',body:`
+    window.supabase={createClient(url,key,options){
+      if(!options)return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}}};
+      return {from(table){const q={select(){return q},eq(){return q},order(){return q},limit(){return q},then(resolve){let data=table==='books'?[{id:'one',title:'Read-along demo',description:'Synthetic test'}]:table==='chapters'?[{id:'a',chapter_number:1,title:'Chapter heading'},{id:'b',chapter_number:2,title:'Other chapter'}]:[{content:'First sentence. '+Array.from({length:14},(_,i)=>'Sentence '+(i+2)+' explains a useful idea in a fictional classroom with lots of examples.').join(String.fromCharCode(10,10))}];return Promise.resolve({data,error:null}).then(resolve);}};return q;}};
+    }};
+  `}));
+  await page.addInitScript(()=>{
+    const utterances=[];window.__utterances=utterances;window.__followScrolls=[];
+    const real=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(options){if(this.classList.contains('free-speech-segment'))window.__followScrolls.push({text:this.textContent.trim(),behavior:options.behavior});return real.call(this,options);};
+    class U {constructor(text){this.text=text;}};Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'hi-IN',name:'Mock'}],cancel(){},pause(){},resume(){},speak(u){utterances.push(u);}}});
+    window.__startSpeech=i=>utterances[i].onstart?.();
+    window.__endSpeech=i=>utterances[i].onend?.();
+    window.__errorSpeech=i=>utterances[i].onerror?.({error:'audio-hardware'});
+  });
+  await page.goto('/?free=1');
+  const reader=page.locator('#freeBookReader'), follow=reader.getByRole('checkbox',{name:/Follow narration/});
+  await expect(follow).toBeChecked();
+  const first=reader.getByRole('button',{name:'Listen to chapter 1'}),second=reader.getByRole('button',{name:'Listen to chapter 2'});
+  await first.click();
+  await expect(reader.locator('.free-spoken')).toHaveCount(0); // Queued is not actual speech start.
+  await page.evaluate(()=>window.__startSpeech(0));
+  await expect(reader.locator('.free-spoken')).toHaveText('Chapter heading');
+  for(let i=0;i<9;i++){await page.evaluate(i=>{window.__endSpeech(i);window.__startSpeech(i+1);},i);}
+  await expect(reader.locator('.free-spoken')).toContainText('Sentence 9');
+  await expect(reader.locator('[aria-current="true"]')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.querySelector('#freeBookReader').scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>window.__followScrolls.every(x=>x.behavior==='auto'))).toBe(true);
+  await reader.locator('.free-spoken').dispatchEvent('wheel',{deltaY:100});
+  await expect(follow).not.toBeChecked();
+  const before=await page.evaluate(()=>window.__followScrolls.length);
+  await page.evaluate(()=>{window.__endSpeech(9);window.__startSpeech(10);});
+  await expect(reader.locator('.free-spoken')).toContainText('Sentence 10');
+  expect(await page.evaluate(()=>window.__followScrolls.length)).toBe(before);
+  await follow.focus();await follow.press('Space');
+  await expect(follow).toBeChecked();
+  expect(await page.evaluate(()=>window.__followScrolls.length)).toBeGreaterThan(before);
+  const pause=reader.getByRole('button',{name:'Pause audio'}).first();
+  await pause.click();
+  await expect(reader.locator('.free-spoken')).toHaveCount(0);
+  const pausedCount=await page.evaluate(()=>window.__followScrolls.length);
+  await page.evaluate(()=>{window.__endSpeech(10);window.__startSpeech(11);});
+  await expect(reader.locator('.free-spoken')).toHaveCount(0);
+  expect(await page.evaluate(()=>window.__followScrolls.length)).toBe(pausedCount);
+  await reader.getByRole('button',{name:'Resume audio'}).click();
+  await expect(reader.locator('.free-spoken')).toContainText('Sentence 11');
+  await reader.getByRole('button',{name:'Stop audio'}).first().click();
+  await expect(reader.locator('.free-spoken')).toHaveCount(0);
+  await page.evaluate(()=>{window.__startSpeech(11);window.__endSpeech(11);});
+  await expect(reader.locator('.free-spoken')).toHaveCount(0);
+  await expect(first).toBeEnabled();
+  await second.click();
+  const latest=await page.evaluate(()=>window.__utterances.length-1);
+  await page.evaluate(i=>window.__startSpeech(i),latest);
+  await expect(reader.locator('.free-spoken')).toHaveText('Other chapter');
+  await page.evaluate(i=>window.__errorSpeech(i),latest);
+  await expect(reader.locator('.free-spoken')).toHaveCount(0);
+  await expect(reader.getByText('Audio unavailable on this device. You can still read the chapter.')).toBeVisible();
+  await expect(second).toBeEnabled();
+  await context.close();
+});
