@@ -159,11 +159,15 @@ for (const width of [320, 390, 768, 1440]) {
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.locator('#stage3Library')).toBeVisible();
+    if (width === 390) await page.screenshot({ path: 'test-results/visual-mobile-home.png', fullPage: true });
+    if (width === 1440) await page.screenshot({ path: 'test-results/visual-desktop-home.png', fullPage: true });
     let dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
 
     await page.locator('#s3Open1').click();
     await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
+    if (width === 390) await page.screenshot({ path: 'test-results/visual-mobile-lesson.png', fullPage: true });
+    if (width === 1440) await page.screenshot({ path: 'test-results/visual-desktop-lesson.png', fullPage: true });
     dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
     if (width >= 1100) {
