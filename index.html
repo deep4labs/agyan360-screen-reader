@@ -712,5 +712,23 @@ button{border-radius:8px;min-height:44px}
   a.style.cssText="display:inline-block;margin-top:16px;padding:12px 18px;border-radius:8px;background:#f6e9c8;color:#182b4b;font-weight:600;text-decoration:none";hero.append(a);}
  applyCopy();document.getElementById("language").addEventListener("click",applyCopy);
 })();
+</script> <script>
+new MutationObserver(() => {
+  document.querySelectorAll("button").forEach(b => {
+    const m = b.textContent.match(/Listen to chapter (\d+)/);
+    if (!m || b.dataset.wav) return;
+    b.dataset.wav = "1";
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.src = "audio/ch" + m[1] + ".wav";
+    audio.style.cssText = "display:block;width:100%;margin:12px 0";
+    audio.onplay = () => {
+      speechSynthesis.cancel();
+      document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
+    };
+    b.parentElement.before(audio);
+    b.parentElement.style.display = "none";
+  });
+}).observe(document.body, { childList: true, subtree: true });
 </script>
 </body></html>
