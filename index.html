@@ -284,8 +284,8 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
  function complete(){progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Dynamic").insertAdjacentHTML("beforeend",'<div class="s3feedback">'+t().done+'</div>')}
  $3("s3Open1").onclick=()=>open(1);$3("s3Open2").onclick=()=>open(2);$3("s3Back").onclick=()=>{$3("s3LessonView").classList.remove("active");document.body.classList.remove("lesson-open");$3("stage3Library").classList.remove("hide");$3("accountPanel").classList.remove("hide");$3("library").classList.remove("hide");render();window.scrollTo(0,0)};$3("s3Mark").onclick=()=>{progress[current]=true;localStorage.setItem("agyan-s3-progress",JSON.stringify(progress));render();$3("s3Subtitle").textContent=t().saved};$3("s3Finish").onclick=complete;
   $3("s3Nav1").onclick=()=>open(1);$3("s3Nav2").onclick=()=>open(2);
-  document.getElementById("navHome").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();if($3("reader").style.display==="block")$("back").click();window.scrollTo({top:0,behavior:"smooth"});};
-  document.getElementById("navBooks").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();if($3("reader").style.display==="block")$("back").click();$3("stage3Library").scrollIntoView({behavior:"smooth",block:"start"});};
+  document.getElementById("navHome").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();window.scrollTo({top:0,behavior:"smooth"});};
+  document.getElementById("navBooks").onclick=()=>{if($3("s3LessonView").classList.contains("active"))$3("s3Back").click();$3("stage3Library").scrollIntoView({behavior:"smooth",block:"start"});};
  window.addEventListener("storage",render);render();
  const langBtn=$3("language");if(langBtn)langBtn.addEventListener("click",()=>setTimeout(()=>{if($3("s3LessonView").classList.contains("active")){$3("s3Title").textContent=current===1?t().l1:t().l2;$3("s3Subtitle").textContent=current===1?t().d1:t().d2;draw()}render()},0));
 })();
