@@ -15,11 +15,11 @@ https://agyan360-smart-reader.onrender.com/
   - Class 5 photosynthesis: story/explanation, process flow, two-question knowledge check.
 - Local-device lesson completion state.
 - Supabase Auth email/password sign-up, sign-in and sign-out UI.
-- Published book/chapter catalog fetched from Supabase after sign-in.
+- Published book/chapter catalog fetched from Supabase after sign-in (4 books, 4 chapters, 12 pages currently published).
 - Server-side one-chapter-per-IST-day unlock through `unlock_daily_chapter`.
 - RLS protects published catalog, daily access records and chapter pages.
 - Public unlock wrapper uses SECURITY INVOKER; private function checks `auth.uid()` and enforces the daily uniqueness rule.
-- Playwright browser regression tests.
+- Playwright browser regression tests (18 passing, including 320/390/768/1440px layouts, bilingual state and anonymous Supabase access).
 
 ## Run locally
 
