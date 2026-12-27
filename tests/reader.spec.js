@@ -23,7 +23,11 @@ test('opens a book and supports manual page navigation', async ({ page }) => {
   await expect(page.locator('#pageLabel')).toContainText('Page 2 of 3');
   await expect(page.locator('#prev')).toBeEnabled();
 
+  await expect(page.locator('body')).toHaveClass(/reader-open/);
+  await expect(page.locator('.hero')).toBeHidden();
+  await expect(page.locator('.bottom')).toBeHidden();
   await page.locator('#back').click();
+  await expect(page.locator('body')).not.toHaveClass(/reader-open/);
   await expect(page.locator('#library')).toBeVisible();
   await expect(page.locator('#stage3Library')).toBeVisible();
   await expect(page.locator('#accountPanel')).toBeVisible();
@@ -77,6 +81,9 @@ test('Stage 3 prompt lesson supports practice, sample reveal, scoring and saved 
   await page.goto('/');
   await page.locator('#s3Open1').click();
   await expect(page.locator('#accountPanel')).toBeHidden();
+  await expect(page.locator('body')).toHaveClass(/lesson-open/);
+  await expect(page.locator('.hero')).toBeHidden();
+  await expect(page.locator('.bottom')).toBeHidden();
   await expect(page.locator('#s3LessonView')).toHaveClass(/active/);
   await expect(page.locator('#s3Title')).toContainText('Get better answers from ChatGPT');
   await expect(page.locator('#s3TryInput')).toBeVisible();
