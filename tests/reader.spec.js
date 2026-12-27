@@ -220,3 +220,15 @@ test('diagnostic: Stage 3 runtime binds its lesson controls', async ({ page }) =
   expect(state.open1).toBe('function');
   expect(errors).toEqual([]);
 });
+
+
+test('published reader account controls switch between English and Hindi', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#authTitle')).toContainText('Smart Reader Account');
+  await expect(page.locator('#signInBtn')).toHaveText('Sign in');
+  await page.locator('#language').click();
+  await expect(page.locator('#authTitle')).toContainText('Smart Reader खाता');
+  await expect(page.locator('#authEmail')).toHaveAttribute('placeholder', 'ईमेल पता');
+  await expect(page.locator('#signInBtn')).toHaveText('साइन इन');
+  await expect(page.locator('#backendBooksTitle')).toContainText('प्रकाशित किताबें');
+});
