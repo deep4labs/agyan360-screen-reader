@@ -103,11 +103,16 @@ Provide a QR/link card for a reusable prompt template, related short video, or p
 - [x] The public unlock wrapper now runs as SECURITY INVOKER; the private implementation remains SECURITY DEFINER with an explicit auth.uid() check.
 - [x] Supabase Security Advisor returned no security lints after the wrapper privilege change.
 
-### Automated QA in progress
-- [ ] 320 / 390 / 768 / 1440px viewport overflow and desktop layout checks.
-- [ ] Prompt and quiz state persistence across language changes.
-- [ ] Quiz 0/3, 2/3, 3/3 and unanswered paths.
-- [ ] Live Supabase anonymous catalog/page/RPC access regression tests.
+### Automated QA passed
+- [x] 320 / 390 / 768 / 1440px viewport checks report zero horizontal overflow; desktop uses the three-column lesson layout.
+- [x] Prompt text, selected quiz answers and revealed sample persist across Hindi/English changes.
+- [x] Prompt quiz 0/3, 2/3 and 3/3 paths; unanswered state is blocked with a clear message.
+- [x] Photosynthesis two-question quiz computes 2/2 and explains the science.
+- [x] Completion state survives reload on the same device.
+- [x] Main navigation works; unfinished Explore/Profile controls are disabled.
+- [x] Live Supabase anonymous catalog/page/RPC access regression tests pass.
+- [x] Browser runtime reports no JavaScript page errors.
+- **Result:** 17/17 Playwright tests passed in GitHub Actions (run 23).
 
 ### Still not verified
 - Real user signup, email confirmation, sign-in, sign-out and session restoration using a real inbox.
