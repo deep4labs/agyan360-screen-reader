@@ -6,7 +6,7 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers 
   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
   Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return [{lang:'hi-IN',name:'Hindi'}]},speak(u){window.spoken=(window.spoken||[]).concat(u.text);u.onstart?.();setTimeout(()=>u.onend?.(),10)},cancel(){},pause(){},resume(){},addEventListener(){},removeEventListener(){}},configurable:true});
  });
- await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',r=>r.fulfill({status:200,contentType:'application/javascript',body:"window.supabase={createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},from(table){let id='';let query={select(){return query},eq(k,v){if(k==='chapter_id')id=v;return query},limit(){return query},order(){return query},then(ok){const data=table==='books'?[{id:'b',title:'AI se Class Interesting Banao',description:'Demo'}]:table==='chapters'?Array.from({length:30},(_,i)=>({id:String(i+1),chapter_number:i+1,title:'Lesson '+(i+1)})):[{content:Number(id)<4?'Plain old text.':'HOOK: Parent and teacher.\\nBEFORE PROMPT: Bad.\\nBEFORE ANSWER: Fine.\\nAFTER PROMPT: Better.\\nBETTER ANSWER: Specific.\\nCLASSROOM EXAMPLE: Science.\\nFLOWCHART: A → B.\\nTRY IT YOURSELF: Try.\\nQUICK QUIZ: 1. What?\\nANSWERS: Correct.\\nMEMORY TRICK: Think.\\nRESOURCES: https://example.org/'}];return Promise.resolve({data,error:null}).then(ok)}};return query}}}};"}));
+ await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',r=>r.fulfill({status:200,contentType:'application/javascript',body:"window.supabase={createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},from(table){let id='';let query={select(){return query},eq(k,v){if(k==='chapter_id')id=v;return query},limit(){return query},order(){return query},then(ok){const data=table==='books'?[{id:'b',title:'AI se Class Interesting Banao',description:'Demo'}]:table==='chapters'?Array.from({length:30},(_,i)=>({id:String(i+1),chapter_number:i+1,title:'Lesson '+(i+1)})):[{content:Number(id)<4?'Plain old text.':'HOOK: Parent and teacher.\\nBEFORE PROMPT: Bad.\\nBEFORE ANSWER: Fine.\\nAFTER PROMPT: Better.\\nBETTER ANSWER: Specific.\\nCLASSROOM EXAMPLE: Science.\\nFLOWCHART: A → B.\\nTRY IT YOURSELF: Try.\\nQUICK QUIZ: 1. What? A) First B) Second C) Third\\nANSWERS: 1-B\\nMEMORY TRICK: Think.\\nRESOURCES: https://example.org/'}];return Promise.resolve({data,error:null}).then(ok)}};return query}}}};"}));
  await page.goto('/?free=1#free-chapter-30');
  await expect(page.locator('#free-chapter-30')).toBeVisible();
  await expect(page.locator('#freeBookReader .lesson-grid')).toHaveCount(27);
@@ -14,7 +14,11 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers 
  await expect(page.getByText('Plain old text.',{exact:true})).toHaveCount(3);
  await expect(page.locator('#lesson-answer-4')).toBeHidden();
  await page.locator('.lesson-reveal').first().click();
+ await expect(page.locator('#lesson-answer-4')).toBeHidden();
+ await page.locator('.lesson-quiz').first().getByRole('radio',{name:'B) Second'}).check();
+ await page.locator('.lesson-reveal').first().click();
  await expect(page.locator('#lesson-answer-4')).toBeVisible();
+ await expect(page.locator('.lesson-feedback').first()).toContainText('1/1');
  await page.locator('.lesson-reveal').first().click();
  await expect(page.locator('#lesson-answer-4')).toBeHidden();
  await expect(page.locator('.stitch-reader-nav')).toHaveCount(30);

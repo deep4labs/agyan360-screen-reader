@@ -693,13 +693,29 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     if(!parts){const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments,authored);return;}
     const grid=add("div","");grid.className="free-page lesson-grid";
     grid.setAttribute("aria-label","Interactive chapter activities");
-    let quizCard=null,answerPanel=null;
+    let quizCard=null,answerPanel=null;const questions=[];let answerKey=new Map();
     for(const part of parts){
       if(!part.value)continue;
       const [cls,label]=sectionLabels[part.key];
       const card=document.createElement("section");card.className="lesson-card lesson-"+cls;
       const h=document.createElement("h3");h.textContent=label;card.append(h);
-      const body=document.createElement("div");body.className="lesson-body";appendSegments(body,part.value,segments,authored);card.append(body);
+      const body=document.createElement("div");body.className="lesson-body";
+      const items=part.key==="QUICK QUIZ"?part.value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.match(/^\s*(\d+)[.)]\s*(.*?)\s+A\)\s*(.*?)\s+B\)\s*(.*?)\s+C\)\s*(.*?)\s*$/)):null;
+      if(items?.length&&items.every(Boolean)){
+        for(const item of items){
+          const fieldset=document.createElement("fieldset"),legend=document.createElement("legend");fieldset.className="lesson-question";
+          appendSegments(legend,item[1]+". "+item[2],segments,authored);fieldset.append(legend);
+          const question={number:item[1],fieldset,inputs:[]};
+          for(let i=0;i<3;i++){
+            const label=document.createElement("label"),input=document.createElement("input"),choice=document.createElement("span");
+            input.type="radio";input.name="lesson-quiz-"+c.chapter_number+"-"+item[1];input.value="ABC"[i];question.inputs.push(input);
+            appendSegments(choice,"ABC"[i]+") "+item[i+3],segments,authored);label.append(input,choice);fieldset.append(label);
+          }
+          questions.push(question);body.append(fieldset);
+        }
+      }else appendSegments(body,part.value,segments,authored);
+      if(part.key==="ANSWERS")answerKey=new Map([...part.value.matchAll(/(\d+)\s*[-–:.]\s*([ABC])\b/gi)].map(m=>[m[1],m[2].toUpperCase()]));
+      card.append(body);
       if(part.key==="ANSWERS"){answerPanel=card;card.hidden=true;card.id="lesson-answer-"+c.chapter_number;}
       if(part.key==="QUICK QUIZ")quizCard=card;
       if(part.key==="RESOURCES"){
@@ -711,7 +727,17 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     }
     if(quizCard&&answerPanel){
       const reveal=document.createElement("button");reveal.type="button";reveal.className="lesson-reveal";reveal.textContent="Check answers • उत्तर देखें";reveal.setAttribute("aria-controls",answerPanel.id);reveal.setAttribute("aria-expanded","false");
-      reveal.onclick=()=>{answerPanel.hidden=!answerPanel.hidden;reveal.setAttribute("aria-expanded",String(!answerPanel.hidden));reveal.textContent=answerPanel.hidden?"Check answers • उत्तर देखें":"Hide answers • उत्तर छिपाएँ";};quizCard.append(reveal);
+      const feedback=document.createElement("p");feedback.className="lesson-feedback";feedback.setAttribute("role","status");
+      reveal.onclick=()=>{
+        if(answerPanel.hidden&&questions.length&&questions.every(q=>answerKey.has(q.number))){
+          const filled=questions.filter(q=>q.inputs.some(i=>i.checked));
+          if(filled.length!==questions.length){feedback.textContent="पहले सभी विकल्प चुनें • Choose an answer for each question.";return;}
+          const score=questions.filter(q=>q.inputs.find(i=>i.checked)?.value===answerKey.get(q.number)).length;
+          feedback.textContent=score+"/"+questions.length+" सही • correct";
+          questions.forEach(q=>q.fieldset.classList.toggle("lesson-correct",q.inputs.find(i=>i.checked)?.value===answerKey.get(q.number)));
+        }
+        answerPanel.hidden=!answerPanel.hidden;reveal.setAttribute("aria-expanded",String(!answerPanel.hidden));reveal.textContent=answerPanel.hidden?"Check answers • उत्तर देखें":"Hide answers • उत्तर छिपाएँ";
+      };quizCard.append(reveal,feedback);
       // Hidden answer text is not read aloud before a learner chooses to reveal it.
       const answerSpans=new Set(answerPanel.querySelectorAll(".free-speech-segment"));
       for(let i=segments.length-1;i>=0;i--)if(answerSpans.has(segments[i].node))segments.splice(i,1);
@@ -961,6 +987,12 @@ body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body
 #freeBookReader .lesson-memory{--card-bg:#fff3d4;--card-border:#f0cf7b;--card-header:#94630c}
 #freeBookReader .lesson-resources{--card-bg:#e9f6fb;--card-border:#abd4e7;--card-header:#146582}
 #freeBookReader .lesson-body{white-space:pre-line;overflow-wrap:anywhere}
+#freeBookReader .lesson-question{border:1px solid #b9d6c4;background:white;border-radius:10px;padding:11px;margin:10px 0;min-width:0}
+#freeBookReader .lesson-question legend{font-weight:700;max-width:100%;overflow-wrap:anywhere}
+#freeBookReader .lesson-question label{display:flex;align-items:center;gap:9px;min-height:38px;cursor:pointer;padding:4px}
+#freeBookReader .lesson-question input{flex:none;width:18px;height:18px}
+#freeBookReader .lesson-correct{border-color:#22834a}
+#freeBookReader .lesson-feedback{font-weight:700}
 #freeBookReader .lesson-reveal{display:block;margin-top:14px;background:#0646a0;color:#fff;padding:10px 15px;border-radius:9px}
 #freeBookReader .lesson-resource-link{display:inline-block;margin:8px 8px 0 0;padding:7px 12px;border:1px solid #86bad4;border-radius:9px;background:white;color:#083b8d;overflow-wrap:anywhere}
 #freeBookReader .lesson-before{grid-column:1;grid-row:2}#freeBookReader .lesson-after{grid-column:2;grid-row:2}#freeBookReader .lesson-beforeanswer{grid-column:1;grid-row:3}#freeBookReader .lesson-better{grid-column:2;grid-row:3}
