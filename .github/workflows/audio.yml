@@ -1,6 +1,17 @@
 name: Chapter audio
 on:
-  workflow_dispatch:        # "Run workflow" button
+  workflow_dispatch:
+    inputs:
+      additional_chapter:
+        description: "Optional: one additional published chapter (4–30); blank keeps chapters 1–3 only."
+        required: false
+        type: string
+        default: ""
+      approve_potential_cost:
+        description: "I authorize potential Gemini TTS charges for this one additional chapter."
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "30 4 * * 0"    # Sunday 10:00 AM IST
 permissions:
@@ -13,6 +24,8 @@ jobs:
       - run: python3 generate_audio.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AUDIO_EXTRA_CHAPTER: ${{ inputs.additional_chapter }}
+          AUDIO_APPROVE_POTENTIAL_COST: ${{ inputs.approve_potential_cost }}
       - run: |
           git config user.name "audio-bot"
           git config user.email "actions@users.noreply.github.com"

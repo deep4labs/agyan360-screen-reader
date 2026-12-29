@@ -21,6 +21,8 @@ jobs:
         run: npm install
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Test audio cost guard without network
+        run: python3 -m unittest discover -s tests -p 'test_audio*.py'
       - name: Run browser tests
         run: npm test
       - name: Upload visual QA screenshots
