@@ -665,7 +665,58 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
    const segments=[],heading=add("h2","","font-size:20px;margin-top:32px");heading.append(document.createTextNode(c.chapter_number+". "));const authored=book.title==="AI se Class Interesting Banao";appendSegments(heading,c.title,segments,authored);
    const controls=add("div","");controls.className="free-controls";
    const play=document.createElement("button"),pause=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=pause.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;pause.textContent="Pause audio";stop.textContent="Stop audio";pause.disabled=stop.disabled=true;audioStatus.setAttribute("role","status");controls.append(play,pause,stop,audioStatus);
-   pages.forEach(p=>{const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments,authored);});
+   // A structured chapter is opt-in: old prose is left verbatim.
+   const sectionLabels={
+    "HOOK":["hook","💡 Hook • सोचिए"],
+    "BEFORE PROMPT":["before","Before • पहला Prompt"],
+    "BEFORE ANSWER":["beforeanswer","पहला जवाब"],
+    "AFTER PROMPT":["after","After • बेहतर Prompt"],
+    "BETTER ANSWER":["better","बेहतर जवाब"],
+    "CLASSROOM EXAMPLE":["example","📚 सीखिए • Classroom example"],
+    "FLOWCHART":["flow","🔗 Flowchart • क्रम समझें"],
+    "TRY IT YOURSELF":["activity","🧪 Try it yourself"],
+    "QUICK QUIZ":["quiz","❓ Quick quiz"],
+    "ANSWERS":["answers","उत्तर • Answers"],
+    "MEMORY TRICK":["memory","⭐ याद रखने वाली ट्रिक"],
+    "RESOURCES":["resources","📎 Resources"]
+   };
+   function structured(content){
+    if(typeof content!=="string")return null;
+    const re=/^(HOOK|BEFORE PROMPT|BEFORE ANSWER|AFTER PROMPT|BETTER ANSWER|CLASSROOM EXAMPLE|FLOWCHART|TRY IT YOURSELF|QUICK QUIZ|ANSWERS|MEMORY TRICK|RESOURCES):[ \t]*/gm;
+    const matches=[...content.matchAll(re)];
+    if(matches.length<4||matches[0].index!==0||matches[0][1]!=="HOOK"||!matches.some(m=>m[1]==="QUICK QUIZ"))return null;
+    if(new Set(matches.map(m=>m[1])).size!==matches.length)return null;
+    return matches.map((m,i)=>({key:m[1],value:content.slice(m.index+m[0].length,matches[i+1]?.index??content.length).trim()}));
+   }
+   pages.forEach(p=>{
+    const parts=structured(p.content);
+    if(!parts){const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments,authored);return;}
+    const grid=add("div","");grid.className="free-page lesson-grid";
+    grid.setAttribute("aria-label","Interactive chapter activities");
+    let quizCard=null,answerPanel=null;
+    for(const part of parts){
+      if(!part.value)continue;
+      const [cls,label]=sectionLabels[part.key];
+      const card=document.createElement("section");card.className="lesson-card lesson-"+cls;
+      const h=document.createElement("h3");h.textContent=label;card.append(h);
+      const body=document.createElement("div");body.className="lesson-body";appendSegments(body,part.value,segments,authored);card.append(body);
+      if(part.key==="ANSWERS"){answerPanel=card;card.hidden=true;card.id="lesson-answer-"+c.chapter_number;}
+      if(part.key==="QUICK QUIZ")quizCard=card;
+      if(part.key==="RESOURCES"){
+        // Real HTTPS links only; do not fabricate QR codes or video destinations.
+        const links=[...new Set(part.value.match(/https:\/\/[^\s<>"']+/g)||[])];
+        for(const url of links){try{const destination=new URL(url.replace(/[).,;]+$/,""));if(destination.protocol!=="https:"||destination.username||destination.password)continue;const link=document.createElement("a");link.href=destination.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent=destination.hostname;link.className="lesson-resource-link";card.append(link);}catch{}}
+      }
+      grid.append(card);
+    }
+    if(quizCard&&answerPanel){
+      const reveal=document.createElement("button");reveal.type="button";reveal.className="lesson-reveal";reveal.textContent="Check answers • उत्तर देखें";reveal.setAttribute("aria-controls",answerPanel.id);reveal.setAttribute("aria-expanded","false");
+      reveal.onclick=()=>{answerPanel.hidden=!answerPanel.hidden;reveal.setAttribute("aria-expanded",String(!answerPanel.hidden));reveal.textContent=answerPanel.hidden?"Check answers • उत्तर देखें":"Hide answers • उत्तर छिपाएँ";};quizCard.append(reveal);
+      // Hidden answer text is not read aloud before a learner chooses to reveal it.
+      const answerSpans=new Set(answerPanel.querySelectorAll(".free-speech-segment"));
+      for(let i=segments.length-1;i>=0;i--)if(answerSpans.has(segments[i].node))segments.splice(i,1);
+    }
+   });
    play.onclick=()=>{stopRecordedAudio();stopFreeAudio();if(!pages.length||!segments.length){audioStatus.textContent="No readable pages.";return;}play.disabled=true;stop.disabled=false;audioStatus.textContent="Device voice starting…";const session={play,pause,stop,status:audioStatus,active:null,lastIndex:null,paused:false};currentAudio=session;
     const finish=message=>{if(currentAudio!==session)return;currentAudio=null;resetControls(session,message);};
     const activate=index=>{if(currentAudio!==session)return;session.lastIndex=index;if(session.paused)return;clearMarker(session);const target=segments[index]?.node;if(!target)return;session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");pause.disabled=false;audioStatus.textContent="Listening…";scrollActive();};
@@ -723,10 +774,11 @@ button{border-radius:8px;min-height:44px}
 new MutationObserver(() => {
   document.querySelectorAll("button").forEach(b => {
     const m = b.textContent.match(/Listen to chapter (\d+)/);
-    if (!m || b.dataset.wav) return;
+    if (!m || b.dataset.wav || !["1","2","3"].includes(m[1])) return;
     b.dataset.wav = "1";
     const audio = document.createElement("audio");
     audio.controls = true;
+    audio.addEventListener("error",()=>{audio.previousElementSibling?.classList.contains("stitch-recorded-label")&&audio.previousElementSibling.remove();audio.remove();},{once:true});
     audio.src = "audio/ch" + m[1] + ".wav";
     audio.style.cssText = "display:block;width:100%;margin:12px 0";
     audio.onplay = () => {
@@ -765,7 +817,7 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  const t=(en,hindi)=>hi()?hindi:en;
  const free=new URLSearchParams(location.search).get("free")==="1";
  const title="AI se Class Interesting Banao";
- const chapterTitles=["ChatGPT se activity ideas","NotebookLM se quiz","Canva se visual lesson"];
+ let chapterTitles=["ChatGPT se activity ideas","NotebookLM se quiz","Canva se visual lesson"];
  if(!free){
   const hero=document.querySelector(".hero"),link=document.getElementById("freeBookLink"),top=document.querySelector(".topline"),language=document.getElementById("language");
   if(hero&&link&&top&&language){
@@ -779,15 +831,24 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
    const close=button("secondary","← Home",()=>{closeBook();window.scrollTo({top:0,behavior:"auto"});showChapters.focus({preventScroll:true})});
    const row=create("div","stitch-book-row"),rowText=create("div",""),label=create("span","stitch-pill","Free e-book"),bookTitle=create("h2","",title),bookMeta=create("p","","3 chapters • Read & Listen");rowText.append(label,bookTitle,bookMeta);row.append(img("",cover,"Free e-book cover"),rowText);
    const guide=create("div","stitch-guide"),guideHead=create("div","stitch-guide-head"),guideName=create("strong","","अGyan360 Teacher Guide"),guideCopy=create("p","","Discover classroom activities, quizzes and visual lessons with three practical chapters. No login required.");guideHead.append(img("stitch-avatar",teacher,"Teacher illustration"),guideName);guide.append(guideHead,guideCopy);
-   const list=create("div","stitch-chapter-list"),listTitle=create("h3","","Chapters");chapterTitles.forEach((name,i)=>{const a=create("a","");a.href="?free=1#free-chapter-"+(i+1);const text=create("div","");text.append(create("small","","Chapter "+(i+1)),create("strong","",name));a.append(text,create("span","","→"));list.append(a)});
+   const list=create("div","stitch-chapter-list"),listTitle=create("h3","","Chapters");const populateChapters=()=>{list.replaceChildren();chapterTitles.forEach((name,i)=>{const a=create("a","");a.href="?free=1#free-chapter-"+(i+1);const text=create("div","");text.append(create("small","","Chapter "+(i+1)),create("strong","",name));a.append(text,create("span","","→"));list.append(a)});};populateChapters();
    overview.append(close,row,guide,listTitle,list);
    const showChapters=button("","View chapters",()=>{document.body.classList.remove("stitch-account-open");overview.hidden=false;document.body.classList.add("stitch-book-open");showChapters.setAttribute("aria-expanded","true");window.scrollTo({top:0,behavior:"auto"});close.focus({preventScroll:true})});showChapters.setAttribute("aria-controls","stitchBook");showChapters.setAttribute("aria-expanded","false");full.append(showChapters);
    const shortcuts=create("div","stitch-shortcuts"),library=button("","",()=>scroll(document.querySelector("#library"))),reader=button("","",()=>{location.href="?free=1"});library.append(create("small","","LIBRARY"),create("span","","My Books →"));reader.append(create("small","","READ & LISTEN"),create("span","","Free book →"));shortcuts.append(library,reader);
    hero.prepend(photo,meta,card);hero.append(shortcuts,overview);
    const panel=document.querySelector("#accountPanel"),auth=create("div","stitch-auth-guide");auth.append(img("stitch-avatar",teacher,"Teacher illustration"),create("span","","अGyan360 • Smart Reader"));panel?.prepend(auth);const backAccount=button("secondary stitch-auth-back","← Home",()=>{document.body.classList.remove("stitch-account-open");window.scrollTo({top:0,behavior:"auto"});account.focus({preventScroll:true})});panel?.prepend(backAccount);
    ["navHome","navBooks"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>{closeBook();document.body.classList.remove("stitch-account-open")},true));
-   function copy(){backAccount.textContent=t("← Home","← होम");account.textContent=t("Sign in","साइन इन");pill.textContent=t("Free book available","फ्री किताब उपलब्ध");metaText.textContent=t("3 chapters • Hinglish","3 अध्याय • Hinglish");desc.textContent=t("Practical AI tools for classroom activities, quizzes and visual lessons.","क्लास एक्टिविटी, क्विज और विजुअल लेसन के लिए AI टूल्स।");showChapters.textContent=t("View chapters","अध्याय देखें");close.textContent=t("← Home","← होम");listTitle.textContent=t("Chapters","अध्याय");library.lastElementChild.textContent=t("My Books →","मेरी किताबें →");reader.lastElementChild.textContent=t("Free book →","फ्री किताब →");}
+   function copy(){backAccount.textContent=t("← Home","← होम");account.textContent=t("Sign in","साइन इन");pill.textContent=t("Free book available","फ्री किताब उपलब्ध");metaText.textContent=t(chapterTitles.length+" chapters • Hinglish",chapterTitles.length+" अध्याय • Hinglish");desc.textContent=t("Practical AI tools for classroom activities, quizzes and visual lessons.","क्लास एक्टिविटी, क्विज और विजुअल लेसन के लिए AI टूल्स।");showChapters.textContent=t("View chapters","अध्याय देखें");close.textContent=t("← Home","← होम");listTitle.textContent=t("Chapters","अध्याय");library.lastElementChild.textContent=t("My Books →","मेरी किताबें →");reader.lastElementChild.textContent=t("Free book →","फ्री किताब →");}
    language.addEventListener("click",copy);copy();
+   // Reflect the actual published chapter catalog without exposing protected books.
+   (async()=>{try{
+      const db=window.supabase.createClient("https://vzaomlrebciotqabwzja.supabase.co","sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO",{auth:{persistSession:false,autoRefreshToken:false,storageKey:"free-reader-catalog"}});
+      const books=await db.from("books").select("id,title").eq("is_free",true).eq("is_published",true).limit(1);
+      if(books.error||!books.data?.length)return;
+      const published=await db.from("chapters").select("chapter_number,title").eq("book_id",books.data[0].id).eq("is_published",true).order("chapter_number");
+      if(published.error||!published.data?.length||published.data.some((c,i)=>c.chapter_number!==i+1||typeof c.title!=="string"))return;
+      chapterTitles=published.data.map(c=>c.title);populateChapters();bookMeta.textContent=chapterTitles.length+" chapters • Read & Listen";guideCopy.textContent="Explore practical classroom examples, quizzes and visual lessons. No login required.";copy();
+    }catch{ /* Retain the verified fallback catalog while offline. */ }})();
    if(location.hash==="#stitchBook")showChapters.click();
   }
   return;
@@ -840,7 +901,7 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
   });
   // Chapters can load asynchronously, so recalculate disabled state and honor deep links after the target appears.
   const navs=[...wrap.querySelectorAll(".stitch-reader-nav")];navs.forEach((nav,i)=>{nav.lastElementChild.disabled=i===headings.length-1});
-  const requested=location.hash.match(/^#free-chapter-([1-3])$/);
+  const requested=location.hash.match(/^#free-chapter-([1-9]\d*)$/);
   if(requested&&!jumpDone&&headings[+requested[1]-1]){jumpDone=true;requestAnimationFrame(()=>scroll(headings[+requested[1]-1]))}
  };
  new MutationObserver(wire).observe(wrap,{childList:true,subtree:true});wire();
@@ -886,4 +947,24 @@ body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body
 @media(max-width:380px){#freeBookReader{padding:8px 12px 48px}#freeBookReader .stitch-reader-top a{font-size:11px;padding:8px 6px}#freeBookReader .stitch-reader-top span{font-size:10px}#freeBookReader .free-follow{font-size:13px}}
 </style>
 
+<style id="structured-chapter-design">
+#freeBookReader .free-content:has(.lesson-grid){max-width:980px}
+#freeBookReader .lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;margin:18px 0;font-family:system-ui,"Noto Sans Devanagari",sans-serif;font-size:16px;line-height:1.6}
+#freeBookReader .lesson-card{border:1px solid var(--card-border,#b8cadc);border-radius:14px;background:var(--card-bg,#f0f7ff);overflow:hidden;min-width:0;padding:14px;box-shadow:0 2px 6px #132f4f0c}
+#freeBookReader .lesson-card h3{font:700 16px/1.4 system-ui,"Noto Sans Devanagari",sans-serif;margin:-14px -14px 12px;padding:11px 14px;background:var(--card-header,#083b8d);color:#fff}
+#freeBookReader .lesson-hook{grid-column:1/-1;--card-bg:#dceeff;--card-border:#91bcef;--card-header:#0646a0;font-size:clamp(18px,2.5vw,24px);font-weight:650}
+#freeBookReader .lesson-before,#freeBookReader .lesson-beforeanswer{--card-bg:#fff0f3;--card-border:#e6bac3;--card-header:#a83b50}
+#freeBookReader .lesson-after,#freeBookReader .lesson-better,#freeBookReader .lesson-flow{--card-bg:#e6f6df;--card-border:#adcf9f;--card-header:#21713b}
+#freeBookReader .lesson-activity{--card-bg:#f0e9fd;--card-border:#d2b5ef;--card-header:#6941a8}
+#freeBookReader .lesson-quiz,#freeBookReader .lesson-answers{--card-bg:#e3f7e9;--card-border:#a8d6b9;--card-header:#087249}
+#freeBookReader .lesson-answers[hidden]{display:none!important}
+#freeBookReader .lesson-memory{--card-bg:#fff3d4;--card-border:#f0cf7b;--card-header:#94630c}
+#freeBookReader .lesson-resources{--card-bg:#e9f6fb;--card-border:#abd4e7;--card-header:#146582}
+#freeBookReader .lesson-body{white-space:pre-line;overflow-wrap:anywhere}
+#freeBookReader .lesson-reveal{display:block;margin-top:14px;background:#0646a0;color:#fff;padding:10px 15px;border-radius:9px}
+#freeBookReader .lesson-resource-link{display:inline-block;margin:8px 8px 0 0;padding:7px 12px;border:1px solid #86bad4;border-radius:9px;background:white;color:#083b8d;overflow-wrap:anywhere}
+#freeBookReader .lesson-before{grid-column:1;grid-row:2}#freeBookReader .lesson-after{grid-column:2;grid-row:2}#freeBookReader .lesson-beforeanswer{grid-column:1;grid-row:3}#freeBookReader .lesson-better{grid-column:2;grid-row:3}
+#freeBookReader .lesson-grid .free-spoken{background:#fff1a6;outline-color:#bf8d16}
+@media(max-width:640px){#freeBookReader .lesson-grid{grid-template-columns:1fr;gap:10px}#freeBookReader .lesson-card{grid-column:1;grid-row:auto}#freeBookReader .lesson-card h3{font-size:15px}#freeBookReader .lesson-body{font-size:16px}}
+</style>
 </body></html>
