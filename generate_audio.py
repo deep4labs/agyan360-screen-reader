@@ -9,6 +9,11 @@ URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-
 ORIGINAL_CHAPTERS = frozenset(range(1, 4))
 
 def allowed_chapters(env):
+    # A mistaken manual dispatch on an isolated QA/design branch must never
+    # fall through to legacy Gemini. The dedicated free-quarantine workflow
+    # handles its own exact branch and does not invoke this entrypoint.
+    if env.get("GITHUB_ACTIONS") == "true" and env.get("GITHUB_REF") != "refs/heads/main":
+        raise ValueError("Legacy audio is restricted to the main branch; use the guarded free-quarantine runner.")
     extra = env.get("AUDIO_EXTRA_CHAPTER", "").strip()
     approved = env.get("AUDIO_APPROVE_POTENTIAL_COST", "").lower() == "true"
     if not extra and not approved:

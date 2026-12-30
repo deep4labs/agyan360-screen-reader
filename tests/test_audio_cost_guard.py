@@ -55,6 +55,33 @@ class AudioCostGuardTests(unittest.TestCase):
                                   "AUDIO_APPROVE_POTENTIAL_COST": approve},
                                  temp, no_network, no_network)
 
+    def test_misdirected_actions_dispatch_never_reaches_legacy_network(self):
+        for ref in ["refs/heads/qa/ai-masterni-reskin-20261230",
+                    "refs/heads/qa/reader-recorded-audio-readiness-20261230",
+                    "refs/heads/other", "refs/tags/v1", ""]:
+            for extra, approved in [("", "false"), ("17", "true"), ("13-21", "false")]:
+                with self.subTest(ref=ref, extra=extra, approved=approved):
+                    with tempfile.TemporaryDirectory() as temp:
+                        def no_network(*args):
+                            self.fail("Non-main legacy dispatch must not access network")
+                        with self.assertRaises(ValueError):
+                            generate({"GITHUB_ACTIONS":"true", "GITHUB_REF":ref,
+                                      "GITHUB_EVENT_NAME":"workflow_dispatch",
+                                      "AUDIO_EXTRA_CHAPTER":extra,
+                                      "AUDIO_APPROVE_POTENTIAL_COST":approved},
+                                     temp, no_network, no_network)
+
+    def test_main_scheduled_and_explicit_optin_route_remain_intact(self):
+        self.assertEqual(allowed_chapters({"GITHUB_ACTIONS":"true",
+                                            "GITHUB_REF":"refs/heads/main",
+                                            "GITHUB_EVENT_NAME":"schedule"}), ORIGINAL_CHAPTERS)
+        self.assertEqual(allowed_chapters({"GITHUB_ACTIONS":"true",
+                                            "GITHUB_REF":"refs/heads/main",
+                                            "GITHUB_EVENT_NAME":"workflow_dispatch",
+                                            "AUDIO_EXTRA_CHAPTER":"17",
+                                            "AUDIO_APPROVE_POTENTIAL_COST":"true"}),
+                         ORIGINAL_CHAPTERS | {17})
+
     def test_explicit_manual_optin_allows_exactly_one_new_chapter(self):
         reads, calls = [], []
         def fake_db(query):
