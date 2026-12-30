@@ -219,8 +219,11 @@ test('main navigation keeps unfinished areas clearly disabled', async ({ page })
   await page.goto('/');
   await expect(page.locator('#navHome')).toBeEnabled();
   await expect(page.locator('#navBooks')).toBeEnabled();
-  await expect(page.getByRole('button', { name: /Explore/ })).toBeDisabled();
-  await expect(page.getByRole('button', { name: /Profile/ })).toBeDisabled();
+  // New UI removes dead actions from the accessible navigation but retains their disabled DOM state.
+  const future=page.locator('.bottom button.masterni-future-nav');
+  await expect(future).toHaveCount(2);
+  for (const button of await future.all()){await expect(button).toBeDisabled();await expect(button).toBeHidden();}
+  await expect(page.getByRole('button',{name:/Explore|Profile/})).toHaveCount(0);
   await page.locator('#navBooks').click();
   await expect(page.locator('#stage3Library')).toBeInViewport();
   await page.locator('#openBook').click();

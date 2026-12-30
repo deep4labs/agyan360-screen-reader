@@ -42,6 +42,15 @@ async function setup(page, records=[], options={}) {
   return calls;
 }
 
+
+async function chooseChapter(page,n){
+  const chooser=page.getByRole('combobox',{name:'Choose lesson'});
+  await expect(chooser).toBeVisible();
+  await chooser.selectOption(String(n));
+  await expect(page.locator('#free-chapter-'+n)).toBeVisible();
+  await expect(page.locator('#freeBookReader h2:visible')).toHaveCount(1);
+}
+
 for(const width of [360,1440]){
   test(`reviewed mapping attaches exactly one eligible extra player at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:900});
@@ -52,8 +61,9 @@ for(const width of [360,1440]){
     await expect(newAudio).toHaveAttribute('src','audio/ch4.wav');
     await expect(page.locator('#lesson-answer-4')).toBeHidden();
     await expect.poll(()=>newAudio.evaluate(a=>a.readyState)).toBeGreaterThan(0);
-    const listen=page.getByRole('button',{name:'▶ Listen to chapter 4',exact:true});
-    const controls=listen.locator('..');
+    await chooseChapter(page,4);
+    const controls=page.locator('.free-controls:visible');
+    const listen=controls.getByRole('button',{name:'▶ Listen to chapter 4',exact:true});
     await listen.click();
     await expect.poll(()=>newAudio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
     await controls.getByRole('button',{name:'Pause audio',exact:true}).click();
@@ -62,7 +72,9 @@ for(const width of [360,1440]){
     expect(await newAudio.evaluate(a=>a.currentTime)).toBe(stoppedAt);
     await controls.getByRole('button',{name:'Resume audio',exact:true}).click();
     await expect.poll(()=>newAudio.evaluate(a=>a.currentTime)).toBeGreaterThan(stoppedAt);
-    // Starting an approved original pauses the synthetic extra.
+    // Focus navigation must stop the synthetic extra before starting an approved original.
+    await chooseChapter(page,1);
+    await expect.poll(()=>newAudio.evaluate(a=>a.paused)).toBeTruthy();
     await page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true}).click();
     await expect.poll(()=>newAudio.evaluate(a=>a.paused)).toBeTruthy();
     expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
@@ -106,8 +118,9 @@ for(const width of [360,1440]){
   const calls=await setup(page,[]);
   await expect(page.locator('#freeBookReader audio')).toHaveCount(3);
   for(let n=1;n<=3;n++){
-    const listen=page.getByRole('button',{name:'▶ Listen to chapter '+n,exact:true});
-    const control=listen.locator('..');
+    await chooseChapter(page,n);
+    const control=page.locator('.free-controls:visible');
+    const listen=control.getByRole('button',{name:'▶ Listen to chapter '+n,exact:true});
     const audio=page.locator('audio[data-chapter-audio="'+n+'"]');
     await expect(audio).toHaveAttribute('src','audio/ch'+n+'.wav');
     await expect(listen).toBeEnabled();
@@ -125,9 +138,14 @@ for(const width of [360,1440]){
     expect(await audio.evaluate(a=>a.currentTime)).toBe(0);
   }
   for(let n=4;n<=30;n++){
-    const listen=page.getByRole('button',{name:'▶ Listen to chapter '+n,exact:true});
+    await chooseChapter(page,n);
+    const control=page.locator('.free-controls:visible');
+    const listen=control.locator('button').first();
+    await expect(listen).toHaveText('▶ Listen to chapter '+n);
     await expect(listen).toBeDisabled();
-    await expect(listen.locator('..').getByRole('status')).toHaveText('Recorded narration not available yet');
+    await expect(listen).toBeHidden();
+    await expect(control.getByRole('status')).toHaveText('Recorded narration not available yet');
+    await expect(page.locator('#freeFollow')).toBeDisabled();
   }
   expect(calls.every(n=>n<=3)).toBeTruthy();
   expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
@@ -162,7 +180,11 @@ for(const [name,overrides] of [
   await expect(page.locator('.original-stitch-grid[data-original-chapter="1"]')).toHaveCount(0);
   const untouched=page.locator('#free-chapter-1 ~ .free-page:not(.lesson-grid)').first();
   expect(await untouched.textContent()).toBe(overrides[1].content||ORIGINAL_CHAPTERS[0].content);
-  await expect(page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true})).toBeDisabled();
+  await chooseChapter(page,1);
+  const denied=page.locator('.free-controls:visible button').first();
+  await expect(denied).toHaveText('▶ Listen to chapter 1');
+  await expect(denied).toBeDisabled();
+  await expect(denied).toBeHidden();
   await expect(page.locator('audio[data-chapter-audio="2"]')).toHaveAttribute('src','audio/ch2.wav');
   await expect(page.locator('audio[data-chapter-audio="3"]')).toHaveAttribute('src','audio/ch3.wav');
   expect(calls).not.toContain(1);
@@ -176,9 +198,11 @@ for(const width of [360,1440]){
   await setup(page,[]);
   const marker=page.locator('#freeBookReader .stitch-recorded-active');
   const current=page.locator('#freeBookReader .free-speech-segment[aria-current="true"]');
-  const listen=page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true});
-  const controls=listen.locator('..');
+  await chooseChapter(page,1);
+  const controls=page.locator('.free-controls:visible');
+  const listen=controls.getByRole('button',{name:'▶ Listen to chapter 1',exact:true});
   const follow=page.locator('#freeFollow');
+  await expect(follow).toBeEnabled();
   await follow.check();
   await listen.click();
   await expect(marker).toHaveCount(1);

@@ -4,6 +4,11 @@ import { readFile } from 'node:fs/promises';
 const server = http.createServer(async (request, response) => {
   try {
     const path = new URL(request.url, 'http://127.0.0.1:4173').pathname;
+    if (path === '/images/ai-masterni-classroom-hero.webp') {
+      const bytes = await readFile(new URL('../images/ai-masterni-classroom-hero.webp', import.meta.url));
+      response.writeHead(200, { 'content-type': 'image/webp', 'content-length': bytes.length });
+      response.end(bytes); return;
+    }
     const manifest = path === '/audio/verified-recordings.json';
     const audio = path.match(/^\/audio\/ch([1-9]|[12][0-9]|30)\.wav$/);
     if (manifest || audio) {
