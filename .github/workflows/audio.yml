@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       additional_chapter:
-        description: "One extra chapter (4–30); QA free-only branch accepts 4–30 range (max 9)."
+        description: "One extra chapter (4–30); QA free-only branch accepts 4–30 range (max 9) or verify:GENERATION_RUN_ID."
         required: false
         type: string
         default: ""
@@ -34,7 +34,7 @@ jobs:
           git diff --cached --quiet || (git commit -m "Add chapter audio" && git push)
 
   free_quarantine:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/qa/reader-recorded-audio-readiness-20261230' && !inputs.approve_potential_cost }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/qa/reader-recorded-audio-readiness-20261230' && !inputs.approve_potential_cost && !startsWith(inputs.additional_chapter, 'verify:') }}
     permissions:
       contents: read
       actions: read
@@ -72,5 +72,46 @@ jobs:
         with:
           name: smart-reader-free-quarantine-${{ github.run_id }}
           path: free-audio-quarantine/
+          if-no-files-found: warn
+          retention-days: 14
+
+  verify_quarantine:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/qa/reader-recorded-audio-readiness-20261230' && !inputs.approve_potential_cost && startsWith(inputs.additional_chapter, 'verify:') }}
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: smart-reader-free-narration
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact source run and public quarantine, no Gemini access
+        id: preflight
+        run: python3 scripts/free_audio/verify_transcript.py preflight --run "$FREE_VERIFY" --directory free-asr-input
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FREE_VERIFY: ${{ inputs.additional_chapter }}
+          APPROVE_POTENTIAL_COST: ${{ inputs.approve_potential_cost }}
+      - name: Reserve source run before ASR request
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.preflight.outputs.name }}
+          path: free-asr-input/verification-reservation.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Transcribe verified public lesson audio only
+        run: python3 scripts/free_audio/verify_transcript.py verify --run "$FREE_VERIFY" --directory free-asr-input --output free-asr-evidence
+        env:
+          FREE_VERIFY: ${{ inputs.additional_chapter }}
+          APPROVE_POTENTIAL_COST: ${{ inputs.approve_potential_cost }}
+          SMART_READER_GEMINI_FREE_KEY: ${{ secrets.SMART_READER_GEMINI_FREE_KEY }}
+      - name: Preserve all partial content evidence
+        uses: actions/upload-artifact@v4
+        if: always() && steps.preflight.outcome == 'success'
+        with:
+          name: smart-reader-transcript-evidence-${{ github.run_id }}
+          path: free-asr-evidence/
           if-no-files-found: warn
           retention-days: 14
