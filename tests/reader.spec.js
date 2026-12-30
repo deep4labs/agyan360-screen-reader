@@ -706,7 +706,7 @@ test('recorded free-book narration keeps the exact authored Hinglish and never u
   });
   await page.goto('/?free=1');
   const reader=page.locator('#freeBookReader');
-  const visible=await reader.locator('.free-page').textContent();
+  const visible=await reader.locator('.lesson-original-text').textContent();
   expect(visible).toBe("Boring definition se shuru karne ke bajay, ek sawaal ya game se shuru karein.\n\nChatGPT se poochhein:\n\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\"\n\nSmart city example: students sochein ki road ke kinare lage ped ko khana kahan se milta hai.\n\nClass se pehle facts textbook se check karein. Student ka naam ya personal data na daalein.");
   const play=reader.getByRole('button',{name:'▶ Listen to chapter 1',exact:true});
   await expect(play).toBeEnabled();
@@ -715,12 +715,12 @@ test('recorded free-book narration keeps the exact authored Hinglish and never u
   await play.click();
   await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
   await expect(reader.locator('.stitch-recorded-active')).toBeVisible();
-  expect(await reader.locator('.free-page').textContent()).toBe(visible);
+  expect(await reader.locator('.lesson-original-text').textContent()).toBe(visible);
   expect(await page.evaluate(()=>window.__utterances.length)).toBe(0);
   await reader.getByRole('button',{name:'Stop audio',exact:true}).click();
   await audio.dispatchEvent('timeupdate');
   await expect(reader.locator('.free-spoken,.stitch-recorded-active')).toHaveCount(0);
-  expect(await reader.locator('.free-page').textContent()).toBe(visible);
+  expect(await reader.locator('.lesson-original-text').textContent()).toBe(visible);
 });
 
 // Retain the unchanged general speech adapter's punctuation, technical-token,

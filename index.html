@@ -652,6 +652,10 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   "Ek slide, ek idea.": "एक स्लाइड, एक आइडिया।",
   "Smart city example: water cycle samjhate waqt rainwater harvesting ki picture dikhayein.": "स्मार्ट सिटी का उदाहरण: वाटर साइकल समझाते वक्त रेन वॉटर हार्वेस्टिंग की पिक्चर दिखाएं।"
 }));
+
+ // Responsive Stitch artboards: only the three original free lessons.
+ // Supplemental material is practice, not part of the approved original recording.
+ const originalStitchPlans={"1":{"id":"5d1ea7bf-df8a-4bb0-9731-97035b559583","sha":"ed946f060a7b3908f531502af58272c71e6de30e703608fc99bdd3fa453a52fa","title":"ChatGPT se activity ideas","hook":"क्या क्लास की शुरुआत सिर्फ definition से करनी जरूरी है?","before":"Photosynthesis samjhao","beforeanswer":"प्रकाश संश्लेषण वह प्रक्रिया है जिसमें हरे पौधे सूर्य के प्रकाश, जल और कार्बन डाइऑक्साइड की सहायता से अपना भोजन बनाते हैं। (सामान्य और लंबी परिभाषा—कक्षा गतिविधि नहीं।)","after":"\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\"","better":"1) सवाल से शुरुआत (3 मिनट): सड़क किनारे लगे पेड़ को खाना कहाँ से मिलता है?\n2) बिना अतिरिक्त सामान 40 छात्रों की समूह भूमिका गतिविधि (5 मिनट)।\n3) पाठ्यपुस्तक से तथ्य मिलान (2 मिनट)।","flow":["सवाल","समूह गतिविधि","चर्चा","textbook से जांच"],"activity":"अपने topic की 10 मिनट की activity के लिए prompt लिखें। नीचे दी गई checklist से जांचें।","draft":"Class 5 science के लिए photosynthesis पर 10 मिनट की group activity बनाएं। 40 students, extra saamaan नहीं, simple Hinglish.","checklist":["40 students","No extra material","10 minutes","No student personal data"],"quiz":[["क्लास की शुरुआत किससे कर सकते हैं?","सवाल या गेम","सिर्फ boring definition","Student personal data"],["AI के facts कौन जांचे?","शिक्षक textbook से","AI अकेला","कोई नहीं"],["Prompt में क्या नहीं डालना चाहिए?","Student का नाम या personal data","समय","कक्षा का स्तर"]],"answers":"1-A, 2-A, 3-A\nसवाल या गेम से शुरुआत करें। शिक्षक textbook से facts जांचें। छात्र का निजी डेटा न डालें।","memory":"सवाल + कक्षा + समय + उपलब्ध साधन + तथ्य जांच","resources":"ChatGPT और अपनी कक्षा की textbook."},"2":{"id":"56c9df87-519d-4873-960e-8ac3b942cca7","sha":"87c7412a06059d7cc3df257f67856e012767c90a8889a00c135659abd73beda6","title":"NotebookLM se quiz","hook":"क्या आप notes से quiz बनाते समय हर सवाल और उत्तर खुद जांचते हैं?","before":"Quiz banao","beforeanswer":"बिना सोर्स या स्तर बताए AI सामान्य प्रश्न बना देता है जो आपके क्लास नोट्स से मेल नहीं खाते और जिनमें उत्तर जांचना कठिन होता है।","after":"अनुमति प्राप्त (allowed) क्लास नोट्स अपलोड करें, कक्षा व difficulty चुनें, और अलग answer key के साथ quiz बनाएँ।","better":"आपके अपलोड किए गए नोट्स से ही प्रश्न और अलग Answer Key तैयार होती है, ताकि शिक्षक हर सवाल और उत्तर को आसानी से सत्यापित कर सकें।","flow":["Notebook","Permitted notes upload","Quiz","Difficulty","Teacher verify"],"activity":"अपनी अनुमति वाली class notes के आधार पर नीचे दिए तीन अभ्यास प्रश्नों की जांच करें और अपना draft संपादित करें।","draft":"1. पौधे अपना भोजन कैसे बनाते हैं?\n2. Chlorophyll का क्या काम है?\n3. Photosynthesis के दो raw materials क्या हैं?","checklist":["Only permitted notes","Three questions","Difficulty chosen","Answers verified against notes"],"quiz":[["NotebookLM को quiz के लिए क्या देना चाहिए?","अनुमति वाले class notes","Student names","कोई source नहीं"],["Quiz और answer कौन verify करे?","शिक्षक","कोई नहीं","केवल AI"],["कौन-सा material upload करें?","अधिकृत material","Private student records","हर file"]],"answers":"1-A, 2-A, 3-A\nअनुमति वाले notes से quiz बनाएं। शिक्षक हर जवाब verify करें। Private data upload न करें।","memory":"Allowed notes + difficulty + verify","resources":"NotebookLM और अनुमति वाले class notes."},"3":{"id":"7079aad9-1362-4592-9bef-c8d66e7b99bf","sha":"d83b5c0bffca5540723e97e5447a6297be4cab229e781d1c75130df6c18d0a7e","title":"Canva se visual lesson","hook":"क्या एक slide में बहुत सारे ideas डालने से lesson समझना कठिन होता है?","before":"Mere topic par slides bana do","beforeanswer":"एक ही स्लाइड में बहुत सारा टेक्स्ट और कई विचार भर जाते हैं, जिससे विद्यार्थी मुख्य बात समझ नहीं पाते।","after":"Water cycle पर 5 तय slides बनाएँ—हर slide पर एक idea: 1) सवाल, 2) picture, 3) explanation, 4) activity, 5) recap.","better":"5 साफ स्लाइड्स का पहला ड्राफ्ट बनता है—हर स्लाइड पर एक स्पष्ट विचार और rainwater harvesting जैसे प्रासंगिक चित्र का स्थान।","flow":["सवाल","Picture","Explanation","Activity","Recap"],"activity":"Water cycle पर पांच slide titles का अपना editable draft बनाएं। हर slide पर एक idea रखें।","draft":"1. बारिश का पानी कहाँ जाता है?\n2. Rainwater harvesting का दृश्य\n3. वाष्पीकरण और संघनन\n4. 1 दिन में पानी बचाने का चार्ट\n5. 3 मुख्य बिंदु दोहराएँ","checklist":["One idea per slide","Relevant picture","Classroom activity","Review before presenting"],"quiz":[["एक slide पर कितने core ideas रखें?","एक","पाँच","जितने चाहें"],["पांच slides का अंत किससे करें?","Recap","Login","Unrelated picture"],["Canva AI features किस पर depend करते हैं?","Account और plan","हमेशा free","कक्षा का नंबर"]],"answers":"1-A, 2-A, 3-A\nएक slide पर एक idea रखें। Recap से खत्म करें। Features account और plan पर depend करते हैं।","memory":"एक slide, एक idea; सवाल → चित्र → समझ → अभ्यास → recap","resources":"Canva और अपना visual lesson material. Features account और plan पर depend करते हैं."}};
  const appendSegments=(element,text,segments,authored)=>{for(const token of narrationParts(text)){const visible=token.trim();const spoken=authored&&teacherNarration.has(visible)?teacherNarration.get(visible):normalizeNarrationText(visible);if(/[\p{L}\p{N}]/u.test(spoken)){const span=document.createElement("span");span.className="free-speech-segment";span.textContent=token;element.append(span);segments.push({text:spoken,node:span});}else element.append(document.createTextNode(token));}};
  try{
   const db=window.supabase.createClient("https://vzaomlrebciotqabwzja.supabase.co","sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO",{auth:{persistSession:false,autoRefreshToken:false,storageKey:"free-reader"}});
@@ -671,7 +675,17 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     play.dataset.audioBookId=book.id;play.dataset.audioChapterId=c.id;
     try{const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pages.map(p=>p.content).join("\n\n")));play.dataset.audioSourceSha256=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");}catch{/* No source fingerprint: recorded playback remains unavailable. */}
    }
-   // A structured chapter is opt-in: old prose is left verbatim.
+   // Match the original source identity and exact SHA before enabling Stitch practice.
+   // Unknown or edited text remains plain and never inherits another lesson's material.
+   const plan=originalStitchPlans[c.chapter_number];
+   const originalPlan=book.id==="cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1"&&pages.length===1&&plan&&c.id===plan.id&&c.title===plan.title&&play.dataset.audioSourceSha256===plan.sha?plan:null;
+   if(originalPlan){
+    controls.classList.add("original-podcast-controls");
+    const note=document.createElement("p");note.className="original-stitch-note";
+    note.textContent="Original recording • मूल पाठ की रिकॉर्डिंग। नीचे के illustrative examples, flowchart, practice और quiz में अतिरिक्त अभ्यास है; ये रिकॉर्डिंग का हिस्सा नहीं हैं।";
+    controls.after(note);
+   }
+   // A structured chapter is opt-in: unrecognized plain prose is left verbatim.
    const sectionLabels={
     "HOOK":["hook","💡 Hook • सोचिए"],
     "BEFORE PROMPT":["before","Before • पहला Prompt"],
@@ -695,9 +709,26 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     return matches.map((m,i)=>({key:m[1],value:content.slice(m.index+m[0].length,matches[i+1]?.index??content.length).trim()}));
    }
    pages.forEach(p=>{
-    const parts=structured(p.content);
+    // The original source stays in the Classroom example card, byte-for-byte
+    // as fetched. The remaining eleven cards are the actual Stitch design's
+    // supplementary learning material, with no new lesson or database write.
+    const parts=originalPlan?[
+     {key:"HOOK",value:originalPlan.hook},
+     {key:"BEFORE PROMPT",value:"Illustrative prompt • "+originalPlan.before},
+     {key:"BEFORE ANSWER",value:"Illustrative answer • "+originalPlan.beforeanswer},
+     {key:"AFTER PROMPT",value:"Practice prompt • "+originalPlan.after},
+     {key:"BETTER ANSWER",value:"Illustrative answer • "+originalPlan.better},
+     {key:"CLASSROOM EXAMPLE",value:p.content},
+     {key:"FLOWCHART",value:originalPlan.flow.join(" → ")},
+     {key:"TRY IT YOURSELF",value:originalPlan.activity},
+     {key:"QUICK QUIZ",value:originalPlan.quiz.map((q,i)=>(i+1)+". "+q[0]+" A) "+q[1]+" B) "+q[2]+" C) "+q[3]).join("\n")},
+     {key:"ANSWERS",value:originalPlan.answers},
+     {key:"MEMORY TRICK",value:originalPlan.memory},
+     {key:"RESOURCES",value:originalPlan.resources}
+    ]:structured(p.content);
     if(!parts){const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments,authored);return;}
     const grid=add("div","");grid.className="free-page lesson-grid";
+    if(originalPlan){grid.classList.add("original-stitch-grid");grid.dataset.originalChapter=String(c.chapter_number);}
     grid.setAttribute("aria-label","Interactive chapter activities");
     let quizCard=null,answerPanel=null;const questions=[];let answerKey=new Map();
     for(const part of parts){
@@ -706,20 +737,52 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
       const card=document.createElement("section");card.className="lesson-card lesson-"+cls;
       const h=document.createElement("h3");h.textContent=label;card.append(h);
       const body=document.createElement("div");body.className="lesson-body";
+      const renderText=(node,text)=>{
+       // Recorded read-along must only highlight the original authored prose,
+       // never the new illustrative material, activities or quiz answers.
+       if(originalPlan&&part.key!=="CLASSROOM EXAMPLE")node.textContent=text;
+       else appendSegments(node,text,segments,authored);
+      };
+      if(originalPlan&&part.key==="CLASSROOM EXAMPLE"){
+       body.classList.add("lesson-original-text");
+       h.textContent=label+" • Original reading";
+      }
       const items=part.key==="QUICK QUIZ"?part.value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.match(/^\s*(\d+)[.)]\s*(.*?)\s+A\)\s*(.*?)\s+B\)\s*(.*?)\s+C\)\s*(.*?)\s*$/)):null;
       if(items?.length&&items.every(Boolean)){
         for(const item of items){
           const fieldset=document.createElement("fieldset"),legend=document.createElement("legend");fieldset.className="lesson-question";
-          appendSegments(legend,item[1]+". "+item[2],segments,authored);fieldset.append(legend);
+          renderText(legend,item[1]+". "+item[2]);fieldset.append(legend);
           const question={number:item[1],fieldset,inputs:[]};
           for(let i=0;i<3;i++){
             const label=document.createElement("label"),input=document.createElement("input"),choice=document.createElement("span");
             input.type="radio";input.name="lesson-quiz-"+c.chapter_number+"-"+item[1];input.value="ABC"[i];question.inputs.push(input);
-            appendSegments(choice,"ABC"[i]+") "+item[i+3],segments,authored);label.append(input,choice);fieldset.append(label);
+            renderText(choice,"ABC"[i]+") "+item[i+3]);label.append(input,choice);fieldset.append(label);
           }
           questions.push(question);body.append(fieldset);
         }
-      }else appendSegments(body,part.value,segments,authored);
+      }else if(originalPlan&&part.key==="FLOWCHART"){
+       // The mobile/desktop Stitch reference uses a step flow, not a fake image.
+       const list=document.createElement("ol");list.className="original-stitch-flow";
+       for(const step of originalPlan.flow){const li=document.createElement("li");li.textContent=step;list.append(li);}
+       body.append(list);
+      }else renderText(body,part.value);
+      if(originalPlan&&part.key==="TRY IT YOURSELF"){
+       const practice=document.createElement("div");practice.className="original-stitch-practice";
+       const editLabel=document.createElement("label"),draft=document.createElement("textarea");
+       draft.id="original-practice-"+c.chapter_number;draft.rows=5;draft.value=originalPlan.draft;
+       draft.autocomplete="off";draft.spellcheck=false;
+       editLabel.htmlFor=draft.id;editLabel.textContent="अपना draft संपादित करें • Editable practice";
+       const checklist=document.createElement("fieldset"),title=document.createElement("legend");
+       title.textContent="Checklist • खुद जाँचें";checklist.append(title);
+       for(const item of originalPlan.checklist){
+        const entry=document.createElement("label"),check=document.createElement("input");check.type="checkbox";
+        entry.append(check,document.createTextNode(item));checklist.append(entry);
+       }
+       const reset=document.createElement("button");reset.type="button";reset.textContent="Reset practice";
+       reset.addEventListener("click",()=>{draft.value=originalPlan.draft;checklist.querySelectorAll("input").forEach(input=>input.checked=false);});
+       const tip=document.createElement("small");tip.textContent="Local practice only • कोई AI call या data upload नहीं";
+       practice.append(editLabel,draft,checklist,reset,tip);body.append(practice);
+      }
       if(part.key==="ANSWERS")answerKey=new Map([...part.value.matchAll(/(\d+)\s*[-–:.]\s*([ABC])\b/gi)].map(m=>[m[1],m[2].toUpperCase()]));
       card.append(body);
       if(part.key==="ANSWERS"){answerPanel=card;card.hidden=true;card.id="lesson-answer-"+c.chapter_number;}
@@ -1043,5 +1106,33 @@ body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body
 #freeBookReader .lesson-before{grid-column:1;grid-row:2}#freeBookReader .lesson-after{grid-column:2;grid-row:2}#freeBookReader .lesson-beforeanswer{grid-column:1;grid-row:3}#freeBookReader .lesson-better{grid-column:2;grid-row:3}
 #freeBookReader .lesson-grid .free-spoken{background:#fff1a6;outline-color:#bf8d16}
 @media(max-width:640px){#freeBookReader .lesson-grid{grid-template-columns:1fr;gap:10px}#freeBookReader .lesson-card{grid-column:1;grid-row:auto}#freeBookReader .lesson-card h3{font-size:15px}#freeBookReader .lesson-body{font-size:16px}}
+</style>
+<style id="original-three-stitch-practice">
+/* Actual responsive Stitch artboard reference: preserve shared class styles;
+   only the original three's supplemental practice and native audio skin are new. */
+#freeBookReader .original-podcast-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fffdfa;border:1px solid #e2ded7;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(16,41,76,.05)}
+#freeBookReader .original-podcast-controls:before{content:none}
+#freeBookReader .original-podcast-controls button{min-width:0;min-height:44px;padding:7px 5px;white-space:normal;font-size:12px;line-height:1.3}
+#freeBookReader .original-podcast-controls button:first-child:not(:disabled){background:#0646a0;color:white}
+#freeBookReader .original-podcast-controls button:disabled{opacity:.48;cursor:not-allowed}
+#freeBookReader .original-podcast-controls [role="status"]{grid-column:1/-1;font-size:13px;line-height:1.4;color:#64615e}
+#freeBookReader audio:has(+ .original-podcast-controls){background:#fffdfa;border:1px solid #e2ded7;border-radius:16px;box-shadow:0 2px 10px rgba(16,41,76,.05)}
+#freeBookReader .original-stitch-note{font-size:13px;line-height:1.5;color:#64615e;margin:4px 0 12px}
+#freeBookReader .original-stitch-grid .lesson-original-text{white-space:pre-wrap}
+#freeBookReader .original-stitch-flow{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding:0;margin:6px 0}
+#freeBookReader .original-stitch-flow li{position:relative;min-width:0;max-width:100%;overflow-wrap:anywhere;padding:8px 11px;border:1px solid #adcf9f;border-radius:10px;background:#fff;color:#19582f;font-weight:600}
+#freeBookReader .original-stitch-flow li:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 5px);color:#21713b;font-weight:700}
+#freeBookReader .original-stitch-practice{display:grid;gap:10px;margin-top:12px;min-width:0;white-space:normal}
+#freeBookReader .original-stitch-practice>label{font-weight:650;color:#432778}
+#freeBookReader .original-stitch-practice textarea{width:100%;min-width:0;box-sizing:border-box;min-height:110px;resize:vertical;background:#fff;color:#292522;border:1px solid #bfa3ec;border-radius:10px;padding:12px;font:inherit;line-height:1.55}
+#freeBookReader .original-stitch-practice fieldset{border:1px solid #d2b5ef;border-radius:10px;padding:10px;min-width:0;margin:0;background:#fff}
+#freeBookReader .original-stitch-practice legend{font-weight:700;max-width:100%;overflow-wrap:anywhere}
+#freeBookReader .original-stitch-practice fieldset label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+#freeBookReader .original-stitch-practice input{width:18px;height:18px;flex:none}
+#freeBookReader .original-stitch-practice button{justify-self:start;margin-top:2px;background:#6941a8;color:white;min-height:44px;padding:9px 12px}
+#freeBookReader .original-stitch-practice small{color:#64615e;font-size:12px;line-height:1.4}
+#freeBookReader .original-stitch-grid .lesson-question label{min-height:44px}
+#freeBookReader .original-stitch-grid :is(textarea,button,input):focus-visible{outline:3px solid #0646a0;outline-offset:2px}
+@media(max-width:640px){#freeBookReader .original-stitch-flow{display:grid;gap:23px}#freeBookReader .original-stitch-flow li:not(:last-child)::after{content:"↓";left:50%;top:100%;transform:translateX(-50%)}}
 </style>
 </body></html>

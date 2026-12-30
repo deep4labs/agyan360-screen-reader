@@ -86,7 +86,7 @@ for(const [label,records,options] of [
   const calls=await setup(page,records,options);
   await expect(page.locator('#freeBookReader audio')).toHaveCount(options.bookId?0:3);
   await page.waitForTimeout(150);
-  if(options.bookId)expect(calls).toEqual([]);
+  if(options.bookId){expect(calls).toEqual([]);await expect(page.locator('.original-stitch-grid')).toHaveCount(0);}
   expect(calls.every(n=>n<=3)).toBeTruthy();
   expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
  });
@@ -158,6 +158,10 @@ for(const [name,overrides] of [
   const calls=await setup(page,[],{originalOverrides:overrides});
   await expect(page.locator('#freeBookReader audio')).toHaveCount(2);
   await expect(page.locator('audio[data-chapter-audio="1"]')).toHaveCount(0);
+  await expect(page.locator('.original-stitch-grid')).toHaveCount(2);
+  await expect(page.locator('.original-stitch-grid[data-original-chapter="1"]')).toHaveCount(0);
+  const untouched=page.locator('#free-chapter-1 ~ .free-page:not(.lesson-grid)').first();
+  expect(await untouched.textContent()).toBe(overrides[1].content||ORIGINAL_CHAPTERS[0].content);
   await expect(page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true})).toBeDisabled();
   await expect(page.locator('audio[data-chapter-audio="2"]')).toHaveAttribute('src','audio/ch2.wav');
   await expect(page.locator('audio[data-chapter-audio="3"]')).toHaveAttribute('src','audio/ch3.wav');
