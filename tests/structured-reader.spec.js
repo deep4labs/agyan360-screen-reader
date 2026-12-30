@@ -23,6 +23,8 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  const choose=reader.getByRole('combobox',{name:'Choose lesson'});
  await expect(choose).toBeVisible();
  await expect(choose).toHaveValue('30');
+ await expect(reader.getByRole('link',{name:'← Aarohi AI Classroom'})).toBeVisible();
+ await expect(page).toHaveTitle('Aarohi AI Classroom | अGyan360 Smart Reader');
  await expect(choose.locator('option')).toHaveCount(30);
  await expect(reader.locator('h2:visible')).toHaveCount(1);
  await expect(reader.locator('.lesson-grid')).toHaveCount(30);
@@ -120,7 +122,7 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  expect(await page.locator('#freeBookReader .lesson-grid').first().evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
  await page.goto('/');
  await expect(page.getByText('30 chapters • Hinglish',{exact:true})).toBeVisible();
- await expect(page.getByText('AI Masterni',{exact:true})).toBeVisible();
+ await expect(page.getByText('Aarohi AI Classroom',{exact:true})).toBeVisible();
  await expect(page.locator('.masterni-hero-media')).toBeVisible();
  expect(await page.locator('.masterni-hero-media').evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
  await expect(page.getByRole('progressbar',{name:'Free book chapter completion'})).toHaveAttribute('aria-valuenow','1');
