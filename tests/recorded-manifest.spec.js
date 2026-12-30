@@ -1,0 +1,140 @@
+const { test, expect } = require('@playwright/test');
+const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+// No Gemini/network generation: chapter 4 is a synthetic UI fixture only.
+// Its audio response is intercepted using an existing approved file; there is
+// no copied or new recording on disk, nor a claim of chapter-4 audio QA.
+const BOOK = 'cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1';
+const CHAPTER = '12345678-1234-4abc-8abc-012345678904';
+const DATA = 'HOOK: Synthetic.\nBEFORE PROMPT: Example.\nFLOWCHART: Start → Finish.\nQUICK QUIZ: 1. What? A) First B) Second C) Third\nANSWERS: 1-B\nMEMORY TRICK: Think.';
+const WAV = readFileSync(join(__dirname, '../audio/ch1.wav'));
+const hash = data => createHash('sha256').update(data).digest('hex');
+const entry = overrides => ({ chapterNumber: 4, chapterId: CHAPTER, sourceSha256: hash(DATA), fileSha256: hash(WAV), durationSeconds: 29.75, model: 'gemini-3.8-flash-tts', voice: 'Kore', reviewed: true, answersExcluded: true, ...overrides });
+
+async function setup(page, records=[], options={}) {
+  const calls=[];
+  const bookId=options.bookId || BOOK;
+  await page.addInitScript(()=>{
+    class MockUtterance { constructor(text){this.text=text;} }
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
+    Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return [{lang:'hi-IN',name:'Hindi'}]},speak(){window.synthesisCalls=(window.synthesisCalls||0)+1},cancel(){},pause(){},resume(){},addEventListener(){},removeEventListener(){}},configurable:true});
+  });
+  const code=`window.supabase={createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},from(table){let id='';let query={select(){return query},eq(k,v){if(k==='chapter_id')id=v;return query},limit(){return query},order(){return query},then(ok){const data=table==='books'?[{id:${JSON.stringify(bookId)},title:'AI se Class Interesting Banao',description:'Demo'}]:table==='chapters'?Array.from({length:30},(_,i)=>({id:i===3?${JSON.stringify(CHAPTER)}:String(i+1),chapter_number:i+1,title:'Lesson '+(i+1)})):[{content:id===${JSON.stringify(CHAPTER)}?${JSON.stringify(DATA)}:'Plain text.'}];return Promise.resolve({data,error:null}).then(ok)}};return query}}}};`;
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',r=>r.fulfill({status:200,contentType:'application/javascript',body:code}));
+  await page.route('**/audio/verified-recordings.json',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({schemaVersion:1,bookId:BOOK,recordings:records})}));
+  await page.route('**/audio/ch*.wav', route=>{
+    const n=Number(route.request().url().match(/ch(\d+)\.wav$/)?.[1]);calls.push(n);
+    if(n!==4)return route.continue();
+    return options.missing?route.fulfill({status:404,body:'Recording not found'}):route.fulfill({status:200,contentType:'audio/wav',body:WAV});
+  });
+  await page.goto('/?free=1#free-chapter-30');
+  await expect(page.locator('#free-chapter-30')).toBeVisible();
+  return calls;
+}
+
+for(const width of [360,1440]){
+  test(`reviewed mapping attaches exactly one eligible extra player at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    const calls=await setup(page,[entry()]);
+    const players=page.locator('#freeBookReader audio');
+    const newAudio=page.locator('audio[data-chapter-audio="4"]');
+    await expect(players).toHaveCount(4);
+    await expect(newAudio).toHaveAttribute('src','audio/ch4.wav');
+    await expect(page.locator('#lesson-answer-4')).toBeHidden();
+    await expect.poll(()=>newAudio.evaluate(a=>a.readyState)).toBeGreaterThan(0);
+    const listen=page.getByRole('button',{name:'▶ Listen to chapter 4',exact:true});
+    const controls=listen.locator('..');
+    await listen.click();
+    await expect.poll(()=>newAudio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+    await controls.getByRole('button',{name:'Pause audio',exact:true}).click();
+    const stoppedAt=await newAudio.evaluate(a=>a.currentTime);
+    await page.waitForTimeout(150);
+    expect(await newAudio.evaluate(a=>a.currentTime)).toBe(stoppedAt);
+    await controls.getByRole('button',{name:'Resume audio',exact:true}).click();
+    await expect.poll(()=>newAudio.evaluate(a=>a.currentTime)).toBeGreaterThan(stoppedAt);
+    // Starting an approved original pauses the synthetic extra.
+    await page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true}).click();
+    await expect.poll(()=>newAudio.evaluate(a=>a.paused)).toBeTruthy();
+    expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
+    expect(calls.every(n=>n<=4)).toBeTruthy();
+    expect(await page.locator('#freeBookReader').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+  });
+}
+
+for(const [label,records,options] of [
+  ['empty manifest',[],{}],
+  ['stale source hash',[entry({sourceSha256:'0'.repeat(64)})],{}],
+  ['wrong chapter id',[entry({chapterId:'12345678-1234-4abc-8abc-012345678999'})],{}],
+  ['wrong voice',[entry({voice:'Not-Kore'})],{}],
+  ['unreviewed audio',[entry({reviewed:false})],{}],
+  ['duplicate entries',[entry(),entry()],{}],
+  ['different book',[entry()],{bookId:'other-book'}]
+]){
+ test(`fail closed for ${label}`,async({page})=>{
+  const calls=await setup(page,records,options);
+  await expect(page.locator('#freeBookReader audio')).toHaveCount(3);
+  await page.waitForTimeout(150);
+  expect(calls.every(n=>n<=3)).toBeTruthy();
+  expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
+ });
+}
+
+test('missing reviewed file removes its player and never auto-starts device voice',async({page})=>{
+ const calls=await setup(page,[entry()],{missing:true});
+ await expect.poll(()=>calls.includes(4)).toBeTruthy();
+ await expect(page.locator('#freeBookReader audio')).toHaveCount(3);
+ await expect(page.locator('audio[data-chapter-audio="4"]')).toHaveCount(0);
+ expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
+});
+
+for(const width of [360,1440]){
+ test(`original three custom Listen buttons play their exact recorded WAVs, missing 27 remain honestly unavailable at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  const calls=await setup(page,[]);
+  await expect(page.locator('#freeBookReader audio')).toHaveCount(3);
+  for(let n=1;n<=3;n++){
+    const listen=page.getByRole('button',{name:'▶ Listen to chapter '+n,exact:true});
+    const control=listen.locator('..');
+    const audio=page.locator('audio[data-chapter-audio="'+n+'"]');
+    await expect(audio).toHaveAttribute('src','audio/ch'+n+'.wav');
+    await expect(listen).toBeEnabled();
+    await listen.click();
+    await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+    await expect(control.getByRole('status')).toContainText('Recorded narration playing');
+    await control.getByRole('button',{name:'Pause audio',exact:true}).click();
+    const position=await audio.evaluate(a=>a.currentTime);
+    await expect(control.getByRole('status')).toContainText('Recorded narration paused');
+    await expect.poll(()=>audio.evaluate(a=>a.paused)).toBeTruthy();
+    await control.getByRole('button',{name:'Resume audio',exact:true}).click();
+    await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(position);
+    await control.getByRole('button',{name:'Stop audio',exact:true}).click();
+    await expect(control.getByRole('status')).toContainText('Recorded narration stopped');
+    expect(await audio.evaluate(a=>a.currentTime)).toBe(0);
+  }
+  for(let n=4;n<=30;n++){
+    const listen=page.getByRole('button',{name:'▶ Listen to chapter '+n,exact:true});
+    await expect(listen).toBeDisabled();
+    await expect(listen.locator('..').getByRole('status')).toHaveText('Recorded narration not available yet');
+  }
+  expect(calls.every(n=>n<=3)).toBeTruthy();
+  expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
+ });
+}
+
+test('regular reader is not touched by the free-book recording manifest',async({page})=>{
+ let manifestRequests=0;
+ await page.route('**/audio/verified-recordings.json',route=>{manifestRequests++;return route.abort()});
+ await page.addInitScript(()=>{
+  class MockUtterance{constructor(text){this.text=text}}
+  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return [{lang:'en-IN'}]},speak(u){window.regularSpoken=u.text},cancel(){},pause(){},resume(){}},configurable:true});
+ });
+ await page.goto('/');
+ await expect(page.locator('#freeBookReader')).toHaveCount(0);
+ await page.locator('#openBook').click();
+ await page.locator('#audioPlay').click();
+ await expect.poll(()=>page.evaluate(()=>window.regularSpoken)).toContain('Begin with the task');
+ expect(manifestRequests).toBe(0);
+});

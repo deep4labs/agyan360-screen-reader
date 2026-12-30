@@ -658,13 +658,19 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   const ok=r=>{if(r.error)throw r.error;return r.data;};
   const book=ok(await db.from("books").select("id,title,description").eq("is_free",true).eq("is_published",true).limit(1))[0];
   if(!book)throw new Error("no free book");
-  add("h1",book.title,"font-size:26px;line-height:1.3");add("p",book.description);add("p","Free book • Hinglish text • Device voice (where available)");
+  add("h1",book.title,"font-size:26px;line-height:1.3");add("p",book.description);add("p","Free book • Hinglish text • Recorded narration (where available)");
   const chapters=ok(await db.from("chapters").select("id,chapter_number,title").eq("book_id",book.id).eq("is_published",true).order("chapter_number"));
   for(const c of chapters){
    const pages=ok(await db.from("chapter_pages").select("content").eq("chapter_id",c.id).order("page_number"));
    const segments=[],heading=add("h2","","font-size:20px;margin-top:32px");heading.append(document.createTextNode(c.chapter_number+". "));const authored=book.title==="AI se Class Interesting Banao";appendSegments(heading,c.title,segments,authored);
    const controls=add("div","");controls.className="free-controls";
-   const play=document.createElement("button"),pause=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=pause.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;pause.textContent="Pause audio";stop.textContent="Stop audio";pause.disabled=stop.disabled=true;audioStatus.setAttribute("role","status");controls.append(play,pause,stop,audioStatus);
+   const play=document.createElement("button"),pause=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=pause.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;pause.textContent="Pause audio";stop.textContent="Stop audio";play.disabled=pause.disabled=stop.disabled=true;audioStatus.setAttribute("role","status");audioStatus.textContent="Recorded narration not available yet";controls.append(play,pause,stop,audioStatus);
+   // Bind only this free-book chapter to an approved recorded asset. A source edit
+   // invalidates any extra recording until its manifest is reviewed again.
+   if(Number.isInteger(c.chapter_number)&&c.chapter_number>=4&&c.chapter_number<=30&&pages.length&&pages.every(p=>typeof p.content==="string")){
+    play.dataset.audioBookId=book.id;play.dataset.audioChapterId=c.id;
+    try{const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pages.map(p=>p.content).join("\n\n")));play.dataset.audioSourceSha256=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");}catch{/* No source fingerprint: extra recorded playback remains unavailable. */}
+   }
    // A structured chapter is opt-in: old prose is left verbatim.
    const sectionLabels={
     "HOOK":["hook","💡 Hook • सोचिए"],
@@ -743,12 +749,9 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
       for(let i=segments.length-1;i>=0;i--)if(answerSpans.has(segments[i].node))segments.splice(i,1);
     }
    });
-   play.onclick=()=>{stopRecordedAudio();stopFreeAudio();if(!pages.length||!segments.length){audioStatus.textContent="No readable pages.";return;}play.disabled=true;stop.disabled=false;audioStatus.textContent="Device voice starting…";const session={play,pause,stop,status:audioStatus,active:null,lastIndex:null,paused:false};currentAudio=session;
-    const finish=message=>{if(currentAudio!==session)return;currentAudio=null;resetControls(session,message);};
-    const activate=index=>{if(currentAudio!==session)return;session.lastIndex=index;if(session.paused)return;clearMarker(session);const target=segments[index]?.node;if(!target)return;session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");pause.disabled=false;audioStatus.textContent="Listening…";scrollActive();};
-    try{if(!speakText(segments.map(x=>x.text),"hi",0.95,()=>finish("Finished listening"),()=>finish("Audio unavailable on this device. You can still read the chapter."),activate))finish("Device voice is not supported. You can still read.");}catch{finish("Audio unavailable on this device. You can still read the chapter.");}};
-   pause.onclick=()=>{const session=currentAudio;if(!session||session.pause!==pause||session.lastIndex===null)return;if(session.paused){stopRecordedAudio();session.paused=false;window.speechSynthesis.resume();pause.textContent="Pause audio";if(session.lastIndex!==null){clearMarker(session);const target=segments[session.lastIndex]?.node;if(target){session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");}}audioStatus.textContent="Listening…";scrollActive();}else{session.paused=true;window.speechSynthesis.pause();clearMarker(session);pause.textContent="Resume audio";audioStatus.textContent="Audio paused";}};
-   stop.onclick=stopFreeAudio;
+   // Free-book audio controls are enabled only by a chapter-specific recording.
+   // Do not fall back to speechSynthesis when a Gemini WAV is missing.
+
   }
   status.remove();
  }catch(e){status.textContent="Book abhi load nahi hui. Thodi der baad try karein.";console.error(e);}
@@ -797,23 +800,57 @@ button{border-radius:8px;min-height:44px}
  applyCopy();document.getElementById("language").addEventListener("click",applyCopy);
 })();
 </script> <script>
-new MutationObserver(() => {
-  document.querySelectorAll("button").forEach(b => {
-    const m = b.textContent.match(/Listen to chapter (\d+)/);
-    if (!m || b.dataset.wav || !["1","2","3"].includes(m[1])) return;
-    b.dataset.wav = "1";
-    const audio = document.createElement("audio");
-    audio.controls = true;
-    audio.addEventListener("error",()=>{audio.previousElementSibling?.classList.contains("stitch-recorded-label")&&audio.previousElementSibling.remove();audio.remove();},{once:true});
-    audio.src = "audio/ch" + m[1] + ".wav";
-    audio.style.cssText = "display:block;width:100%;margin:12px 0";
-    audio.onplay = () => {
-      speechSynthesis.cancel();
-      document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
-    };
-    b.parentElement.before(audio);
+(()=>{
+ const root=document.getElementById("freeBookReader");if(!root)return;
+ const extras=new Map(),bookId="cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1";
+ const originalChapters=new Set(["1","2","3"]); // preserve the three approved WAVs
+ const sha256=/^[a-f0-9]{64}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+ const hasReadyRecording=(b,n)=>{
+  if(originalChapters.has(n))return true;
+  const record=extras.get(Number(n));
+  return Boolean(record&&b.dataset.audioBookId===bookId&&b.dataset.audioChapterId===record.chapterId&&b.dataset.audioSourceSha256===record.sourceSha256);
+ };
+ const attach=()=>{
+  root.querySelectorAll(".free-controls button").forEach(b=>{
+    const m=b.textContent.match(/^▶ Listen to chapter (\d+)$/);
+    if(!m||b.dataset.wav||!hasReadyRecording(b,m[1]))return;
+    b.dataset.wav="1";
+    const audio=document.createElement("audio");audio.controls=true;audio.preload="metadata";
+    const controls=b.parentElement,[,pause,stop]=controls.querySelectorAll("button"),status=controls.querySelector('[role="status"]');
+    let stopped=false;
+    const unavailable=()=>{b.disabled=pause.disabled=stop.disabled=true;pause.textContent="Pause audio";status.textContent="Recorded narration not available yet";};
+    const ready=()=>{b.disabled=false;pause.disabled=stop.disabled=true;pause.textContent="Pause audio";status.textContent="Recorded narration ready";};
+    const playing=()=>{b.disabled=true;pause.disabled=stop.disabled=false;pause.textContent="Pause audio";status.textContent="Recorded narration playing";};
+    const paused=()=>{if(stopped){ready();status.textContent="Recorded narration stopped";return}b.disabled=false;pause.disabled=stop.disabled=false;pause.textContent="Resume audio";status.textContent="Recorded narration paused";};
+    const start=async()=>{if(audio.readyState<1||audio.error)return;stopped=false;if(audio.ended)audio.currentTime=0;try{await audio.play()}catch{if(!audio.error){b.disabled=false;status.textContent="Could not play recorded narration. Try again.";}}};
+    audio.addEventListener("loadedmetadata",()=>audio.paused?ready():playing(),{once:true});
+    audio.addEventListener("play",()=>{stopped=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();root.querySelectorAll("audio").forEach(a=>a!==audio&&a.pause());playing()});
+    audio.addEventListener("pause",()=>{if(!audio.ended)paused()});
+    audio.addEventListener("ended",()=>{ready();status.textContent="Recorded narration finished";});
+    audio.addEventListener("error",()=>{unavailable();audio.previousElementSibling?.classList.contains("stitch-recorded-label")&&audio.previousElementSibling.remove();audio.remove();},{once:true});
+    b.onclick=start;pause.onclick=()=>audio.paused?start():audio.pause();stop.onclick=()=>{stopped=true;audio.pause();audio.currentTime=0;try{localStorage.removeItem("agyan-free-audio-v1:"+m[1])}catch{}ready();status.textContent="Recorded narration stopped";};
+    status.textContent="Loading recorded narration…";
+    // Never trust a manifest-supplied URL; chapter-specific filenames only.
+    audio.src="audio/ch"+m[1]+".wav";
+    audio.style.cssText="display:block;width:100%;margin:12px 0";
+    controls.before(audio);if(audio.readyState>=1)ready();
   });
-}).observe(document.body, { childList: true, subtree: true });
+ };
+ new MutationObserver(attach).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["data-audio-source-sha256"]});attach();
+ // The empty initial manifest means chapters 4–30 have no recorded narration yet.
+ // Only reviewed, explicitly mapped Gemini recordings are eligible. A missing or
+ // invalid manifest does not alter the original three or start device narration.
+ (async()=>{try{
+  const response=await fetch("audio/verified-recordings.json",{cache:"no-cache"});if(!response.ok)return;
+  const m=await response.json();if(m.schemaVersion!==1||m.bookId!==bookId||!Array.isArray(m.recordings))return;
+  const seen=new Set(),seenIds=new Set(),seenFiles=new Set(),records=new Map();
+  for(const r of m.recordings){
+   if(!r||!Number.isInteger(r.chapterNumber)||r.chapterNumber<4||r.chapterNumber>30||seen.has(r.chapterNumber)||typeof r.chapterId!=="string"||!uuid.test(r.chapterId)||seenIds.has(r.chapterId)||typeof r.sourceSha256!=="string"||!sha256.test(r.sourceSha256)||typeof r.fileSha256!=="string"||!sha256.test(r.fileSha256)||seenFiles.has(r.fileSha256)||!Number.isFinite(r.durationSeconds)||r.durationSeconds<=0||r.model!=="gemini-3.8-flash-tts"||r.voice!=="Kore"||r.reviewed!==true||r.answersExcluded!==true)return;
+   seen.add(r.chapterNumber);seenIds.add(r.chapterId);seenFiles.add(r.fileSha256);records.set(r.chapterNumber,r);
+  }
+  for(const [n,r] of records)extras.set(n,r);attach();
+ }catch{/* Fail closed for extra recordings only. */}})();
+})();
 </script>
 <style id="stitch-mobile-design">
 /* Owner-supplied Stitch UI: local assets, existing production controls retained. */
@@ -883,14 +920,14 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  const home=wrap.querySelector("a"),head=create("div","stitch-reader-top"),brand=create("span","","अGyan360 • Read & Listen"),books=create("a","","Chapters");books.href="./#stitchBook";if(home){home.before(head);head.append(home,brand,books)}
  let jumpDone=false;
  const follow=document.getElementById("freeFollow"), hint=wrap.querySelector(".free-follow-hint");
- if(hint)hint.textContent="Scroll manually to stop following. Device narration highlights exact speech chunks. Recorded audio uses approximate reading position.";
+ if(hint)hint.textContent="Scroll manually to stop following. Recorded narration uses approximate reading position.";
  let activeRecorded=null,recordedMarker=null;
  function clearRecorded(){recordedMarker?.classList.remove("stitch-recorded-active");recordedMarker=null}
  function recordingPosition(a,n){
    if(a.paused||a.ended||!follow?.checked||!Number.isFinite(a.duration)||a.duration<=0){clearRecorded();return}
    const h=document.getElementById("free-chapter-"+n);if(!h)return;
    let node=h.nextElementSibling;const spans=[];
-   while(node&&!node.matches("h2")){if(node.classList.contains("free-page"))spans.push(...node.querySelectorAll(".free-speech-segment"));node=node.nextElementSibling}
+   while(node&&!node.matches("h2")){if(node.classList.contains("free-page"))spans.push(...Array.from(node.querySelectorAll(".free-speech-segment")).filter(span=>Number(n)<4||!span.closest(".lesson-answers")));node=node.nextElementSibling}
    if(!spans.length)return;const weights=spans.map(x=>Math.max(1,x.textContent.trim().length));let pos=Math.max(0,Math.min(0.9999,a.currentTime/a.duration))*weights.reduce((x,y)=>x+y,0);
    let i=0;while(i<weights.length-1&&pos>=weights[i]){pos-=weights[i];i++}const target=spans[i];
    if(target===recordedMarker)return;clearRecorded();recordedMarker=target;target.classList.add("stitch-recorded-active");target.scrollIntoView({block:"center",inline:"nearest",behavior:reduce()});
@@ -902,7 +939,7 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  const wire=()=>{
   const headings=[...wrap.querySelectorAll("h2")],players=[...wrap.querySelectorAll("audio")];
   headings.forEach((h,i)=>{h.id="free-chapter-"+(i+1);h.dataset.chapter=String(i+1)});
-  [...wrap.querySelectorAll(".free-controls")].forEach(c=>{if(!c.hasAttribute("aria-label")){c.setAttribute("role","group");c.setAttribute("aria-label","Optional device voice");}});
+  [...wrap.querySelectorAll(".free-controls")].forEach(c=>{if(!c.hasAttribute("aria-label")){c.setAttribute("role","group");c.setAttribute("aria-label","Recorded narration controls");}});
   players.forEach((a)=>{
    if(a.dataset.stitchAudio)return; a.dataset.stitchAudio="1"; a.preload="metadata";
    const match=(a.getAttribute("src")||"").match(/ch(\d+)\.wav(?:\?|$)/);if(!match)return;
@@ -955,7 +992,7 @@ body.stitch-account-open .bottom{display:none}
 .stitch-auth-back{display:none}
 body.stitch-account-open .stitch-auth-back{display:inline-block;margin-bottom:18px}
 body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body.stitch-account-open #authForm #signUpBtn{width:100%;min-height:44px}
-/* First-class recorded audio, clear optional device reading. */
+/* First-class recorded audio; no device substitution in the free book. */
 #freeBookReader .stitch-reader-top{position:sticky;top:0;z-index:4;min-height:56px;background:#fbf9f5;padding-top:0;border-bottom:1px solid var(--line)}
 #freeBookReader .stitch-reader-top a{font-size:12px;white-space:nowrap;padding:8px 9px}
 #freeBookReader .stitch-reader-top span{line-height:1.2;font-size:11px}
@@ -965,7 +1002,7 @@ body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body
 #freeBookReader .stitch-recorded-label{font-family:system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.3px;color:#6d28d9;margin:5px 0}
 #freeBookReader audio{height:56px!important;margin-top:4px!important}
 #freeBookReader .free-controls{position:relative;background:#fbf9f5;border-style:dashed;padding:28px 10px 10px;margin-bottom:13px}
-#freeBookReader .free-controls:before{content:"OPTIONAL DEVICE VOICE";position:absolute;top:7px;left:11px;color:#64615e;font:600 10px/1.3 system-ui;letter-spacing:.5px}
+#freeBookReader .free-controls:before{content:"RECORDED NARRATION";position:absolute;top:7px;left:11px;color:#64615e;font:600 10px/1.3 system-ui;letter-spacing:.5px}
 #freeBookReader .free-controls button{font-size:12px;padding:9px 10px;min-height:44px}
 #freeBookReader .free-controls button:first-child{background:#efe6fb;color:#4d2098}
 #freeBookReader .stitch-recorded-active{background:#fff0c5;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
