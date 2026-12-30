@@ -1,0 +1,281 @@
+{
+  "bookId": "cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Kore",
+  "style": "warm, cheerful teacher, natural Hinglish",
+  "pace": "original model default; no separate numeric rate in historical generator",
+  "recorded": 0,
+  "prepared": 27,
+  "entries": [
+    {
+      "chapterNumber": 4,
+      "chapterId": "7a09f8bf-d2d6-4e4c-8965-a5675779df53",
+      "title": "Gemini से स्तरानुसार Worksheet",
+      "sourceSha256": "0678240894030b2bae5f37a63c4f08988a80ff4392abe1c03b606a7a661efaa1",
+      "narrationInputSha256": "e379406348024ff8d059827e8f4e0591b4486aa51b2a77f60efc128543481b53",
+      "characters": 1154,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 5,
+      "chapterId": "53abb40e-3e15-41c8-bbd1-3c2a2c8a42f0",
+      "title": "Prompt के पाँच हिस्से",
+      "sourceSha256": "a8fce71ec0c034177e253696c0f9f29044cc23a1707f7ed6e1e5a8f6e6312f98",
+      "narrationInputSha256": "6b7548604b4ce4bb292065c4e2cb947da30d3d5a309d661d85f432089a920cd6",
+      "characters": 1045,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 6,
+      "chapterId": "ae91ed14-f998-4386-bc4f-de9b6e8897ce",
+      "title": "AI से कहानी के जरिए Science",
+      "sourceSha256": "fe82e706cdcc8d9b0c40cad3ab66e0843502bebaf07bf92751af446ad84df387",
+      "narrationInputSha256": "9c5769df85600d0f79ca86e32f909b96ed4fbe8a38c8b5016a4f50870a1d225f",
+      "characters": 1085,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 7,
+      "chapterId": "478cb1aa-a4ac-474a-81c2-074046b77e75",
+      "title": "AI से Concept Map",
+      "sourceSha256": "8e935a8359d2f64c1cca7bc3233e21c89db3b4a211458e61423d64402c050470",
+      "narrationInputSha256": "217df1e1f066b358dbf239ac305a5196244b500fa9ba9f58702ae3aa68cfa00d",
+      "characters": 1117,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 8,
+      "chapterId": "b79f76db-5914-4a00-aa42-a394fe45cf8d",
+      "title": "AI से Vocabulary और Flashcards",
+      "sourceSha256": "3f6f0c421de3aa78aee476b6b21eb0e9e20f5632c56f6cc56858cc9033f185ff",
+      "narrationInputSha256": "bcd13f5f7539454c1474f9d4b201e7dbd89daa2f389085d4190bd3adb9200850",
+      "characters": 1039,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 9,
+      "chapterId": "22c415ec-6e47-4087-970b-1b66cbd4115e",
+      "title": "Hindi Reading Comprehension",
+      "sourceSha256": "4d873d62e9ffaecf193ed1e9046f0e31c649313cbe800967c3ac81c7bdc3b5f6",
+      "narrationInputSha256": "cf76ea48d6b0b1e3fb4e9b164540e52f1448955944403e69c9a85957491910ba",
+      "characters": 1072,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 10,
+      "chapterId": "dfea7026-c042-457a-bc66-8160dd13b220",
+      "title": "AI से Maths Word Problems",
+      "sourceSha256": "bb797712f5f19bb55af2f9e68845ba14968664336b9718ae8cea2d29959728a2",
+      "narrationInputSha256": "23a186d499e796b7cc5b7116143437afeb8e1485b907a1dc3db6b4d80250d73d",
+      "characters": 918,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 11,
+      "chapterId": "3359ac48-4d50-44f3-8d18-5b213a753cfd",
+      "title": "AI से Role Play",
+      "sourceSha256": "ba771642d920d4b5db828eda47d78f479fd2bf3039ab200a68804229f21ed3e1",
+      "narrationInputSha256": "747399abfa9d19fa27b3278587223f204804aaaf671ab2374899f8f4381ca562",
+      "characters": 1039,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 12,
+      "chapterId": "b5bb7452-8b14-4d61-a3e7-2aaf66c2be94",
+      "title": "AI से Lesson Plan",
+      "sourceSha256": "496e7d11977cc8f3e7e2464cda6dc0615be44b141c68e08144cf1bc4a9e577f9",
+      "narrationInputSha256": "6c5ae617c88eee21074f5cb77c4b10d23e35fce41f055b87f528201c7a36d49e",
+      "characters": 1054,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 13,
+      "chapterId": "c598af20-ce3f-4a1c-b9c8-ca0b9ed91eb7",
+      "title": "AI से Differentiated Explanation",
+      "sourceSha256": "a347c1c7cc79c5f2336f023e35e3677cdbbc8c5647940fde469399e2715fe6ed",
+      "narrationInputSha256": "e136c3e6dab783deb6e108fbea6269356ce9f94f750d591ffcb80396a1c1f8a0",
+      "characters": 1042,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 14,
+      "chapterId": "e235442e-83cc-43d2-8f27-62fcdcddba38",
+      "title": "Google Forms से Exit Ticket",
+      "sourceSha256": "cf6bf65ef28bc173c25540ed34881106e42b0b7f8cdc051f68ccb520b6ebe917",
+      "narrationInputSha256": "1024800991fa5e3c6072926d1f50330c0b9a14cdc20588d75e8fac7006d74fae",
+      "characters": 1128,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 15,
+      "chapterId": "1d90a461-9a6b-412f-86ab-8330131dc2a3",
+      "title": "AI से Rubric बनाना",
+      "sourceSha256": "379814499bacf75e6b67e7b376409386ce0bc5eba1832d630faeb48bf87ff5b1",
+      "narrationInputSha256": "895ecc0e5619475843965fb29ef74900154424ec3efd370efb5d7e28f5c81895",
+      "characters": 1018,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 16,
+      "chapterId": "35a79d23-42fe-4128-8f16-bbeb592a5651",
+      "title": "AI से Feedback, बिना बच्चे की निजी जानकारी",
+      "sourceSha256": "e6ebf5deb0a75eae450f594c12029b7ac2312b4a1bcd46d3bc8454da66b85204",
+      "narrationInputSha256": "2db2b6f245c599c90865e928264b1743c3f2037020a709ea24bf0ca7b0d9d9fa",
+      "characters": 1148,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 17,
+      "chapterId": "a5fd15bf-6e3c-4e14-89ec-6f549cff04df",
+      "title": "AI से Revision Game",
+      "sourceSha256": "3aa56fcbd1289987d61bd1e6d6c34909d7fbf1f913efdeba75b89acb5152fd23",
+      "narrationInputSha256": "35d0ad69551a43127a3bb27c73d8d209e5951311e854927603a758dd2aed5b06",
+      "characters": 1028,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 18,
+      "chapterId": "c9e255b7-aee0-4570-bd4c-e6283132de9d",
+      "title": "AI से Storyboarding",
+      "sourceSha256": "7d634261fb143f223a2abae9f6f228c0e774b8ca696746bd12a3e9c8682762a6",
+      "narrationInputSha256": "cd59c4a0003fcd4147296e87fa195f30644b26d386fec9cd9138adb06cfe8142",
+      "characters": 1158,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 19,
+      "chapterId": "6e6a8c05-8fa1-4092-82f9-5460b8217163",
+      "title": "AI से Diagram की सही Labels",
+      "sourceSha256": "a3443571dc3e3b6103c295f4d66d0e16064884a9bc5ff34ece88dc5216c73c38",
+      "narrationInputSha256": "e7a64a7910bfec0df930a1d88652543f66f2c20e8e428ce51a4586e2dee9adf7",
+      "characters": 1076,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 20,
+      "chapterId": "d9d2a8d4-85d9-400e-8a09-ce7a3d9a8c82",
+      "title": "AI से Audio Lesson Script",
+      "sourceSha256": "9d361c7e347c5bc63a9c15ee2c174cf97e23fb7a803408f55b813e466dbd1dda",
+      "narrationInputSha256": "f7b7067b3450dee1beca4a25f0c295235a86554365d123c87cdf7a6cea3259b3",
+      "characters": 1132,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 21,
+      "chapterId": "699117b1-3932-46b3-a1cc-3a9c47d65f8f",
+      "title": "AI से Bilingual Lesson",
+      "sourceSha256": "e9987817f15c04159ac3fdf375bf06e205d4d039d718149d329f57a4fa9ba028",
+      "narrationInputSha256": "d0984787935b904a1d3f9193b7abdb74185793a82283829aff8f22aaa2847359",
+      "characters": 1184,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 22,
+      "chapterId": "09fdaa6b-0d45-47b8-a054-7764222c081d",
+      "title": "AI से Case Study",
+      "sourceSha256": "879d741d945d56704a55c500a62e70cf41df83c60769b05477387425e6c5f3bb",
+      "narrationInputSha256": "b4a9c51585d25c337c225d653c53baed4121c0314c8d2aafa906393e67c3697d",
+      "characters": 1051,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 23,
+      "chapterId": "09550e12-d9e5-4695-a078-35ddf9c3e3c8",
+      "title": "AI से Inclusive Classroom Activities",
+      "sourceSha256": "c8d948c22601463214eac3848777466903bb55b4cc7d5348606a6f6311a6838f",
+      "narrationInputSha256": "4478cdccb2b1066db57fac684d42d9c7bfc1af9aba59f94b8a081ceee4418427",
+      "characters": 1138,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 24,
+      "chapterId": "93d8a272-b8e3-483d-9822-b3c160858c8e",
+      "title": "AI से Curiosity Questions",
+      "sourceSha256": "775e9210e1a7a5c2c3a540ede870a52b38ac327553e136f15608a7e3bf302310",
+      "narrationInputSha256": "dac94a129a4a61803b281ac8a240745bf8e0ccd074b11fa0bca8fa8258ada2df",
+      "characters": 1105,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 25,
+      "chapterId": "b410343c-3994-43fb-a72c-3f7919844791",
+      "title": "AI से Science Experiment की योजना",
+      "sourceSha256": "b470e3fde08c01b0024609e028725e5f4c2f3c2ec9cf74b6f05bae16a3017843",
+      "narrationInputSha256": "5e23b0cef82df161dd1dd81af9112234ddb22be21f8fafb029e7c725d7022ccb",
+      "characters": 1134,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 26,
+      "chapterId": "c93d76bd-04f5-438a-b5d2-6e9a1e37c14f",
+      "title": "AI से Source Verification",
+      "sourceSha256": "432c0a9689b960cec2ab3a3caa09afce52954641c7c145752f277b87ccb5f902",
+      "narrationInputSha256": "774aaa4ee02369391838db24c2f73e715c57a7335c67440d01b06048b07ac9d1",
+      "characters": 1151,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 27,
+      "chapterId": "31110060-a8f8-4b86-85e6-e11353dbebaf",
+      "title": "AI और Student Privacy",
+      "sourceSha256": "434db9421b3d0a07ad887e8c14e117679baefafe0e6ed9bc2391b33526b212d6",
+      "narrationInputSha256": "1249eb062b7925b11df9278ed6418a4b210e550da289561b20287198bef8950b",
+      "characters": 1175,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 28,
+      "chapterId": "6009bbf9-c643-49e5-bf4e-0a45c11741f9",
+      "title": "AI से Parent-Friendly Learning Summary",
+      "sourceSha256": "b60e2d69aeaa0fc9831a5d8ff6dc150341fed32cf30d29e3bf6bf7d5ca02bfce",
+      "narrationInputSha256": "9577a397f3a4dceaf1feffa60725de7acf07dc61aca963697707f0d9bf0cde6d",
+      "characters": 1164,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 29,
+      "chapterId": "1792621c-30db-463f-9a4e-8521a2f6cedd",
+      "title": "AI से Project Based Learning",
+      "sourceSha256": "2eaf70de7ae85660109b15bf07e032a9fca1f519da6f15330ebe2c7e1fad8902",
+      "narrationInputSha256": "6f1cf1920c974a9473ca130ac2aa6eb77398a4bb74f76b959070c9c36e292763",
+      "characters": 1200,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    },
+    {
+      "chapterNumber": 30,
+      "chapterId": "aa37df4c-f345-4c06-a2d5-e3396629a65a",
+      "title": "अपनी AI Smart Classroom Checklist",
+      "sourceSha256": "f035154019dc93d1c8302705975978d79bef4d29e22a96335235133483632306",
+      "narrationInputSha256": "4b5de7c5a9f100d2d964d8acd85af89448ceb9743271d0375bb1267cb7819138",
+      "characters": 1520,
+      "answersExcluded": true,
+      "status": "prepared-not-generated"
+    }
+  ]
+}
