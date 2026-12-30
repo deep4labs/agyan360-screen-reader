@@ -869,9 +869,9 @@ button{border-radius:8px;min-height:44px}
  // Exact identities and current public-source fingerprints of the three approved
  // original WAVs. Do not match by chapter number/title alone or attach to another book.
  const originalChapters=new Map([
-  [1,{chapterId:"5d1ea7bf-df8a-4bb0-9731-97035b559583",sourceSha256:"ed946f060a7b3908f531502af58272c71e6de30e703608fc99bdd3fa453a52fa"}],
-  [2,{chapterId:"56c9df87-519d-4873-960e-8ac3b942cca7",sourceSha256:"87c7412a06059d7cc3df257f67856e012767c90a8889a00c135659abd73beda6"}],
-  [3,{chapterId:"7079aad9-1362-4592-9bef-c8d66e7b99bf",sourceSha256:"d83b5c0bffca5540723e97e5447a6297be4cab229e781d1c75130df6c18d0a7e"}],
+  [1,{chapterId:"5d1ea7bf-df8a-4bb0-9731-97035b559583",sourceSha256:"ed946f060a7b3908f531502af58272c71e6de30e703608fc99bdd3fa453a52fa",durationSeconds:29.75}],
+  [2,{chapterId:"56c9df87-519d-4873-960e-8ac3b942cca7",sourceSha256:"87c7412a06059d7cc3df257f67856e012767c90a8889a00c135659abd73beda6",durationSeconds:20.33}],
+  [3,{chapterId:"7079aad9-1362-4592-9bef-c8d66e7b99bf",sourceSha256:"d83b5c0bffca5540723e97e5447a6297be4cab229e781d1c75130df6c18d0a7e",durationSeconds:21.54}],
  ]);
  const sha256=/^[a-f0-9]{64}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
  const hasReadyRecording=(b,n)=>{
@@ -883,25 +883,50 @@ button{border-radius:8px;min-height:44px}
     const m=b.textContent.match(/^▶ Listen to chapter (\d+)$/);
     if(!m||b.dataset.wav||!hasReadyRecording(b,m[1]))return;
     b.dataset.wav="1";
-    const audio=document.createElement("audio");audio.controls=true;audio.preload="metadata";
+    const n=Number(m[1]),record=originalChapters.get(n)||extras.get(n),path="audio/ch"+n+".wav",key="agyan-free-audio-v1:"+n;
+    // An eligible recording is a local identity, not a network request. No src
+    // (even metadata preload) until the learner explicitly presses Listen.
+    const audio=document.createElement("audio");audio.controls=true;audio.preload="none";
+    audio.dataset.chapterAudio=String(n);audio.dataset.recordingSrc=path;audio.dataset.recordingDuration=String(record.durationSeconds);
     const controls=b.parentElement,[,pause,stop]=controls.querySelectorAll("button"),status=controls.querySelector('[role="status"]');
-    let stopped=false;
+    let stopped=false,attempt=0;
+    const refresh=()=>audio.dispatchEvent(new Event("recordingstate"));
     const unavailable=()=>{b.disabled=pause.disabled=stop.disabled=true;pause.textContent="Pause audio";status.textContent="Recorded narration not available yet";};
-    const ready=()=>{b.disabled=false;pause.disabled=stop.disabled=true;pause.textContent="Pause audio";status.textContent="Recorded narration ready";};
-    const playing=()=>{b.disabled=true;pause.disabled=stop.disabled=false;pause.textContent="Pause audio";status.textContent="Recorded narration playing";};
-    const paused=()=>{if(stopped){ready();status.textContent="Recorded narration stopped";return}b.disabled=false;pause.disabled=stop.disabled=false;pause.textContent="Resume audio";status.textContent="Recorded narration paused";};
-    const start=async()=>{if(audio.readyState<1||audio.error)return;stopped=false;if(audio.ended)audio.currentTime=0;try{await audio.play()}catch{if(!audio.error){b.disabled=false;status.textContent="Could not play recorded narration. Try again.";}}};
-    audio.addEventListener("loadedmetadata",()=>audio.paused?ready():playing(),{once:true});
-    audio.addEventListener("play",()=>{stopped=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();root.querySelectorAll("audio").forEach(a=>a!==audio&&a.pause());playing()});
-    audio.addEventListener("pause",()=>{if(!audio.ended)paused()});
+    const ready=()=>{b.disabled=false;pause.disabled=stop.disabled=true;pause.textContent="Pause audio";status.textContent=audio.hasAttribute("src")?"Recorded narration ready":"Recorded narration available • tap Listen to load";};
+    const playing=()=>{b.disabled=true;pause.disabled=stop.disabled=false;pause.textContent="Pause audio";status.textContent=audio.readyState>=1?"Recorded narration playing":"Loading recorded narration…";};
+    const paused=()=>{if(!audio.hasAttribute("src"))return;if(stopped){ready();status.textContent="Recorded narration stopped";return}b.disabled=false;pause.disabled=stop.disabled=false;pause.textContent="Resume audio";status.textContent="Recorded narration paused";};
+    const release=(clear=false)=>{
+      if(!audio.hasAttribute("src")){if(clear)try{localStorage.removeItem(key)}catch{}return}
+      attempt++;stopped=true;
+      // Save the real position before aborting any in-flight hidden media.
+      // Keeping src set would allow the old WAV to keep buffering in background.
+      try{if(!clear&&Number.isFinite(audio.duration)&&audio.currentTime>0.1&&audio.currentTime<audio.duration-1)localStorage.setItem(key,String(audio.currentTime))}catch{}
+      audio.pause();if(clear){try{audio.currentTime=0}catch{}}
+      audio.removeAttribute("src");audio.preload="none";audio.load();
+      if(clear)try{localStorage.removeItem(key)}catch{}
+      ready();if(clear)status.textContent="Recorded narration stopped";refresh();
+    };
+    audio.releaseRecording=release;
+    const start=async()=>{
+      if(audio.error&&audio.hasAttribute("src"))return;
+      root.querySelectorAll("audio").forEach(a=>{if(a!==audio&&a.hasAttribute("src")){if(a.releaseRecording)a.releaseRecording();else a.pause()}});
+      const token=++attempt;stopped=false;
+      if(!audio.hasAttribute("src")){
+        b.disabled=true;pause.disabled=true;stop.disabled=false;status.textContent="Loading recorded narration…";
+        // Never trust a manifest-supplied URL; only the validated chapter's local filename.
+        audio.src=path;refresh();
+      }else if(audio.ended)audio.currentTime=0;
+      try{await audio.play()}catch{if(token===attempt&&audio.hasAttribute("src")&&!audio.error){b.disabled=false;status.textContent="Could not play recorded narration. Try again.";refresh()}}
+    };
+    audio.addEventListener("loadedmetadata",()=>{if(audio.hasAttribute("src")){audio.paused?ready():playing();refresh()}});
+    audio.addEventListener("playing",()=>{if(audio.hasAttribute("src"))playing()});
+    audio.addEventListener("play",()=>{if(!audio.hasAttribute("src"))return;stopped=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();root.querySelectorAll("audio").forEach(a=>{if(a!==audio&&a.hasAttribute("src")){if(a.releaseRecording)a.releaseRecording();else a.pause()}});playing()});
+    audio.addEventListener("pause",()=>{if(audio.hasAttribute("src")&&!audio.ended)paused()});
     audio.addEventListener("ended",()=>{ready();status.textContent="Recorded narration finished";});
-    audio.addEventListener("error",()=>{unavailable();audio.previousElementSibling?.classList.contains("stitch-recorded-label")&&audio.previousElementSibling.remove();audio.remove();},{once:true});
-    b.onclick=start;pause.onclick=()=>audio.paused?start():audio.pause();stop.onclick=()=>{stopped=true;audio.pause();audio.currentTime=0;try{localStorage.removeItem("agyan-free-audio-v1:"+m[1])}catch{}ready();status.textContent="Recorded narration stopped";};
-    status.textContent="Loading recorded narration…";
-    // Never trust a manifest-supplied URL; chapter-specific filenames only.
-    audio.src="audio/ch"+m[1]+".wav";
+    audio.addEventListener("error",()=>{if(!audio.hasAttribute("src"))return;unavailable();audio.previousElementSibling?.classList.contains("stitch-recorded-label")&&audio.previousElementSibling.remove();audio.remove();});
+    b.onclick=start;pause.onclick=()=>audio.paused?start():audio.pause();stop.onclick=()=>release(true);
     audio.style.cssText="display:block;width:100%;margin:12px 0";
-    controls.before(audio);if(audio.readyState>=1)ready();
+    controls.before(audio);ready();
   });
  };
  new MutationObserver(attach).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["data-audio-source-sha256"]});attach();
@@ -1010,19 +1035,19 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
   headings.forEach((h,i)=>{h.id="free-chapter-"+(i+1);h.dataset.chapter=String(i+1)});
   [...wrap.querySelectorAll(".free-controls")].forEach(c=>{if(!c.hasAttribute("aria-label")){c.setAttribute("role","group");c.setAttribute("aria-label","Recorded narration controls");}});
   players.forEach((a)=>{
-   if(a.dataset.stitchAudio)return; a.dataset.stitchAudio="1"; a.preload="metadata";
-   const match=(a.getAttribute("src")||"").match(/ch(\d+)\.wav(?:\?|$)/);if(!match)return;
-   const key="agyan-free-audio-v1:"+match[1];a.dataset.chapterAudio=match[1];a.setAttribute("aria-label","Recorded narration, chapter "+match[1]);const recordingLabel=create("p","stitch-recorded-label","Recorded narration");a.before(recordingLabel);
-   a.addEventListener("play",()=>{activeRecorded=a;recordingPosition(a,match[1])});
-   a.addEventListener("timeupdate",()=>{if(activeRecorded===a)recordingPosition(a,match[1])});
+   if(a.dataset.stitchAudio)return; a.dataset.stitchAudio="1"; a.preload="none";
+   const chapter=a.dataset.chapterAudio;if(!/^[1-9]\d*$/.test(chapter||""))return;
+   const key="agyan-free-audio-v1:"+chapter;a.dataset.chapterAudio=chapter;a.setAttribute("aria-label","Recorded narration, chapter "+chapter);const recordingLabel=create("p","stitch-recorded-label","Recorded narration");a.before(recordingLabel);
+   a.addEventListener("play",()=>{activeRecorded=a;recordingPosition(a,chapter)});
+   a.addEventListener("timeupdate",()=>{if(activeRecorded===a)recordingPosition(a,chapter)});
    const clearActive=()=>{if(activeRecorded===a){activeRecorded=null;clearRecorded()}};
    // A failed/replaced media resource may emit neither pause nor ended before
    // the player is removed. Clear only its own current reading marker.
    for(const event of ["pause","ended","error","emptied"])a.addEventListener(event,clearActive);
    const get=()=>{try{return Number(localStorage.getItem(key)||0)}catch{return 0}};
-   const save=()=>{try{if(a.currentTime>0.1&&a.currentTime<a.duration-1)localStorage.setItem(key,String(a.currentTime))}catch{}};
+   const save=()=>{try{if(a.hasAttribute("src")&&a.currentTime>0.1&&a.currentTime<a.duration-1)localStorage.setItem(key,String(a.currentTime))}catch{}};
    const restore=()=>{const n=get();if(Number.isFinite(a.duration)&&n>1&&n<a.duration-1)a.currentTime=n};
-   if(a.readyState>=1)restore();else a.addEventListener("loadedmetadata",restore,{once:true});
+   if(a.readyState>=1)restore();else a.addEventListener("loadedmetadata",restore);
    a.addEventListener("timeupdate",save);a.addEventListener("pause",save);window.addEventListener("pagehide",save);a.addEventListener("ended",()=>{try{localStorage.removeItem(key)}catch{}});
   });
   if(!headings.length)return;
@@ -1244,13 +1269,13 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
    for(const g of all){for(const node of g.nodes){const hidden=g.n!==current;node.classList.toggle("masterni-inactive",hidden);if(node.inert!==hidden)node.inert=hidden;}}
    select.value=String(current);const counter=current+" / 30";if(label.textContent!==counter)label.textContent=counter;
    const activeAudio=all.find(g=>g.n===current)?.nodes.find(x=>x.matches("audio"));const follow=document.getElementById("freeFollow"),hint=wrap.querySelector(".free-follow-hint");
-   const available=!!(activeAudio&&activeAudio.readyState>=1&&!activeAudio.error);if(follow)follow.disabled=!available;
+   const available=!!(activeAudio&&!activeAudio.error);if(follow)follow.disabled=!available;
    const note=available?"Scroll manually to stop following. Recorded narration uses approximate reading position.":"Follow narration becomes available with a recorded chapter.";if(hint&&hint.textContent!==note)hint.textContent=note;
    for(const a of sidebar.querySelectorAll("a")){if(Number(a.dataset.chapter)===current)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
   }
   function choose(n,focusHeading=true){
    const group=groups().find(g=>g.n===n&&eligible(g));if(!group)return;
-   if(current!==n){groups().forEach(g=>{if(g.n!==n)g.nodes.filter(x=>x.matches("audio")).forEach(a=>a.pause())});}
+   if(current!==n){groups().forEach(g=>{if(g.n!==n)g.nodes.filter(x=>x.matches("audio")&&x.hasAttribute("src")).forEach(a=>{if(a.releaseRecording)a.releaseRecording();else a.pause()})});}
    current=n;markLast(n);updateFocus();
    if(focused){history.replaceState(history.state,"",href(n));if(focusHeading){group.heading.tabIndex=-1;group.heading.focus({preventScroll:true});requestAnimationFrame(()=>group.heading.scrollIntoView({block:"start",behavior:"auto"}))}}
   }
@@ -1272,22 +1297,24 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
      const player=g.nodes.find(x=>x.classList.contains("masterni-player-head"));
      if(player){const label=make("label","masterni-rate","Speed"),speed=make("select");speed.setAttribute("aria-label","Playback speed chapter "+n);
       for(const rate of [0.75,1,1.25,1.5,2]){const option=make("option","",rate+"×");option.value=rate;speed.append(option)}
-      speed.value=String(audio.playbackRate);speed.onchange=()=>{audio.playbackRate=Number(speed.value)};audio.addEventListener("ratechange",()=>{speed.value=String(audio.playbackRate)});label.append(speed);player.append(label);
+      speed.value=String(audio.playbackRate);speed.onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value)};audio.addEventListener("ratechange",()=>{speed.value=String(audio.playbackRate)});label.append(speed);player.append(label);
       const top=g.nodes.find(x=>x.classList.contains("stitch-recorded-label"))||audio;if(player.nextElementSibling!==top)top.before(player);
       const seekbox=make("div","masterni-seekbox"),seek=make("input"),time=make("span","masterni-time");
       seek.type="range";seek.min="0";seek.max="1";seek.step="0.1";seek.value="0";seek.disabled=true;seek.setAttribute("aria-label","Seek chapter "+n);seekbox.append(seek,time);top.before(seekbox);
       const format=t=>{const v=Number.isFinite(t)?Math.max(0,Math.floor(t)):0;return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")};
       seek.oninput=()=>{if(Number.isFinite(audio.duration)&&!audio.error)audio.currentTime=Number(seek.value)};
-      const update=()=>{const ready=audio.readyState>=1&&Number.isFinite(audio.duration)&&!audio.error;
-       seek.disabled=!ready;if(ready){seek.max=String(audio.duration);seek.value=String(audio.currentTime);}
-       const text=format(audio.currentTime)+" / "+format(audio.duration);if(time.textContent!==text)time.textContent=text;
+      const update=()=>{const loaded=audio.hasAttribute("src"),available=!audio.error,ready=loaded&&audio.readyState>=1&&Number.isFinite(audio.duration)&&available;
+       const duration=ready?audio.duration:Number(audio.dataset.recordingDuration);let position=ready?audio.currentTime:0;
+       if(!loaded)try{const saved=Number(localStorage.getItem("agyan-free-audio-v1:"+n)||0);if(saved>1&&saved<duration-1)position=saved}catch{}
+       seek.disabled=!ready;if(Number.isFinite(duration)&&duration>0){seek.max=String(duration);seek.value=String(position)}
+       const text=format(position)+" / "+format(duration);if(time.textContent!==text)time.textContent=text;time.title=loaded?"Media position and duration":"Saved position and verified recording duration";
        const playing=ready&&!audio.paused&&!audio.ended;player.classList.toggle("masterni-playing",playing);
-       controls.dataset.masterniState=!ready?(audio.error?"unavailable":"loading"):playing?"playing":controls.querySelectorAll("button")[1]?.textContent==="Resume audio"?"paused":"ready";
+       controls.dataset.masterniState=!available?"unavailable":!loaded?"ready":!ready?(controls.querySelector("button")?.disabled?"loading":"ready"):playing?"playing":controls.querySelectorAll("button")[1]?.textContent==="Resume audio"?"paused":"ready";
        if(audio.error){seekbox.remove();label.remove();}
-       if(focused&&current===n&&document.getElementById("freeFollow")?.disabled!==!ready)updateFocus();
+       if(focused&&current===n&&document.getElementById("freeFollow")?.disabled!==!available)updateFocus();
       };
-      for(const event of ["loadedmetadata","durationchange","play","pause","ended","error","emptied","timeupdate","seeked"])audio.addEventListener(event,update);
-      audio.addEventListener("play",()=>{if(focused&&current!==n)audio.pause()});update();
+      for(const event of ["loadedmetadata","durationchange","play","pause","ended","error","emptied","timeupdate","seeked","recordingstate"])audio.addEventListener(event,update);
+      audio.addEventListener("play",()=>{if(focused&&current!==n&&audio.hasAttribute("src")){if(audio.releaseRecording)audio.releaseRecording();else audio.pause()}});update();
      }else delete audio.dataset.masterniPlayer;
     }
     if(nav&&!nav.dataset.masterniProgress){
@@ -1402,7 +1429,8 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
 #freeBookReader.masterni-focused audio,#freeBookReader.masterni-focused .stitch-recorded-label{display:none!important}
 #freeBookReader.masterni-focused .free-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
 #freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] button:first-child{grid-column:1/-1}
-#freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] button:nth-child(n+2),#freeBookReader.masterni-focused .free-controls:is([data-masterni-state="paused"],[data-masterni-state="playing"]) button:first-child,#freeBookReader.masterni-focused .free-controls:is([data-masterni-state="loading"],[data-masterni-state="unavailable"]) button{display:none!important}
+#freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] button:nth-child(n+2),#freeBookReader.masterni-focused .free-controls:is([data-masterni-state="paused"],[data-masterni-state="playing"]) button:first-child,#freeBookReader.masterni-focused .free-controls[data-masterni-state="loading"] button:not(:last-of-type),#freeBookReader.masterni-focused .free-controls[data-masterni-state="unavailable"] button{display:none!important}
+#freeBookReader.masterni-focused .free-controls[data-masterni-state="loading"] button:last-of-type{grid-column:1/-1}
 #freeBookReader.masterni-focused .free-controls[data-masterni-state="playing"] button:nth-child(2),#freeBookReader.masterni-focused .free-controls[data-masterni-state="paused"] button:nth-child(2){background:#ffcf80;color:#102748;border-color:#ffcf80;font-weight:800}
 #freeBookReader.masterni-focused .free-follow:has(input:disabled){opacity:.65}
 #freeBookReader .masterni-lessonshelf{display:none}

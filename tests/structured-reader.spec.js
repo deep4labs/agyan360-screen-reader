@@ -17,6 +17,7 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  const chapters=[...ORIGINAL_CHAPTERS,...Array.from({length:27},(_,i)=>({id:String(i+4),chapter_number:i+4,title:'Lesson '+(i+4),content:synthetic}))];
  const code=`const fixture=${JSON.stringify(chapters)};window.supabase={createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},from(table){let id='';let query={select(){return query},eq(k,v){if(k==='chapter_id')id=v;return query},limit(){return query},order(){return query},then(ok){const data=table==='books'?[{id:${JSON.stringify(ORIGINAL_BOOK_ID)},title:'AI se Class Interesting Banao',description:'Demo'}]:table==='chapters'?fixture.map(({id,chapter_number,title})=>({id,chapter_number,title})):fixture.filter(c=>c.id===id).map(({content})=>({content}));return Promise.resolve({data,error:null}).then(ok)}};return query}}}};`;
  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',r=>r.fulfill({status:200,contentType:'application/javascript',body:code}));
+ const wavRequests=[];page.on('request',r=>{if(/\/audio\/ch[0-9]+[.]wav(?:[?]|$)/.test(r.url()))wavRequests.push(r.url())});
  await page.goto('/?free=1#free-chapter-30');
  await expect(page.locator('#free-chapter-30')).toBeVisible();
  const reader=page.locator('#freeBookReader');
@@ -30,6 +31,8 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  await expect(reader.locator('.lesson-grid')).toHaveCount(30);
  await expect(reader.locator('.original-stitch-grid')).toHaveCount(3);
  await expect(reader.locator('audio')).toHaveCount(3);
+ await expect(reader.locator('audio[src]')).toHaveCount(0);
+ expect(wavRequests).toEqual([]);
  // The three original texts now occupy their original-reading cards verbatim.
  const originalText=reader.locator('.lesson-original-text');
  await expect(originalText).toHaveCount(3);
@@ -64,8 +67,11 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  const podcast=reader.locator('.free-controls:visible');
  const player=reader.locator('audio[data-chapter-audio="1"]');
  await expect(player).toBeHidden(); // native chrome is replaced, actual audio element stays authoritative
+ await expect(player).not.toHaveAttribute('src',/./);
+ expect(wavRequests).toEqual([]);
  await expect(podcast.getByRole('button',{name:'▶ Listen to chapter 1'})).toBeEnabled();
  await podcast.getByRole('button',{name:'▶ Listen to chapter 1'}).click();
+ await expect(player).toHaveAttribute('src','audio/ch1.wav');
  await expect(podcast.getByRole('button',{name:'Pause audio'})).toBeVisible();
  await expect(podcast.locator('button').first()).toBeHidden();
  await expect.poll(()=>player.evaluate(a=>a.currentTime)).toBeGreaterThan(0.1);
@@ -81,6 +87,19 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  await expect.poll(()=>player.evaluate(a=>a.paused)).toBe(false);
  await choose.selectOption('4');
  await expect.poll(()=>player.evaluate(a=>a.paused)).toBe(true);
+ await expect(player).not.toHaveAttribute('src',/./);
+ const stored=await page.evaluate(()=>Number(localStorage.getItem('agyan-free-audio-v1:1')));
+ expect(stored).toBeGreaterThanOrEqual(2.9);
+ const beforeReturn=wavRequests.length;
+ await choose.selectOption('1');
+ await expect(player).not.toHaveAttribute('src',/./);
+ expect(wavRequests.length).toBe(beforeReturn);
+ await podcast.getByRole('button',{name:'▶ Listen to chapter 1'}).click();
+ await expect.poll(()=>player.evaluate(a=>a.currentTime)).toBeGreaterThanOrEqual(stored);
+ await expect.poll(()=>player.evaluate(a=>a.playbackRate)).toBe(1.25);
+ await choose.selectOption('4');
+ await expect(player).not.toHaveAttribute('src',/./);
+ expect(wavRequests.every(x=>x.includes('/audio/ch1.wav'))).toBeTruthy();
  await expect(reader.locator('#free-chapter-4')).toBeVisible();
  await expect(page.locator('#lesson-answer-4')).toBeHidden();
  await reader.locator('.lesson-grid').nth(3).locator('.lesson-reveal').click();

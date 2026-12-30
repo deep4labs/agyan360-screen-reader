@@ -58,13 +58,18 @@ for(const width of [360,1440]){
     const players=page.locator('#freeBookReader audio');
     const newAudio=page.locator('audio[data-chapter-audio="4"]');
     await expect(players).toHaveCount(4);
-    await expect(newAudio).toHaveAttribute('src','audio/ch4.wav');
+    await expect(newAudio).toHaveAttribute('data-recording-src','audio/ch4.wav');
+    await expect(newAudio).not.toHaveAttribute('src',/./);
     await expect(page.locator('#lesson-answer-4')).toBeHidden();
-    await expect.poll(()=>newAudio.evaluate(a=>a.readyState)).toBeGreaterThan(0);
+    expect(calls).toEqual([]);
     await chooseChapter(page,4);
+    expect(calls).toEqual([]);
     const controls=page.locator('.free-controls:visible');
     const listen=controls.getByRole('button',{name:'▶ Listen to chapter 4',exact:true});
     await listen.click();
+    await expect(newAudio).toHaveAttribute('src','audio/ch4.wav');
+    await expect.poll(()=>newAudio.evaluate(a=>a.readyState)).toBeGreaterThan(0);
+    expect(calls.every(n=>n===4)).toBeTruthy();
     await expect.poll(()=>newAudio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
     await controls.getByRole('button',{name:'Pause audio',exact:true}).click();
     const stoppedAt=await newAudio.evaluate(a=>a.currentTime);
@@ -75,10 +80,12 @@ for(const width of [360,1440]){
     // Focus navigation must stop the synthetic extra before starting an approved original.
     await chooseChapter(page,1);
     await expect.poll(()=>newAudio.evaluate(a=>a.paused)).toBeTruthy();
+    await expect(newAudio).not.toHaveAttribute('src',/./);
+    expect(calls.every(n=>n===4)).toBeTruthy();
     await page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true}).click();
     await expect.poll(()=>newAudio.evaluate(a=>a.paused)).toBeTruthy();
     expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
-    expect(calls.every(n=>n<=4)).toBeTruthy();
+    expect(calls.every(n=>n===1||n===4)).toBeTruthy();
     expect(await page.locator('#freeBookReader').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
   });
 }
@@ -99,13 +106,17 @@ for(const [label,records,options] of [
   await expect(page.locator('#freeBookReader audio')).toHaveCount(options.bookId?0:3);
   await page.waitForTimeout(150);
   if(options.bookId){expect(calls).toEqual([]);await expect(page.locator('.original-stitch-grid')).toHaveCount(0);}
-  expect(calls.every(n=>n<=3)).toBeTruthy();
+  expect(calls).toEqual([]);
   expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
  });
 }
 
 test('missing reviewed file removes its player and never auto-starts device voice',async({page})=>{
  const calls=await setup(page,[entry()],{missing:true});
+ await expect(page.locator('#freeBookReader audio')).toHaveCount(4);
+ expect(calls).toEqual([]);
+ await chooseChapter(page,4);
+ await page.getByRole('button',{name:'▶ Listen to chapter 4',exact:true}).click();
  await expect.poll(()=>calls.includes(4)).toBeTruthy();
  await expect(page.locator('#freeBookReader audio')).toHaveCount(3);
  await expect(page.locator('audio[data-chapter-audio="4"]')).toHaveCount(0);
@@ -122,9 +133,12 @@ for(const width of [360,1440]){
     const control=page.locator('.free-controls:visible');
     const listen=control.getByRole('button',{name:'▶ Listen to chapter '+n,exact:true});
     const audio=page.locator('audio[data-chapter-audio="'+n+'"]');
-    await expect(audio).toHaveAttribute('src','audio/ch'+n+'.wav');
+    await expect(audio).toHaveAttribute('data-recording-src','audio/ch'+n+'.wav');
+    await expect(audio).not.toHaveAttribute('src',/./);
+    expect(calls.includes(n)).toBeFalsy();
     await expect(listen).toBeEnabled();
     await listen.click();
+    await expect(audio).toHaveAttribute('src','audio/ch'+n+'.wav');
     await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
     await expect(control.getByRole('status')).toContainText('Recorded narration playing');
     await control.getByRole('button',{name:'Pause audio',exact:true}).click();
@@ -136,6 +150,7 @@ for(const width of [360,1440]){
     await control.getByRole('button',{name:'Stop audio',exact:true}).click();
     await expect(control.getByRole('status')).toContainText('Recorded narration stopped');
     expect(await audio.evaluate(a=>a.currentTime)).toBe(0);
+    await expect(audio).not.toHaveAttribute('src',/./);
   }
   for(let n=4;n<=30;n++){
     await chooseChapter(page,n);
@@ -185,9 +200,9 @@ for(const [name,overrides] of [
   await expect(denied).toHaveText('▶ Listen to chapter 1');
   await expect(denied).toBeDisabled();
   await expect(denied).toBeHidden();
-  await expect(page.locator('audio[data-chapter-audio="2"]')).toHaveAttribute('src','audio/ch2.wav');
-  await expect(page.locator('audio[data-chapter-audio="3"]')).toHaveAttribute('src','audio/ch3.wav');
-  expect(calls).not.toContain(1);
+  await expect(page.locator('audio[data-chapter-audio="2"]')).toHaveAttribute('data-recording-src','audio/ch2.wav');
+  await expect(page.locator('audio[data-chapter-audio="3"]')).toHaveAttribute('data-recording-src','audio/ch3.wav');
+  expect(calls).toEqual([]);
   expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
  });
 }

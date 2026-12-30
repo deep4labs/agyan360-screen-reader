@@ -635,10 +635,12 @@ test('recorded free book follows approximate reading position at mobile size wit
     },{n,text});};
     await expect(follow).toBeChecked();
     await expect(first).toBeEnabled();
-    await expect(audio(1)).toHaveAttribute('src','audio/ch1.wav');
-    await expect(marker).toHaveCount(0); // Metadata ready, not playing.
+    await expect(audio(1)).toHaveAttribute('data-recording-src','audio/ch1.wav');
+    await expect(audio(1)).not.toHaveAttribute('src',/./);
+    await expect(marker).toHaveCount(0); // Metadata descriptor only, no media request or playback.
     await expect(reader.locator('[aria-current="true"]')).toHaveCount(0);
     await first.click();
+    await expect(audio(1)).toHaveAttribute('src','audio/ch1.wav');
     await expect.poll(()=>audio(1).evaluate(a=>a.currentTime)).toBeGreaterThan(0);
     await expect(marker).toContainText('Boring definition');
     await seekTo(1,'Smart city example');
@@ -714,8 +716,10 @@ test('recorded free-book narration keeps the exact authored Hinglish and never u
   const play=reader.getByRole('button',{name:'▶ Listen to chapter 1',exact:true});
   await expect(play).toBeEnabled();
   const audio=reader.locator('audio[data-chapter-audio="1"]');
-  await expect(audio).toHaveAttribute('src','audio/ch1.wav');
+  await expect(audio).toHaveAttribute('data-recording-src','audio/ch1.wav');
+  await expect(audio).not.toHaveAttribute('src',/./);
   await play.click();
+  await expect(audio).toHaveAttribute('src','audio/ch1.wav');
   await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
   await expect(reader.locator('.stitch-recorded-active')).toBeVisible();
   expect(await reader.locator('.lesson-original-text').textContent()).toBe(visible);
