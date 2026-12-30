@@ -2,26 +2,34 @@ const { test, expect } = require('@playwright/test');
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
+const { ORIGINAL_BOOK_ID, ORIGINAL_CHAPTERS } = require('./fixtures/original-free-book');
 
 // No Gemini/network generation: chapter 4 is a synthetic UI fixture only.
 // Its audio response is intercepted using an existing approved file; there is
 // no copied or new recording on disk, nor a claim of chapter-4 audio QA.
-const BOOK = 'cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1';
+const BOOK = ORIGINAL_BOOK_ID;
 const CHAPTER = '12345678-1234-4abc-8abc-012345678904';
 const DATA = 'HOOK: Synthetic.\nBEFORE PROMPT: Example.\nFLOWCHART: Start → Finish.\nQUICK QUIZ: 1. What? A) First B) Second C) Third\nANSWERS: 1-B\nMEMORY TRICK: Think.';
-const WAV = readFileSync(join(__dirname, '../audio/ch1.wav'));
+const ORIGINAL_WAV = readFileSync(join(__dirname, '../audio/ch1.wav'));
+const WAV = Buffer.from(ORIGINAL_WAV);
+// A one-byte synthetic media fixture for route/manifest integrity mechanics;
+// never saved or offered as additional chapter narration.
+WAV[WAV.length-1] ^= 1;
 const hash = data => createHash('sha256').update(data).digest('hex');
 const entry = overrides => ({ chapterNumber: 4, chapterId: CHAPTER, sourceSha256: hash(DATA), fileSha256: hash(WAV), durationSeconds: 29.75, model: 'gemini-3.8-flash-tts', voice: 'Kore', reviewed: true, answersExcluded: true, ...overrides });
 
 async function setup(page, records=[], options={}) {
   const calls=[];
   const bookId=options.bookId || BOOK;
+  const originals=ORIGINAL_CHAPTERS.map(c=>({...c,...(options.originalOverrides?.[c.chapter_number]||{})}));
+  const originalPages=Object.fromEntries(originals.map(c=>[c.id,c.content]));
+  const originalCatalog=originals.map(({id,chapter_number,title})=>({id,chapter_number,title}));
   await page.addInitScript(()=>{
     class MockUtterance { constructor(text){this.text=text;} }
     Object.defineProperty(window,'SpeechSynthesisUtterance',{value:MockUtterance,configurable:true});
     Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return [{lang:'hi-IN',name:'Hindi'}]},speak(){window.synthesisCalls=(window.synthesisCalls||0)+1},cancel(){},pause(){},resume(){},addEventListener(){},removeEventListener(){}},configurable:true});
   });
-  const code=`window.supabase={createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},from(table){let id='';let query={select(){return query},eq(k,v){if(k==='chapter_id')id=v;return query},limit(){return query},order(){return query},then(ok){const data=table==='books'?[{id:${JSON.stringify(bookId)},title:'AI se Class Interesting Banao',description:'Demo'}]:table==='chapters'?Array.from({length:30},(_,i)=>({id:i===3?${JSON.stringify(CHAPTER)}:String(i+1),chapter_number:i+1,title:'Lesson '+(i+1)})):[{content:id===${JSON.stringify(CHAPTER)}?${JSON.stringify(DATA)}:'Plain text.'}];return Promise.resolve({data,error:null}).then(ok)}};return query}}}};`;
+  const code=`window.supabase={createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},from(table){let id='';let query={select(){return query},eq(k,v){if(k==='chapter_id')id=v;return query},limit(){return query},order(){return query},then(ok){const data=table==='books'?[{id:${JSON.stringify(bookId)},title:'AI se Class Interesting Banao',description:'Demo'}]:table==='chapters'?Array.from({length:30},(_,i)=>({...${JSON.stringify(originalCatalog)}[i],...(i>=3?{id:i===3?${JSON.stringify(CHAPTER)}:String(i+1),chapter_number:i+1,title:'Lesson '+(i+1)}:{})})):[{content:id===${JSON.stringify(CHAPTER)}?${JSON.stringify(DATA)}:(${JSON.stringify(originalPages)}[id]||'Plain text.')}];return Promise.resolve({data,error:null}).then(ok)}};return query}}}};`;
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',r=>r.fulfill({status:200,contentType:'application/javascript',body:code}));
   await page.route('**/audio/verified-recordings.json',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({schemaVersion:1,bookId:BOOK,recordings:records})}));
   await page.route('**/audio/ch*.wav', route=>{
@@ -70,12 +78,15 @@ for(const [label,records,options] of [
   ['wrong voice',[entry({voice:'Not-Kore'})],{}],
   ['unreviewed audio',[entry({reviewed:false})],{}],
   ['duplicate entries',[entry(),entry()],{}],
+  ['duplicate original bytes',[entry({fileSha256:hash(ORIGINAL_WAV)})],{}],
+  ['duplicate original chapter identity',[entry({chapterId:ORIGINAL_CHAPTERS[0].id})],{}],
   ['different book',[entry()],{bookId:'other-book'}]
 ]){
  test(`fail closed for ${label}`,async({page})=>{
   const calls=await setup(page,records,options);
-  await expect(page.locator('#freeBookReader audio')).toHaveCount(3);
+  await expect(page.locator('#freeBookReader audio')).toHaveCount(options.bookId?0:3);
   await page.waitForTimeout(150);
+  if(options.bookId)expect(calls).toEqual([]);
   expect(calls.every(n=>n<=3)).toBeTruthy();
   expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
  });
@@ -138,3 +149,50 @@ test('regular reader is not touched by the free-book recording manifest',async({
  await expect.poll(()=>page.evaluate(()=>window.regularSpoken)).toContain('Begin with the task');
  expect(manifestRequests).toBe(0);
 });
+
+for(const [name,overrides] of [
+ ['wrong chapter identity',{1:{id:'11111111-1111-4111-8111-111111111111'}}],
+ ['stale source',{1:{content:'A changed chapter source.'}}]
+]){
+ test(`original WAV fails closed for ${name}, correct 2 and 3 remain available`,async({page})=>{
+  const calls=await setup(page,[],{originalOverrides:overrides});
+  await expect(page.locator('#freeBookReader audio')).toHaveCount(2);
+  await expect(page.locator('audio[data-chapter-audio="1"]')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true})).toBeDisabled();
+  await expect(page.locator('audio[data-chapter-audio="2"]')).toHaveAttribute('src','audio/ch2.wav');
+  await expect(page.locator('audio[data-chapter-audio="3"]')).toHaveAttribute('src','audio/ch3.wav');
+  expect(calls).not.toContain(1);
+  expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
+ });
+}
+
+for(const width of [360,1440]){
+ test(`recorded following exposes and clears one aria-current marker at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await setup(page,[]);
+  const marker=page.locator('#freeBookReader .stitch-recorded-active');
+  const current=page.locator('#freeBookReader .free-speech-segment[aria-current="true"]');
+  const listen=page.getByRole('button',{name:'▶ Listen to chapter 1',exact:true});
+  const controls=listen.locator('..');
+  const follow=page.locator('#freeFollow');
+  await follow.check();
+  await listen.click();
+  await expect(marker).toHaveCount(1);
+  await expect(current).toHaveCount(1);
+  await expect(marker).toHaveAttribute('aria-current','true');
+  await controls.getByRole('button',{name:'Pause audio',exact:true}).click();
+  await expect(marker).toHaveCount(0);
+  await expect(current).toHaveCount(0);
+  await controls.getByRole('button',{name:'Resume audio',exact:true}).click();
+  await expect(current).toHaveCount(1);
+  await follow.uncheck();
+  await expect(marker).toHaveCount(0);
+  await expect(current).toHaveCount(0);
+  await follow.check();
+  await expect(current).toHaveCount(1);
+  await controls.getByRole('button',{name:'Stop audio',exact:true}).click();
+  await expect(marker).toHaveCount(0);
+  await expect(current).toHaveCount(0);
+  expect(await page.evaluate(()=>window.synthesisCalls || 0)).toBe(0);
+ });
+}

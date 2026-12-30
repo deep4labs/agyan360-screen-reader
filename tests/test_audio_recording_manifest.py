@@ -36,6 +36,12 @@ class ReviewedRecordingManifestTests(unittest.TestCase):
         r.update(overrides)
         return r
 
+    def test_actual_repository_recordings_pass_release_gate(self):
+        # Existing reader-tests CI discovers this test before browser tests. Verify
+        # actual shipped audio bytes, not just the temporary fixtures below.
+        ready = verify(ROOT / "audio")
+        self.assertEqual(ready[:3], [1, 2, 3])
+
     def test_originals_resolved_without_new_files(self):
         self.assertEqual(verify(self.audio), [1,2,3])
 
