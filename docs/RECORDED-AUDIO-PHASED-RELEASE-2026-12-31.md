@@ -1,0 +1,8 @@
+# Owner-authorized phased audio release (31 Dec 2026)
+
+After receiving actual Chapter 4 WAV, all 20 exact recording files for review, substantive transcription and technical QA results, the owner explicitly requested immediate live release. This release is limited to original 1–3 (unchanged byte-for-byte) and authentic 4–20, with 21–30 honestly unavailable. It is owner acceptance of the phased release, not a claim of independently certified listening or exact pronunciation. Minor ASR variance documented separately in the recording QA branch remains disclosed. No change to UI, quiz, chapter content, auth, database, scheduler or provider calls. Draft PR #17 remains separate and unmerged.
+
+- Prior exact baseline 643d7a5ce4ab3c29b52bd31b65fcbff29c7270a3, index SHA256 0435f7bd91fe1187eb7da9391585f000aa5c3c2ce802a9b95fd7e85540b881d5.
+- QA evidence: [Day 1 content](https://github.com/deep4labs/agyan360-screen-reader/blob/qa/reader-recorded-audio-readiness-20261230/docs/RECORDED-AUDIO-DAY1-CONTENT-QA-2026-12-30.md), [Day 2 content](https://github.com/deep4labs/agyan360-screen-reader/blob/qa/reader-recorded-audio-readiness-20261230/docs/RECORDED-AUDIO-DAY2-CONTENT-QA-2026-12-31.md). 34/34 actual media cases on combined candidate and 20/20 distinct verified byte identities. New 17 Git blobs match independently computed local Git SHA; exact source IDs and hashes preserved in manifest.
+- Remaining: Chapters 22–30 are reserved for next free quota reset; 21 failed HTTP503 and remains reserved-uncertain. No automatic retry or duplicate generation.
+- Rollback: revert only this audio addition/manifest to exact prior contents after explicit decision. Never overwrite originals or remove quiz UI changes. Verify existing GitHub Pages source and health.
