@@ -1505,7 +1505,7 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
  #freeBookReader.masterni-focused .free-controls:is([data-masterni-state="playing"],[data-masterni-state="paused"]) [role="status"]{grid-column:3;align-self:center}
 }
 @media(max-width:550px){
- #freeBookReader.masterni-focused .free-follow-hint{display:block;font-size:11px;margin:2px 0 7px}
+ #freeBookReader.masterni-focused .free-follow-hint{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;margin:0!important}
  #freeBookReader.masterni-focused h2[data-chapter-cover]{min-height:104px;padding:14px 103px 14px 14px;border-radius:17px 17px 0 0;font-size:clamp(20px,5.6vw,25px)!important;text-wrap:initial}
  #freeBookReader.masterni-focused h2[data-chapter-cover]::before{font-size:9px;line-height:1.4;letter-spacing:.045em;margin-bottom:6px}
  #freeBookReader.masterni-focused h2[data-chapter-cover]::after{width:108px;background-position:61% 20%;mask-image:linear-gradient(to right,transparent,black 20%);-webkit-mask-image:linear-gradient(to right,transparent,black 20%)}
