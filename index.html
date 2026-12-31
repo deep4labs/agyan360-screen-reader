@@ -1286,6 +1286,18 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
    for(const g of all){
     if(!eligible(g))continue;
     const n=g.n,controls=ctl(g),nav=g.nodes.find(x=>x.classList.contains("stitch-reader-nav"));
+    // Short editorial outcomes are derived from the existing public chapter exercises,
+    // never added to source text, fingerprints, narration segments or the 12 lesson cards.
+    if(!g.heading.dataset.chapterCover){
+     const hook=g.nodes.find(x=>x.classList.contains("lesson-grid"))?.querySelector(".lesson-hook .lesson-body")?.textContent?.trim();
+     if(hook){
+      g.heading.dataset.chapterCover="1";
+      const outcomes=["","बिना अतिरिक्त सामान 10 मिनट की group activity बनाना।","अनुमति वाले notes से सही स्तर का quiz बनाना।","5 साफ slides में visual lesson तैयार करना।","एक विषय की तीन स्तर की worksheets बनाना।","कक्षा और format के हिसाब से बेहतर AI prompt बनाना।","पानी की बूंद की कहानी से water cycle समझाना।","एक बड़े विषय के लिए आसान concept map बनाना।","Hindi-English flashcards और याद करने के सवाल बनाना।","कहानी से समझ और सोचने वाले सवाल बनाना।","रोजमर्रा के उदाहरणों से maths problems बनाना।","हर बच्चे को भूमिका देने वाला role play बनाना।","समय और गतिविधियों के साथ lesson plan तैयार करना।","एक ही बात को तीन अलग तरीकों से समझाना।","तीन सवालों से सीख की समझ जांचना।","काम की गुणवत्ता जांचने के लिए साफ rubric बनाना।","निजी डेटा के बिना उपयोगी और साफ feedback देना।","कक्षा के लिए सुरक्षित 10 मिनट का revision game बनाना।","एक विषय की 6-frame visual story तैयार करना।","Diagram के labels और facts सही तरीके से जांचना।","90 सेकंड का साफ और आसान audio lesson लिखना।","एक ही विषय को सरल हिंदी और English में समझाना।","विकल्पों और उनके असर पर चर्चा के लिए case study बनाना।","हर बच्चे को भाग लेने के अलग विकल्प देना।","देखने, अनुमान लगाने और समझाने वाले सवाल बनाना।","सुरक्षित classroom demonstration की योजना बनाना।","AI के जवाबों को भरोसेमंद स्रोत से जांचना।","छात्रों की पहचान सुरक्षित रखकर अभ्यास तैयार करना।","घर पर सीखने के लिए आसान parent note बनाना।","पांच दिन का व्यावहारिक classroom project बनाना।","अपनी AI-ready class के लिए पूरी lesson checklist बनाना।"];
+      const preview=make("div","masterni-chapter-outcome");
+      preview.append(make("span","masterni-outcome-kicker","आज आप सीखेंगे"),make("p","",outcomes[n]||hook));
+      g.heading.after(preview);
+     }
+    }
     const audio=g.nodes.find(x=>x.matches("audio"));if(controls&&!controls.dataset.masterniPlayer){
      controls.dataset.masterniPlayer="1";controls.dataset.masterniState="unavailable";
      const player=make("div","masterni-player-head"),avatar=make("span","masterni-avatar");avatar.setAttribute("aria-hidden","true");
@@ -1461,6 +1473,48 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
 }
 @media(max-width:420px){#freeBookReader .free-page{font-size:16px}#freeBookReader .lesson-card{padding:13px}#freeBookReader .lesson-card h3{margin:-13px -13px 11px;padding:11px 13px}#freeBookReader.masterni-focused .stitch-reader-top a{font-size:11px;padding:7px 8px}#freeBookReader.masterni-focused .stitch-reader-top a:first-child{max-width:135px;white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){#freeBookReader .masterni-playing .masterni-avatar{animation:none}}
+</style>
+
+<style id="aarohi-chapter-cover-v3">
+#freeBookReader.masterni-focused .free-follow{width:max-content;max-width:100%;border-radius:999px;display:inline-flex;padding:6px 12px;margin:4px 8px 6px 0;box-shadow:0 2px 8px #1027480a}
+#freeBookReader.masterni-focused .free-follow-hint{display:inline-block;max-width:100%;margin:3px 0 7px;vertical-align:middle;color:#40566b}
+#freeBookReader.masterni-focused h2[data-chapter-cover]{position:relative;isolation:isolate;overflow:hidden;min-height:130px;margin:8px 0 0!important;padding:24px max(29%,165px) 18px 26px;display:block;border-radius:20px 20px 0 0;background:linear-gradient(105deg,#102748 0%,#173653 56%,#14665e 100%);color:#fff!important;line-height:1.22!important;overflow-wrap:anywhere;font-size:clamp(24px,3.5vw,36px)!important;text-wrap:balance;scroll-margin-top:176px}
+#freeBookReader.masterni-focused h2[data-chapter-cover]::before{content:"AAROHI AI CLASSROOM  ·  CHAPTER " attr(data-chapter) " / 30";display:block;color:#ffcf80;font:800 11px/1.5 system-ui;letter-spacing:.075em;margin:0 0 9px;position:relative;z-index:1}
+#freeBookReader.masterni-focused h2[data-chapter-cover]::after{content:"";pointer-events:none;position:absolute;inset:0 0 0 auto;width:29%;background:url("images/ai-masterni-classroom-hero.webp") 61% 30%/cover no-repeat;mask-image:linear-gradient(to right,transparent,black 28%);-webkit-mask-image:linear-gradient(to right,transparent,black 28%);z-index:-1}
+#freeBookReader .masterni-chapter-outcome{display:flex;align-items:baseline;gap:12px;margin:0;padding:10px 25px 13px;background:linear-gradient(105deg,#102748,#1b4e59);color:#fff;border-top:1px solid #ffffff23}
+#freeBookReader .masterni-outcome-kicker{flex:none;color:#ffcf80;font-size:11px;font-weight:800;letter-spacing:.03em}
+#freeBookReader .masterni-chapter-outcome p{margin:0;font-size:16px;line-height:1.5;color:#fff}
+#freeBookReader.masterni-focused .masterni-player-head{margin:0;border-radius:0;background:#edf7f4;color:#102748;border-inline:1px solid #b7d5cd;padding:8px 14px}
+#freeBookReader.masterni-focused .masterni-player-head .masterni-avatar{display:none}
+#freeBookReader.masterni-focused .masterni-player-identity span{color:#33576b}
+#freeBookReader.masterni-focused .masterni-rate{color:#234659;font-weight:600}
+#freeBookReader.masterni-focused .masterni-rate select{background:white;color:#102748;border:1px solid #98bcb6}
+#freeBookReader.masterni-focused .masterni-seekbox{background:#edf7f4;border-inline:1px solid #b7d5cd;color:#102748;padding:0 14px}
+#freeBookReader.masterni-focused .masterni-seekbox input{accent-color:#15756a}
+#freeBookReader.masterni-focused .masterni-time{color:#153d4b;font-weight:650}
+#freeBookReader.masterni-focused .free-controls{background:#edf7f4;border:1px solid #b7d5cd;border-top:0;border-radius:0 0 20px 20px;padding:8px 14px 10px;gap:7px}
+#freeBookReader.masterni-focused .free-controls button{background:white;color:#163a53;border-color:#9bbab8}
+#freeBookReader.masterni-focused .free-controls button:first-child:not(:disabled),#freeBookReader.masterni-focused .free-controls:is([data-masterni-state="playing"],[data-masterni-state="paused"]) button:nth-child(2){background:#ffcf80;color:#102748;border-color:#d89b44}
+#freeBookReader.masterni-focused .free-controls [role="status"]{color:#315366;font-size:12px;margin:0}
+#freeBookReader.masterni-focused .masterni-player-head:has(+.free-controls[data-masterni-state="unavailable"]) .masterni-player-identity span{color:#476577}
+@media(min-width:760px){
+ #freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"]{grid-template-columns:minmax(140px,240px) 1fr}
+ #freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] button:first-child{grid-column:1}
+ #freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] [role="status"]{grid-column:2;align-self:center;padding-left:10px}
+ #freeBookReader.masterni-focused .free-controls:is([data-masterni-state="playing"],[data-masterni-state="paused"]){grid-template-columns:repeat(2,minmax(110px,170px)) 1fr}
+ #freeBookReader.masterni-focused .free-controls:is([data-masterni-state="playing"],[data-masterni-state="paused"]) [role="status"]{grid-column:3;align-self:center}
+}
+@media(max-width:550px){
+ #freeBookReader.masterni-focused .free-follow-hint{display:block;font-size:11px;margin:2px 0 7px}
+ #freeBookReader.masterni-focused h2[data-chapter-cover]{min-height:104px;padding:14px 103px 14px 14px;border-radius:17px 17px 0 0;font-size:clamp(20px,5.6vw,25px)!important;text-wrap:initial}
+ #freeBookReader.masterni-focused h2[data-chapter-cover]::before{font-size:9px;line-height:1.4;letter-spacing:.045em;margin-bottom:6px}
+ #freeBookReader.masterni-focused h2[data-chapter-cover]::after{width:108px;background-position:61% 20%;mask-image:linear-gradient(to right,transparent,black 20%);-webkit-mask-image:linear-gradient(to right,transparent,black 20%)}
+ #freeBookReader .masterni-chapter-outcome{gap:3px;display:grid;padding:8px 14px 10px}
+ #freeBookReader .masterni-chapter-outcome p{font-size:14px;line-height:1.45}
+ #freeBookReader.masterni-focused .masterni-player-head{padding:7px 12px}
+ #freeBookReader.masterni-focused .masterni-seekbox{padding:0 12px}
+ #freeBookReader.masterni-focused .free-controls{padding:7px 12px 9px;border-radius:0 0 17px 17px}
+}
 </style>
 
 </body></html>
