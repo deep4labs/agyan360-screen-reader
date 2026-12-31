@@ -55,9 +55,22 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
   await expect(checks.first()).not.toBeChecked();
   const originalReveal=grid.locator('.lesson-reveal'),originalAnswer=grid.locator('.lesson-answers');
   await originalReveal.click();await expect(originalAnswer).toBeHidden();
-  for(const fieldset of await grid.locator('.lesson-question').all())await fieldset.getByRole('radio').first().check();
+  const quizQuestions=await grid.locator('.lesson-question').all();
+  for(const fieldset of quizQuestions)await fieldset.getByRole('radio').first().check();
+  await originalReveal.click();await expect(originalAnswer).toBeVisible();
+  await expect(grid.locator('.lesson-feedback')).toContainText('1/3');
+  await originalReveal.click();await expect(originalAnswer).toBeHidden();
+  const correctTexts=[['सवाल या गेम','शिक्षक textbook से','Student का नाम या personal data'],['अनुमति वाले class notes','शिक्षक','अधिकृत material'],['एक','Recap','Account और plan']];
+  const patterns=['ABC','BCA','CAB'];
+  for(let q=0;q<quizQuestions.length;q++){
+    const position=patterns[i][q];
+    const radio=quizQuestions[q].locator('input[value="'+position+'"]');
+    await expect(radio.locator('..')).toContainText(correctTexts[i][q]);
+    await radio.check();
+  }
   await originalReveal.click();await expect(originalAnswer).toBeVisible();
   await expect(grid.locator('.lesson-feedback')).toContainText('3/3');
+  for(let q=0;q<quizQuestions.length;q++)await expect(originalAnswer).toContainText((q+1)+'-'+patterns[i][q]);
   await originalReveal.click();await expect(originalAnswer).toBeHidden();
  }
  await expect(reader.locator('.lesson-flow')).toHaveCount(30);
