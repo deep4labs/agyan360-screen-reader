@@ -219,8 +219,11 @@ test('main navigation keeps unfinished areas clearly disabled', async ({ page })
   await page.goto('/');
   await expect(page.locator('#navHome')).toBeEnabled();
   await expect(page.locator('#navBooks')).toBeEnabled();
-  await expect(page.getByRole('button', { name: /Explore/ })).toBeDisabled();
-  await expect(page.getByRole('button', { name: /Profile/ })).toBeDisabled();
+  // New UI removes dead actions from the accessible navigation but retains their disabled DOM state.
+  const future=page.locator('.bottom button.masterni-future-nav');
+  await expect(future).toHaveCount(2);
+  for (const button of await future.all()){await expect(button).toBeDisabled();await expect(button).toBeHidden();}
+  await expect(page.getByRole('button',{name:/Explore|Profile/})).toHaveCount(0);
   await page.locator('#navBooks').click();
   await expect(page.locator('#stage3Library')).toBeInViewport();
   await page.locator('#openBook').click();
@@ -495,7 +498,7 @@ test('teacher voice shares sentence pacing and cancels delayed voice loading on 
 });
 
 
-test('classic free book is accessible without sign-in; only scoped mock public reads and device voice', async ({ page }) => {
+test('classic free book is accessible without sign-in; only scoped mock public reads; unrelated guide cannot use approved recordings', async ({ page }) => {
   await page.route('**/npm/@supabase/supabase-js@2', async route => route.fulfill({contentType:'application/javascript', body:`
     window.__freeReads = [];
     window.supabase = {createClient(url,key,options) {
@@ -520,7 +523,7 @@ test('classic free book is accessible without sign-in; only scoped mock public r
     Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
     Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
       getVoices:()=>[{lang:'hi-IN',name:'Mock Hindi'}],cancel:()=>{},
-      speak(u){window.__freeSpoken=u.text;setTimeout(()=>u.onend?.(),5)}
+      speak(u){window.__freeSpoken=(window.__freeSpoken||[]).concat(u.text);setTimeout(()=>u.onend?.(),5)}
     }});
   });
   await page.goto('/');
@@ -539,108 +542,209 @@ test('classic free book is accessible without sign-in; only scoped mock public r
   expect(reads[0]).toMatchObject({table:'books',is_free:true,is_published:true});
   expect(reads[1]).toMatchObject({table:'chapters',book_id:'book-1',is_published:true});
   expect(await page.evaluate(()=>window.__freeOptions.auth.persistSession)).toBe(false);
-  await reader.getByRole('button',{name:'Listen to chapter 1'}).click();
-  await expect.poll(()=>page.evaluate(()=>window.__freeSpoken)).toContain('Synthetic lesson content chapter-1');
-  await expect(reader.getByText('Finished listening')).toBeVisible();
+  // The fictional free-book data does not match the approved original recording
+  // identity. Keep the original public read/route assertions above; verify the
+  // replacement contract never substitutes unrelated audio or device speech.
+  await expect(reader.locator('audio')).toHaveCount(0);
+  for(let n=1;n<=3;n++){
+    const listen=reader.getByRole('button',{name:'▶ Listen to chapter '+n,exact:true});
+    await expect(listen).toBeDisabled();
+    const controls=listen.locator('..');
+    await expect(controls.getByRole('button',{name:'Pause audio'})).toBeDisabled();
+    await expect(controls.getByRole('button',{name:'Stop audio'})).toBeDisabled();
+    await expect(controls.getByRole('status')).toHaveText('Recorded narration not available yet');
+    // Even an explicitly dispatched click must never invoke a device fallback.
+    await listen.dispatchEvent('click');
+  }
+  expect(await page.evaluate(()=>window.__freeSpoken||[])).toHaveLength(0);
+  await expect(reader.locator('.free-spoken, .stitch-recorded-active')).toHaveCount(0);
   await reader.getByRole('link',{name:/Smart Reader/}).click();
   await expect(page.locator('#freeBookReader')).toHaveCount(0);
   await expect(page.locator('#language')).toBeVisible();
 });
 
 
-test('free book follows actual speech chunks at mobile size, with keyboard and manual override', async ({ browser }) => {
-  const context = await browser.newContext({viewport:{width:390,height:640},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  const page = await context.newPage();
-  await page.route('**/npm/@supabase/supabase-js@2', async route => route.fulfill({contentType:'application/javascript',body:`
-    window.supabase={createClient(url,key,options){
-      if(!options)return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}}};
-      return {from(table){const q={select(){return q},eq(){return q},order(){return q},limit(){return q},then(resolve){let data=table==='books'?[{id:'one',title:'Read-along demo',description:'Synthetic test'}]:table==='chapters'?[{id:'a',chapter_number:1,title:'Chapter heading'},{id:'b',chapter_number:2,title:'Other chapter'}]:[{content:'First sentence. '+Array.from({length:14},(_,i)=>'Sentence '+(i+2)+' explains a useful idea in a fictional classroom with lots of examples.').join(String.fromCharCode(10,10))}];return Promise.resolve({data,error:null}).then(resolve);}};return q;}};
-    }};
+// The user explicitly requested recorded-only free-book playback. Keep its
+// previous follow/readability/manual/keyboard/paused/stale/error assertions,
+// translated to real recorded-media controls. No speech synthesis is permitted
+// in this route; only the unaffected regular-reader route exercises the adapter.
+const { ORIGINAL_BOOK_ID, ORIGINAL_CHAPTERS } = require('./fixtures/original-free-book');
+
+async function installApprovedFreeBookFixture(page, chapters=ORIGINAL_CHAPTERS) {
+  await page.route('**/npm/@supabase/supabase-js@2', route=>route.fulfill({contentType:'application/javascript',body:`
+    const records=${JSON.stringify(chapters)};
+    window.supabase={createClient(url,key,options){if(!options)return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}}};
+    return {from(table){let id='';const q={select(){return q},eq(k,v){if(k==='chapter_id')id=v;return q},order(){return q},limit(){return q},then(resolve){
+    const data=table==='books'?[{id:${JSON.stringify(ORIGINAL_BOOK_ID)},title:'AI se Class Interesting Banao',description:'Teacher guide'}]:table==='chapters'?records.map(({id,title,chapter_number})=>({id,title,chapter_number})):records.filter(c=>c.id===id).map(c=>({content:c.content}));
+    return Promise.resolve({data,error:null}).then(resolve)}};return q;}}}};
   `}));
-  await page.addInitScript(()=>{
-    const utterances=[];window.__utterances=utterances;window.__followScrolls=[];
-    const real=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(options){if(this.classList.contains('free-speech-segment'))window.__followScrolls.push({text:this.textContent.trim(),behavior:options.behavior});return real.call(this,options);};
-    class U {constructor(text){this.text=text;}};Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
-    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'hi-IN',name:'Mock'}],cancel(){},pause(){},resume(){},speak(u){utterances.push(u);}}});
-    window.__startSpeech=i=>utterances[i].onstart?.();
-    window.__endSpeech=i=>utterances[i].onend?.();
-    window.__errorSpeech=i=>utterances[i].onerror?.({error:'audio-hardware'});
-  });
-  await page.goto('/?free=1');
-  const reader=page.locator('#freeBookReader'), follow=reader.getByRole('checkbox',{name:/Follow narration/});
-  await expect(follow).toBeChecked();
-  const first=reader.getByRole('button',{name:'Listen to chapter 1'}),second=reader.getByRole('button',{name:'Listen to chapter 2'});
-  await first.click();
-  await expect(reader.locator('.free-spoken')).toHaveCount(0); // Queued is not actual speech start.
-  await page.evaluate(()=>window.__startSpeech(0));
-  await expect(reader.locator('.free-spoken')).toHaveText('Chapter heading');
-  for(let i=0;i<9;i++){await page.evaluate(i=>{window.__endSpeech(i);window.__startSpeech(i+1);},i);}
-  await expect(reader.locator('.free-spoken')).toContainText('Sentence 9');
-  await expect(reader.locator('[aria-current="true"]')).toHaveCount(1);
-  expect(await page.evaluate(()=>document.querySelector('#freeBookReader').scrollTop)).toBeGreaterThan(0);
-  expect(await page.evaluate(()=>window.__followScrolls.every(x=>x.behavior==='auto'))).toBe(true);
-  await reader.locator('.free-spoken').dispatchEvent('wheel',{deltaY:100});
-  await expect(follow).not.toBeChecked();
-  const before=await page.evaluate(()=>window.__followScrolls.length);
-  await page.evaluate(()=>{window.__endSpeech(9);window.__startSpeech(10);});
-  await expect(reader.locator('.free-spoken')).toContainText('Sentence 10');
-  expect(await page.evaluate(()=>window.__followScrolls.length)).toBe(before);
-  await follow.focus();await follow.press('Space');
-  await expect(follow).toBeChecked();
-  expect(await page.evaluate(()=>window.__followScrolls.length)).toBeGreaterThan(before);
-  const pause=reader.getByRole('button',{name:'Pause audio'}).first();
-  await pause.click();
-  await expect(reader.locator('.free-spoken')).toHaveCount(0);
-  const pausedCount=await page.evaluate(()=>window.__followScrolls.length);
-  await page.evaluate(()=>{window.__endSpeech(10);window.__startSpeech(11);});
-  await expect(reader.locator('.free-spoken')).toHaveCount(0);
-  expect(await page.evaluate(()=>window.__followScrolls.length)).toBe(pausedCount);
-  await reader.getByRole('button',{name:'Resume audio'}).click();
-  await expect(reader.locator('.free-spoken')).toContainText('Sentence 11');
-  await reader.getByRole('button',{name:'Stop audio'}).first().click();
-  await expect(reader.locator('.free-spoken')).toHaveCount(0);
-  await page.evaluate(()=>{window.__startSpeech(11);window.__endSpeech(11);});
-  await expect(reader.locator('.free-spoken')).toHaveCount(0);
-  await expect(first).toBeEnabled();
-  await second.click();
-  const latest=await page.evaluate(()=>window.__utterances.length-1);
-  await page.evaluate(i=>window.__startSpeech(i),latest);
-  await expect(reader.locator('.free-spoken')).toHaveText('Other chapter');
-  await page.evaluate(i=>window.__errorSpeech(i),latest);
-  await expect(reader.locator('.free-spoken')).toHaveCount(0);
-  await expect(reader.getByText('Audio unavailable on this device. You can still read the chapter.')).toBeVisible();
-  await expect(second).toBeEnabled();
-  await context.close();
+}
+
+test('recorded free book follows approximate reading position at mobile size with keyboard and manual override', async ({ browser }) => {
+  const context=await browser.newContext({viewport:{width:390,height:640},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  try {
+    const page=await context.newPage();
+    await installApprovedFreeBookFixture(page);
+    // The tiny local static test server returns entire WAVs even when Chromium
+    // asks for a byte range. Supply real byte ranges from the unchanged approved
+    // WAV files so native media seeking tests the same byte-range semantics as
+    // static production hosting, rather than stubbing playback or time events.
+    const fs=require('node:fs'), path=require('node:path');
+    await page.route(/\/audio\/ch[123]\.wav$/, route=>{
+      const file=route.request().url().match(/ch[123]\.wav$/)[0];
+      const bytes=fs.readFileSync(path.join(__dirname,'../audio',file));
+      const range=route.request().headers()['range']?.match(/^bytes=(\d+)-(\d*)$/);
+      if(!range)return route.fulfill({status:200,headers:{'Content-Type':'audio/wav','Content-Length':String(bytes.length),'Accept-Ranges':'bytes'},body:bytes});
+      const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;
+      return route.fulfill({status:206,headers:{'Content-Type':'audio/wav','Content-Range':`bytes ${start}-${end}/${bytes.length}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'},body:bytes.subarray(start,end+1)});
+    });
+    await page.route('**/audio/ch2.wav?qa-missing=1', route=>route.fulfill({status:404,body:'Test unavailable recording'}));
+    await page.addInitScript(()=>{
+      window.__utterances=[];window.__followScrolls=[];
+      const real=Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView=function(options){
+        if(this.classList.contains('free-speech-segment'))window.__followScrolls.push({text:this.textContent.trim(),behavior:options?.behavior});
+        return real.call(this,options);
+      };
+      class U {constructor(text){this.text=text;}}
+      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
+      Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'hi-IN',name:'Mock'}],cancel(){},pause(){},resume(){},speak(u){window.__utterances.push(u)}}});
+    });
+    await page.goto('/?free=1');
+    const reader=page.locator('#freeBookReader'),follow=reader.getByRole('checkbox',{name:/Follow narration/});
+    const first=reader.getByRole('button',{name:'▶ Listen to chapter 1',exact:true}),second=reader.getByRole('button',{name:'▶ Listen to chapter 2',exact:true});
+    const controls1=first.locator('..'),controls2=second.locator('..');
+    const audio=n=>reader.locator('audio[data-chapter-audio="'+n+'"]');
+    const marker=reader.locator('.stitch-recorded-active');
+    const assertNoSpeech=async()=>{
+      await expect(reader.locator('.free-spoken')).toHaveCount(0);
+      expect(await page.evaluate(()=>window.__utterances.length)).toBe(0);
+    };
+    // Seek to the middle of a rendered sentence's approximate weighted interval.
+    // This validates recorded follow mechanics, not word-level transcription.
+    const seekTo=async(n,text)=>{await audio(n).evaluate((a,{n,text})=>{
+      const h=document.getElementById('free-chapter-'+n),spans=[];
+      for(let node=h.nextElementSibling;node&&!node.matches('h2');node=node.nextElementSibling){
+        if(node.classList.contains('free-page'))spans.push(...node.querySelectorAll('.free-speech-segment'));
+      }
+      const k=spans.findIndex(x=>x.textContent.includes(text));
+      if(k<0)throw Error('Expected visible recorded passage: '+text);
+      const widths=spans.map(x=>Math.max(1,x.textContent.trim().length));
+      const target=(widths.slice(0,k).reduce((x,y)=>x+y,0)+widths[k]/2)/widths.reduce((x,y)=>x+y,0);
+      a.currentTime=a.duration*target;
+    },{n,text});};
+    await expect(follow).toBeChecked();
+    await expect(first).toBeEnabled();
+    await expect(audio(1)).toHaveAttribute('data-recording-src','audio/ch1.wav');
+    await expect(audio(1)).not.toHaveAttribute('src',/./);
+    await expect(marker).toHaveCount(0); // Metadata descriptor only, no media request or playback.
+    await expect(reader.locator('[aria-current="true"]')).toHaveCount(0);
+    await first.click();
+    await expect(audio(1)).toHaveAttribute('src','audio/ch1.wav');
+    await expect.poll(()=>audio(1).evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+    await expect(marker).toContainText('Boring definition');
+    await seekTo(1,'Smart city example');
+    await expect(marker).toContainText('Smart city example');
+    await expect(marker).toHaveAttribute('aria-current','true'); // Preserve accessible current reading cue.
+    await expect(reader.locator('[aria-current="true"]')).toHaveCount(1);
+    expect(await reader.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(()=>window.__followScrolls.length>0&&window.__followScrolls.every(x=>x.behavior==='auto'))).toBe(true);
+
+    await marker.dispatchEvent('wheel',{deltaY:100});
+    await expect(follow).not.toBeChecked();
+    // Recorded follow is intentionally cleared, rather than announcing an
+    // approximate reading position while the learner manually scrolls.
+    await expect(marker).toHaveCount(0);
+    await expect(reader.locator('[aria-current="true"]')).toHaveCount(0);
+    const before=await page.evaluate(()=>window.__followScrolls.length);
+    await seekTo(1,'Class se pehle');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(()=>window.__followScrolls.length)).toBe(before);
+    await follow.focus();await follow.press('Space');
+    await expect(follow).toBeChecked();
+    await expect(marker).toContainText('Class se pehle');
+    expect(await page.evaluate(()=>window.__followScrolls.length)).toBeGreaterThan(before);
+
+    await controls1.getByRole('button',{name:'Pause audio',exact:true}).click();
+    await expect(marker).toHaveCount(0);
+    await expect(reader.locator('[aria-current="true"]')).toHaveCount(0);
+    const pausedCount=await page.evaluate(()=>window.__followScrolls.length);
+    await seekTo(1,'Student ka naam');
+    await page.waitForTimeout(300);
+    await expect(marker).toHaveCount(0);
+    expect(await page.evaluate(()=>window.__followScrolls.length)).toBe(pausedCount);
+    await controls1.getByRole('button',{name:'Resume audio',exact:true}).click();
+    await expect(marker).toContainText('Student ka naam');
+    await expect(marker).toHaveAttribute('aria-current','true');
+    await controls1.getByRole('button',{name:'Stop audio',exact:true}).click();
+    await expect(marker).toHaveCount(0);
+    await expect(reader.locator('[aria-current="true"]')).toHaveCount(0);
+    // Stale media timeupdate cannot re-highlight after stopping.
+    await audio(1).dispatchEvent('timeupdate');
+    await expect(marker).toHaveCount(0);
+    await expect(first).toBeEnabled();
+
+    await first.click();
+    await expect.poll(()=>audio(1).evaluate(a=>a.paused)).toBe(false);
+    await second.click();
+    await expect.poll(()=>audio(1).evaluate(a=>a.paused)).toBe(true);
+    await expect(marker).toContainText('NotebookLM');
+    // A real 404 in this isolated browser must remove the failed player,
+    // clear the reading cue, and never trigger a synthesized fallback.
+    await audio(2).evaluate(a=>{a.src='audio/ch2.wav?qa-missing=1';a.load();});
+    await expect(audio(2)).toHaveCount(0);
+    await expect(marker).toHaveCount(0);
+    await expect(reader.locator('[aria-current="true"]')).toHaveCount(0);
+    await expect(controls2.getByRole('status')).toHaveText('Recorded narration not available yet');
+    await expect(second).toBeDisabled();
+    await assertNoSpeech();
+  } finally {await context.close();}
 });
 
+test('recorded free-book narration keeps the exact authored Hinglish and never uses the speech adapter',async({page})=>{
+  await installApprovedFreeBookFixture(page, ORIGINAL_CHAPTERS.slice(0,1));
+  await page.addInitScript(()=>{
+    class U {constructor(text){this.text=text;}}
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
+    window.__utterances=[];
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'hi-IN',name:'Hindi Indian Natural'}],cancel(){},pause(){},resume(){},speak(u){window.__utterances.push(u)}}});
+  });
+  await page.goto('/?free=1');
+  const reader=page.locator('#freeBookReader');
+  const visible=await reader.locator('.lesson-original-text').textContent();
+  expect(visible).toBe("Boring definition se shuru karne ke bajay, ek sawaal ya game se shuru karein.\n\nChatGPT se poochhein:\n\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\"\n\nSmart city example: students sochein ki road ke kinare lage ped ko khana kahan se milta hai.\n\nClass se pehle facts textbook se check karein. Student ka naam ya personal data na daalein.");
+  const play=reader.getByRole('button',{name:'▶ Listen to chapter 1',exact:true});
+  await expect(play).toBeEnabled();
+  const audio=reader.locator('audio[data-chapter-audio="1"]');
+  await expect(audio).toHaveAttribute('data-recording-src','audio/ch1.wav');
+  await expect(audio).not.toHaveAttribute('src',/./);
+  await play.click();
+  await expect(audio).toHaveAttribute('src','audio/ch1.wav');
+  await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+  await expect(reader.locator('.stitch-recorded-active')).toBeVisible();
+  expect(await reader.locator('.lesson-original-text').textContent()).toBe(visible);
+  expect(await page.evaluate(()=>window.__utterances.length)).toBe(0);
+  await reader.getByRole('button',{name:'Stop audio',exact:true}).click();
+  await audio.dispatchEvent('timeupdate');
+  await expect(reader.locator('.free-spoken,.stitch-recorded-active')).toHaveCount(0);
+  expect(await reader.locator('.lesson-original-text').textContent()).toBe(visible);
+});
 
-test('speech adapter removes quote delimiters, preserves technical text, and reads exact authored Hindi without altering the ebook',async({page})=>{
- await page.route('**/npm/@supabase/supabase-js@2',async route=>route.fulfill({contentType:'application/javascript',body:`
- window.supabase={createClient(url,key,options){if(!options)return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>{}}};return {from(table){const q={select(){return q},eq(){return q},order(){return q},limit(){return q},then(resolve){const data=table==='books'?[{id:'free',title:'AI se Class Interesting Banao',description:'Teacher guide'}]:table==='chapters'?[{id:'one',chapter_number:1,title:'ChatGPT se activity ideas'}]:[{content:"Boring definition se shuru karne ke bajay, ek sawaal ya game se shuru karein.\\n\\nChatGPT se poochhein:\\n\\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\\"\\n\\nSmart city example: students sochein ki road ke kinare lage ped ko khana kahan se milta hai.\\n\\nClass se pehle facts textbook se check karein. Student ka naam ya personal data na daalein."}];return Promise.resolve({data,error:null}).then(resolve);}};return q;}};}};
- `}));
- await page.addInitScript(()=>{
-  class U {constructor(text){this.text=text;}};Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
-  const utterances=[];window.__utterances=utterances;
-  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'en-IN',name:'English voice'},{lang:'hi-US',name:'Other Hindi natural'},{lang:'hi-IN',name:'Hindi Indian Natural'}],cancel(){},pause(){},resume(){},speak(u){utterances.push(u);}}});
- });
- await page.goto('/?free=1');
- const reader=page.locator('#freeBookReader');
- const visible=await reader.locator('.free-page').textContent();
- expect(visible).toBe("Boring definition se shuru karne ke bajay, ek sawaal ya game se shuru karein.\n\nChatGPT se poochhein:\n\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\"\n\nSmart city example: students sochein ki road ke kinare lage ped ko khana kahan se milta hai.\n\nClass se pehle facts textbook se check karein. Student ka naam ya personal data na daalein.");
- await reader.getByRole('button',{name:'Listen to chapter 1'}).click();
- await page.evaluate(()=>window.__utterances[0].onstart());
- await expect(reader.locator('.free-spoken')).toHaveText('ChatGPT se activity ideas');
- expect(await page.evaluate(()=>window.__utterances[0].text)).toBe('चैट जीपीटी से एक्टिविटी के आइडिया।');
- expect(await page.evaluate(()=>window.__utterances[0].voice.name)).toBe('Hindi Indian Natural');
- await page.evaluate(()=>{window.__utterances[0].onend();window.__utterances[1].onstart();window.__utterances[1].onend();window.__utterances[2].onstart();});
- expect(await page.evaluate(()=>window.__utterances[2].text)).toContain('क्लास 5 साइंस के लिए फोटोसिंथेसिस');
- expect(await page.evaluate(()=>window.__utterances[2].text)).not.toMatch(/["“”]/);
- await expect(reader.locator('.free-spoken')).toContainText('"Class 5 science');
- expect(await reader.locator('.free-page').textContent()).toBe(visible);
- await reader.getByRole('button',{name:'Stop audio'}).click();
- await page.evaluate(()=>window.__utterances[2].onstart());
- await expect(reader.locator('.free-spoken')).toHaveCount(0);
- await page.evaluate(()=>speakText('“पेड़ अपना खाना कैसे बनाते हैं?” ChatGPT से एक आसान उदाहरण पूछिए। Gemini 3.8, Node.js. Don’t remove numbers. **Keep text**.', 'hi'));
- await page.evaluate(()=>{window.__utterances[3].onend();window.__utterances[4].onend();window.__utterances[5].onend();window.__utterances[6].onend();});
- expect(await page.evaluate(()=>window.__utterances.slice(3).map(u=>u.text))).toEqual(['पेड़ अपना खाना कैसे बनाते हैं?','ChatGPT से एक आसान उदाहरण पूछिए।','Gemini 3.8, Node.js.','Don’t remove numbers.','Keep text.']);
+// Retain the unchanged general speech adapter's punctuation, technical-token,
+// contraction handling and Hindi locale selection. This is explicitly the
+// regular reader on /, where device speech already remains supported.
+test('regular reader speech adapter still removes quote delimiters and preserves technical text',async({page})=>{
+  await page.addInitScript(()=>{
+    class U {constructor(text){this.text=text;}}
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:U,configurable:true});
+    const utterances=[];window.__utterances=utterances;
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'en-IN',name:'English voice'},{lang:'hi-US',name:'Other Hindi natural'},{lang:'hi-IN',name:'Hindi Indian Natural'}],cancel(){},pause(){},resume(){},speak(u){utterances.push(u)}}});
+  });
+  await page.goto('/');
+  await expect(page.locator('#freeBookReader')).toHaveCount(0);
+  await page.evaluate(()=>speakText('“पेड़ अपना खाना कैसे बनाते हैं?” ChatGPT से एक आसान उदाहरण पूछिए। Gemini 3.8, Node.js. Don’t remove numbers. **Keep text**.', 'hi'));
+  expect(await page.evaluate(()=>window.__utterances[0].lang)).toBe('hi-IN');
+  expect(await page.evaluate(()=>window.__utterances[0].voice.name)).toBe('Hindi Indian Natural');
+  for(let i=0;i<5;i++)await page.evaluate(n=>window.__utterances[n].onend(),i);
+  expect(await page.evaluate(()=>window.__utterances.map(u=>u.text))).toEqual(['पेड़ अपना खाना कैसे बनाते हैं?','ChatGPT से एक आसान उदाहरण पूछिए।','Gemini 3.8, Node.js.','Don’t remove numbers.','Keep text.']);
 });

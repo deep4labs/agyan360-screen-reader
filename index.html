@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#182b4b"><title>अGyan360 Smart Reader</title>
+<meta name="theme-color" content="#182b4b"><title>Aarohi AI Classroom | अGyan360 Smart Reader</title>
 <style>
 :root{--navy:#10294C;--blue:#2457E6;--bg:#F5F8FF;--ink:#17263D;--muted:#5D6B82;--card:#fff;--line:#C9D3E8;--gold:#FFE9A8;--success:#14804A;--error:#BA1A1A}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Devanagari","Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;font-weight:650}button:focus-visible{outline:3px solid var(--gold)}.top{background:var(--navy);color:white;padding:18px 20px 24px;border-radius:0 0 24px 24px}.brand{font-weight:800;font-size:19px;letter-spacing:.2px}.brand span{color:var(--gold)}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.lang{background:#ffffff20;color:#fff;border:1px solid #ffffff45;padding:8px 12px}.hero{margin:24px auto 0;max-width:1240px}.hero small{color:#c5d2f2}.hero h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}.hero p{color:#d9e2f5;margin:0;max-width:560px}.wrap{width:min(100%,1280px);margin:22px auto;padding:0 20px 100px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.sectionhead h2{font-size:20px;margin:0}.sub{color:var(--muted);font-size:13px}.book{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;gap:15px;align-items:flex-start;margin:12px 0;box-shadow:0 4px 16px #15284b08}.cover{flex:0 0 76px;height:100px;border-radius:14px;background:linear-gradient(140deg,#4269d4,#182b4b);display:grid;place-items:center;color:white;font-size:28px}.book h3{margin:0 0 6px;font-size:17px}.book p{margin:0 0 12px;color:var(--muted);font-size:14px}.primary{background:var(--blue);color:#fff}.secondary{background:#e9eefb;color:var(--navy)}.book button{padding:10px 13px}.reader{display:none;background:white;border:1px solid var(--line);border-radius:22px;overflow:hidden}.readerhead{padding:18px 20px;background:#edf2ff}.readerhead h2{margin:6px 0;font-size:21px}.meter{height:6px;background:#d9e1f4;border-radius:99px;margin-top:14px;overflow:hidden}.meter div{height:100%;width:0;background:var(--blue);transition:width .2s}.reading{padding:22px 22px 26px;min-height:290px;position:relative}.reading h3{font-size:23px;margin:0 0 16px}.reading p{font-size:18px;line-height:1.8}.watermark{position:absolute;bottom:8px;right:12px;font-size:11px;color:#9aa4b5;opacity:.65}.timerrow{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin-top:18px}.timer{font-weight:800;color:var(--blue);font-size:17px}.controls{display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)}.controls button{flex:1}.warning{display:none;position:absolute;inset:0;background:#182b4beF;color:white;z-index:2;align-items:center;justify-content:center;text-align:center;padding:25px}.warning.show{display:flex}.warning h3{font-size:22px}.warning p{font-size:15px;line-height:1.5}.warning button{background:var(--gold);color:var(--navy)}.note{background:#fff8e8;border:1px solid #f2dfb3;padding:14px;border-radius:14px;font-size:13px;line-height:1.5;color:#5d4b25;margin-top:16px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;border-top:1px solid var(--line);display:flex;justify-content:center;gap:35px;padding:12px 10px calc(12px + env(safe-area-inset-bottom));font-size:12px;color:var(--muted)}.bottom strong{color:var(--blue)}.hide{display:none!important} .audioBar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 16px;background:#f7f9fe;border-bottom:1px solid var(--line)}.audioBar button{padding:9px 12px}.audioBar select{padding:9px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}.audioStatus{font-size:12px;color:var(--muted);flex:1;min-width:120px}.listenPage{background:#e9eefb;color:var(--navy);padding:8px 11px;margin:8px 0;font-size:13px}.backendListen{background:#e9eefb;color:var(--navy);padding:8px 11px;margin-top:8px;font-size:13px}@media(min-width:650px){.reading{padding:30px 42px;min-height:370px}.book{padding:22px}.cover{flex-basis:95px;height:120px}} 
@@ -652,20 +652,40 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
   "Ek slide, ek idea.": "एक स्लाइड, एक आइडिया।",
   "Smart city example: water cycle samjhate waqt rainwater harvesting ki picture dikhayein.": "स्मार्ट सिटी का उदाहरण: वाटर साइकल समझाते वक्त रेन वॉटर हार्वेस्टिंग की पिक्चर दिखाएं।"
 }));
+
+ // Responsive Stitch artboards: only the three original free lessons.
+ // Supplemental material is practice, not part of the approved original recording.
+ const originalStitchPlans={"1":{"id":"5d1ea7bf-df8a-4bb0-9731-97035b559583","sha":"ed946f060a7b3908f531502af58272c71e6de30e703608fc99bdd3fa453a52fa","title":"ChatGPT se activity ideas","hook":"क्या क्लास की शुरुआत सिर्फ definition से करनी जरूरी है?","before":"Photosynthesis samjhao","beforeanswer":"प्रकाश संश्लेषण वह प्रक्रिया है जिसमें हरे पौधे सूर्य के प्रकाश, जल और कार्बन डाइऑक्साइड की सहायता से अपना भोजन बनाते हैं। (सामान्य और लंबी परिभाषा—कक्षा गतिविधि नहीं।)","after":"\"Class 5 science ke liye photosynthesis par 10 minute ki group activity do. 40 students hain, extra saamaan nahi hai. Simple Hinglish.\"","better":"1) सवाल से शुरुआत (3 मिनट): सड़क किनारे लगे पेड़ को खाना कहाँ से मिलता है?\n2) बिना अतिरिक्त सामान 40 छात्रों की समूह भूमिका गतिविधि (5 मिनट)।\n3) पाठ्यपुस्तक से तथ्य मिलान (2 मिनट)।","flow":["सवाल","समूह गतिविधि","चर्चा","textbook से जांच"],"activity":"अपने topic की 10 मिनट की activity के लिए prompt लिखें। नीचे दी गई checklist से जांचें।","draft":"Class 5 science के लिए photosynthesis पर 10 मिनट की group activity बनाएं। 40 students, extra saamaan नहीं, simple Hinglish.","checklist":["40 students","No extra material","10 minutes","No student personal data"],"quiz":[["क्लास की शुरुआत किससे कर सकते हैं?","सवाल या गेम","सिर्फ boring definition","Student personal data"],["AI के facts कौन जांचे?","शिक्षक textbook से","AI अकेला","कोई नहीं"],["Prompt में क्या नहीं डालना चाहिए?","Student का नाम या personal data","समय","कक्षा का स्तर"]],"answers":"1-A, 2-A, 3-A\nसवाल या गेम से शुरुआत करें। शिक्षक textbook से facts जांचें। छात्र का निजी डेटा न डालें।","memory":"सवाल + कक्षा + समय + उपलब्ध साधन + तथ्य जांच","resources":"ChatGPT और अपनी कक्षा की textbook."},"2":{"id":"56c9df87-519d-4873-960e-8ac3b942cca7","sha":"87c7412a06059d7cc3df257f67856e012767c90a8889a00c135659abd73beda6","title":"NotebookLM se quiz","hook":"क्या आप notes से quiz बनाते समय हर सवाल और उत्तर खुद जांचते हैं?","before":"Quiz banao","beforeanswer":"बिना सोर्स या स्तर बताए AI सामान्य प्रश्न बना देता है जो आपके क्लास नोट्स से मेल नहीं खाते और जिनमें उत्तर जांचना कठिन होता है।","after":"अनुमति प्राप्त (allowed) क्लास नोट्स अपलोड करें, कक्षा व difficulty चुनें, और अलग answer key के साथ quiz बनाएँ।","better":"आपके अपलोड किए गए नोट्स से ही प्रश्न और अलग Answer Key तैयार होती है, ताकि शिक्षक हर सवाल और उत्तर को आसानी से सत्यापित कर सकें।","flow":["Notebook","Permitted notes upload","Quiz","Difficulty","Teacher verify"],"activity":"अपनी अनुमति वाली class notes के आधार पर नीचे दिए तीन अभ्यास प्रश्नों की जांच करें और अपना draft संपादित करें।","draft":"1. पौधे अपना भोजन कैसे बनाते हैं?\n2. Chlorophyll का क्या काम है?\n3. Photosynthesis के दो raw materials क्या हैं?","checklist":["Only permitted notes","Three questions","Difficulty chosen","Answers verified against notes"],"quiz":[["NotebookLM को quiz के लिए क्या देना चाहिए?","अनुमति वाले class notes","Student names","कोई source नहीं"],["Quiz और answer कौन verify करे?","शिक्षक","कोई नहीं","केवल AI"],["कौन-सा material upload करें?","अधिकृत material","Private student records","हर file"]],"answers":"1-A, 2-A, 3-A\nअनुमति वाले notes से quiz बनाएं। शिक्षक हर जवाब verify करें। Private data upload न करें।","memory":"Allowed notes + difficulty + verify","resources":"NotebookLM और अनुमति वाले class notes."},"3":{"id":"7079aad9-1362-4592-9bef-c8d66e7b99bf","sha":"d83b5c0bffca5540723e97e5447a6297be4cab229e781d1c75130df6c18d0a7e","title":"Canva se visual lesson","hook":"क्या एक slide में बहुत सारे ideas डालने से lesson समझना कठिन होता है?","before":"Mere topic par slides bana do","beforeanswer":"एक ही स्लाइड में बहुत सारा टेक्स्ट और कई विचार भर जाते हैं, जिससे विद्यार्थी मुख्य बात समझ नहीं पाते।","after":"Water cycle पर 5 तय slides बनाएँ—हर slide पर एक idea: 1) सवाल, 2) picture, 3) explanation, 4) activity, 5) recap.","better":"5 साफ स्लाइड्स का पहला ड्राफ्ट बनता है—हर स्लाइड पर एक स्पष्ट विचार और rainwater harvesting जैसे प्रासंगिक चित्र का स्थान।","flow":["सवाल","Picture","Explanation","Activity","Recap"],"activity":"Water cycle पर पांच slide titles का अपना editable draft बनाएं। हर slide पर एक idea रखें।","draft":"1. बारिश का पानी कहाँ जाता है?\n2. Rainwater harvesting का दृश्य\n3. वाष्पीकरण और संघनन\n4. 1 दिन में पानी बचाने का चार्ट\n5. 3 मुख्य बिंदु दोहराएँ","checklist":["One idea per slide","Relevant picture","Classroom activity","Review before presenting"],"quiz":[["एक slide पर कितने core ideas रखें?","एक","पाँच","जितने चाहें"],["पांच slides का अंत किससे करें?","Recap","Login","Unrelated picture"],["Canva AI features किस पर depend करते हैं?","Account और plan","हमेशा free","कक्षा का नंबर"]],"answers":"1-A, 2-A, 3-A\nएक slide पर एक idea रखें। Recap से खत्म करें। Features account और plan पर depend करते हैं।","memory":"एक slide, एक idea; सवाल → चित्र → समझ → अभ्यास → recap","resources":"Canva और अपना visual lesson material. Features account और plan पर depend करते हैं."}};
  const appendSegments=(element,text,segments,authored)=>{for(const token of narrationParts(text)){const visible=token.trim();const spoken=authored&&teacherNarration.has(visible)?teacherNarration.get(visible):normalizeNarrationText(visible);if(/[\p{L}\p{N}]/u.test(spoken)){const span=document.createElement("span");span.className="free-speech-segment";span.textContent=token;element.append(span);segments.push({text:spoken,node:span});}else element.append(document.createTextNode(token));}};
  try{
   const db=window.supabase.createClient("https://vzaomlrebciotqabwzja.supabase.co","sb_publishable_jR267TXZtI6NROWetyZAJg_X9QNcgmO",{auth:{persistSession:false,autoRefreshToken:false,storageKey:"free-reader"}});
   const ok=r=>{if(r.error)throw r.error;return r.data;};
   const book=ok(await db.from("books").select("id,title,description").eq("is_free",true).eq("is_published",true).limit(1))[0];
   if(!book)throw new Error("no free book");
-  add("h1",book.title,"font-size:26px;line-height:1.3");add("p",book.description);add("p","Free book • Hinglish text • Device voice (where available)");
+  add("h1",book.title,"font-size:26px;line-height:1.3");add("p",book.description);add("p","Free book • Hinglish text • Recorded narration (where available)");
   const chapters=ok(await db.from("chapters").select("id,chapter_number,title").eq("book_id",book.id).eq("is_published",true).order("chapter_number"));
   for(const c of chapters){
    const pages=ok(await db.from("chapter_pages").select("content").eq("chapter_id",c.id).order("page_number"));
    const segments=[],heading=add("h2","","font-size:20px;margin-top:32px");heading.append(document.createTextNode(c.chapter_number+". "));const authored=book.title==="AI se Class Interesting Banao";appendSegments(heading,c.title,segments,authored);
    const controls=add("div","");controls.className="free-controls";
-   const play=document.createElement("button"),pause=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=pause.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;pause.textContent="Pause audio";stop.textContent="Stop audio";pause.disabled=stop.disabled=true;audioStatus.setAttribute("role","status");controls.append(play,pause,stop,audioStatus);
-   // A structured chapter is opt-in: old prose is left verbatim.
+   const play=document.createElement("button"),pause=document.createElement("button"),stop=document.createElement("button"),audioStatus=document.createElement("span");play.type=pause.type=stop.type="button";play.textContent="▶ Listen to chapter "+c.chapter_number;pause.textContent="Pause audio";stop.textContent="Stop audio";play.disabled=pause.disabled=stop.disabled=true;audioStatus.setAttribute("role","status");audioStatus.textContent="Recorded narration not available yet";controls.append(play,pause,stop,audioStatus);
+   // Bind only this free-book chapter to an approved recorded asset. A source edit
+   // invalidates any recording until its manifest is reviewed again.
+   if(Number.isInteger(c.chapter_number)&&c.chapter_number>=1&&c.chapter_number<=30&&pages.length&&pages.every(p=>typeof p.content==="string")){
+    play.dataset.audioBookId=book.id;play.dataset.audioChapterId=c.id;
+    try{const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pages.map(p=>p.content).join("\n\n")));play.dataset.audioSourceSha256=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");}catch{/* No source fingerprint: recorded playback remains unavailable. */}
+   }
+   // Match the original source identity and exact SHA before enabling Stitch practice.
+   // Unknown or edited text remains plain and never inherits another lesson's material.
+   const plan=originalStitchPlans[c.chapter_number];
+   const originalPlan=book.id==="cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1"&&pages.length===1&&plan&&c.id===plan.id&&c.title===plan.title&&play.dataset.audioSourceSha256===plan.sha?plan:null;
+   if(originalPlan){
+    controls.classList.add("original-podcast-controls");
+    const note=document.createElement("p");note.className="original-stitch-note";
+    note.textContent="Original recording • मूल पाठ की रिकॉर्डिंग। नीचे के illustrative examples, flowchart, practice और quiz में अतिरिक्त अभ्यास है; ये रिकॉर्डिंग का हिस्सा नहीं हैं।";
+    controls.after(note);
+   }
+   // A structured chapter is opt-in: unrecognized plain prose is left verbatim.
    const sectionLabels={
     "HOOK":["hook","💡 Hook • सोचिए"],
     "BEFORE PROMPT":["before","Before • पहला Prompt"],
@@ -689,9 +709,26 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
     return matches.map((m,i)=>({key:m[1],value:content.slice(m.index+m[0].length,matches[i+1]?.index??content.length).trim()}));
    }
    pages.forEach(p=>{
-    const parts=structured(p.content);
+    // The original source stays in the Classroom example card, byte-for-byte
+    // as fetched. The remaining eleven cards are the actual Stitch design's
+    // supplementary learning material, with no new lesson or database write.
+    const parts=originalPlan?[
+     {key:"HOOK",value:originalPlan.hook},
+     {key:"BEFORE PROMPT",value:"Illustrative prompt • "+originalPlan.before},
+     {key:"BEFORE ANSWER",value:"Illustrative answer • "+originalPlan.beforeanswer},
+     {key:"AFTER PROMPT",value:"Practice prompt • "+originalPlan.after},
+     {key:"BETTER ANSWER",value:"Illustrative answer • "+originalPlan.better},
+     {key:"CLASSROOM EXAMPLE",value:p.content},
+     {key:"FLOWCHART",value:originalPlan.flow.join(" → ")},
+     {key:"TRY IT YOURSELF",value:originalPlan.activity},
+     {key:"QUICK QUIZ",value:originalPlan.quiz.map((q,i)=>(i+1)+". "+q[0]+" A) "+q[1]+" B) "+q[2]+" C) "+q[3]).join("\n")},
+     {key:"ANSWERS",value:originalPlan.answers},
+     {key:"MEMORY TRICK",value:originalPlan.memory},
+     {key:"RESOURCES",value:originalPlan.resources}
+    ]:structured(p.content);
     if(!parts){const el=add("p","");el.className="free-page";appendSegments(el,p.content,segments,authored);return;}
     const grid=add("div","");grid.className="free-page lesson-grid";
+    if(originalPlan){grid.classList.add("original-stitch-grid");grid.dataset.originalChapter=String(c.chapter_number);}
     grid.setAttribute("aria-label","Interactive chapter activities");
     let quizCard=null,answerPanel=null;const questions=[];let answerKey=new Map();
     for(const part of parts){
@@ -700,20 +737,52 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
       const card=document.createElement("section");card.className="lesson-card lesson-"+cls;
       const h=document.createElement("h3");h.textContent=label;card.append(h);
       const body=document.createElement("div");body.className="lesson-body";
+      const renderText=(node,text)=>{
+       // Recorded read-along must only highlight the original authored prose,
+       // never the new illustrative material, activities or quiz answers.
+       if(originalPlan&&part.key!=="CLASSROOM EXAMPLE")node.textContent=text;
+       else appendSegments(node,text,segments,authored);
+      };
+      if(originalPlan&&part.key==="CLASSROOM EXAMPLE"){
+       body.classList.add("lesson-original-text");
+       h.textContent=label+" • Original reading";
+      }
       const items=part.key==="QUICK QUIZ"?part.value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.match(/^\s*(\d+)[.)]\s*(.*?)\s+A\)\s*(.*?)\s+B\)\s*(.*?)\s+C\)\s*(.*?)\s*$/)):null;
       if(items?.length&&items.every(Boolean)){
         for(const item of items){
           const fieldset=document.createElement("fieldset"),legend=document.createElement("legend");fieldset.className="lesson-question";
-          appendSegments(legend,item[1]+". "+item[2],segments,authored);fieldset.append(legend);
+          renderText(legend,item[1]+". "+item[2]);fieldset.append(legend);
           const question={number:item[1],fieldset,inputs:[]};
           for(let i=0;i<3;i++){
             const label=document.createElement("label"),input=document.createElement("input"),choice=document.createElement("span");
             input.type="radio";input.name="lesson-quiz-"+c.chapter_number+"-"+item[1];input.value="ABC"[i];question.inputs.push(input);
-            appendSegments(choice,"ABC"[i]+") "+item[i+3],segments,authored);label.append(input,choice);fieldset.append(label);
+            renderText(choice,"ABC"[i]+") "+item[i+3]);label.append(input,choice);fieldset.append(label);
           }
           questions.push(question);body.append(fieldset);
         }
-      }else appendSegments(body,part.value,segments,authored);
+      }else if(originalPlan&&part.key==="FLOWCHART"){
+       // The mobile/desktop Stitch reference uses a step flow, not a fake image.
+       const list=document.createElement("ol");list.className="original-stitch-flow";
+       for(const step of originalPlan.flow){const li=document.createElement("li");li.textContent=step;list.append(li);}
+       body.append(list);
+      }else renderText(body,part.value);
+      if(originalPlan&&part.key==="TRY IT YOURSELF"){
+       const practice=document.createElement("div");practice.className="original-stitch-practice";
+       const editLabel=document.createElement("label"),draft=document.createElement("textarea");
+       draft.id="original-practice-"+c.chapter_number;draft.rows=5;draft.value=originalPlan.draft;
+       draft.autocomplete="off";draft.spellcheck=false;
+       editLabel.htmlFor=draft.id;editLabel.textContent="अपना draft संपादित करें • Editable practice";
+       const checklist=document.createElement("fieldset"),title=document.createElement("legend");
+       title.textContent="Checklist • खुद जाँचें";checklist.append(title);
+       for(const item of originalPlan.checklist){
+        const entry=document.createElement("label"),check=document.createElement("input");check.type="checkbox";
+        entry.append(check,document.createTextNode(item));checklist.append(entry);
+       }
+       const reset=document.createElement("button");reset.type="button";reset.textContent="Reset practice";
+       reset.addEventListener("click",()=>{draft.value=originalPlan.draft;checklist.querySelectorAll("input").forEach(input=>input.checked=false);});
+       const tip=document.createElement("small");tip.textContent="Local practice only • कोई AI call या data upload नहीं";
+       practice.append(editLabel,draft,checklist,reset,tip);body.append(practice);
+      }
       if(part.key==="ANSWERS")answerKey=new Map([...part.value.matchAll(/(\d+)\s*[-–:.]\s*([ABC])\b/gi)].map(m=>[m[1],m[2].toUpperCase()]));
       card.append(body);
       if(part.key==="ANSWERS"){answerPanel=card;card.hidden=true;card.id="lesson-answer-"+c.chapter_number;}
@@ -743,12 +812,9 @@ $("language").onclick=()=>{stopAudio();lang=lang==="en"?"hi":"en";document.docum
       for(let i=segments.length-1;i>=0;i--)if(answerSpans.has(segments[i].node))segments.splice(i,1);
     }
    });
-   play.onclick=()=>{stopRecordedAudio();stopFreeAudio();if(!pages.length||!segments.length){audioStatus.textContent="No readable pages.";return;}play.disabled=true;stop.disabled=false;audioStatus.textContent="Device voice starting…";const session={play,pause,stop,status:audioStatus,active:null,lastIndex:null,paused:false};currentAudio=session;
-    const finish=message=>{if(currentAudio!==session)return;currentAudio=null;resetControls(session,message);};
-    const activate=index=>{if(currentAudio!==session)return;session.lastIndex=index;if(session.paused)return;clearMarker(session);const target=segments[index]?.node;if(!target)return;session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");pause.disabled=false;audioStatus.textContent="Listening…";scrollActive();};
-    try{if(!speakText(segments.map(x=>x.text),"hi",0.95,()=>finish("Finished listening"),()=>finish("Audio unavailable on this device. You can still read the chapter."),activate))finish("Device voice is not supported. You can still read.");}catch{finish("Audio unavailable on this device. You can still read the chapter.");}};
-   pause.onclick=()=>{const session=currentAudio;if(!session||session.pause!==pause||session.lastIndex===null)return;if(session.paused){stopRecordedAudio();session.paused=false;window.speechSynthesis.resume();pause.textContent="Pause audio";if(session.lastIndex!==null){clearMarker(session);const target=segments[session.lastIndex]?.node;if(target){session.active=target;target.classList.add("free-spoken");target.setAttribute("aria-current","true");}}audioStatus.textContent="Listening…";scrollActive();}else{session.paused=true;window.speechSynthesis.pause();clearMarker(session);pause.textContent="Resume audio";audioStatus.textContent="Audio paused";}};
-   stop.onclick=stopFreeAudio;
+   // Free-book audio controls are enabled only by a chapter-specific recording.
+   // Do not fall back to speechSynthesis when a Gemini WAV is missing.
+
   }
   status.remove();
  }catch(e){status.textContent="Book abhi load nahi hui. Thodi der baad try karein.";console.error(e);}
@@ -797,23 +863,88 @@ button{border-radius:8px;min-height:44px}
  applyCopy();document.getElementById("language").addEventListener("click",applyCopy);
 })();
 </script> <script>
-new MutationObserver(() => {
-  document.querySelectorAll("button").forEach(b => {
-    const m = b.textContent.match(/Listen to chapter (\d+)/);
-    if (!m || b.dataset.wav || !["1","2","3"].includes(m[1])) return;
-    b.dataset.wav = "1";
-    const audio = document.createElement("audio");
-    audio.controls = true;
-    audio.addEventListener("error",()=>{audio.previousElementSibling?.classList.contains("stitch-recorded-label")&&audio.previousElementSibling.remove();audio.remove();},{once:true});
-    audio.src = "audio/ch" + m[1] + ".wav";
-    audio.style.cssText = "display:block;width:100%;margin:12px 0";
-    audio.onplay = () => {
-      speechSynthesis.cancel();
-      document.querySelectorAll("audio").forEach(a => a !== audio && a.pause());
+(()=>{
+ const root=document.getElementById("freeBookReader");if(!root)return;
+ const extras=new Map(),bookId="cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1";
+ // Exact identities and current public-source fingerprints of the three approved
+ // original WAVs. Do not match by chapter number/title alone or attach to another book.
+ const originalChapters=new Map([
+  [1,{chapterId:"5d1ea7bf-df8a-4bb0-9731-97035b559583",sourceSha256:"ed946f060a7b3908f531502af58272c71e6de30e703608fc99bdd3fa453a52fa",durationSeconds:29.75}],
+  [2,{chapterId:"56c9df87-519d-4873-960e-8ac3b942cca7",sourceSha256:"87c7412a06059d7cc3df257f67856e012767c90a8889a00c135659abd73beda6",durationSeconds:20.33}],
+  [3,{chapterId:"7079aad9-1362-4592-9bef-c8d66e7b99bf",sourceSha256:"d83b5c0bffca5540723e97e5447a6297be4cab229e781d1c75130df6c18d0a7e",durationSeconds:21.54}],
+ ]);
+ const sha256=/^[a-f0-9]{64}$/,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+ const hasReadyRecording=(b,n)=>{
+  const chapterNumber=Number(n),record=originalChapters.get(chapterNumber)||extras.get(chapterNumber);
+  return Boolean(record&&b.dataset.audioBookId===bookId&&b.dataset.audioChapterId===record.chapterId&&b.dataset.audioSourceSha256===record.sourceSha256);
+ };
+ const attach=()=>{
+  root.querySelectorAll(".free-controls button").forEach(b=>{
+    const m=b.textContent.match(/^▶ Listen to chapter (\d+)$/);
+    if(!m||b.dataset.wav||!hasReadyRecording(b,m[1]))return;
+    b.dataset.wav="1";
+    const n=Number(m[1]),record=originalChapters.get(n)||extras.get(n),path="audio/ch"+n+".wav",key="agyan-free-audio-v1:"+n;
+    // An eligible recording is a local identity, not a network request. No src
+    // (even metadata preload) until the learner explicitly presses Listen.
+    const audio=document.createElement("audio");audio.controls=true;audio.preload="none";
+    audio.dataset.chapterAudio=String(n);audio.dataset.recordingSrc=path;audio.dataset.recordingDuration=String(record.durationSeconds);
+    const controls=b.parentElement,[,pause,stop]=controls.querySelectorAll("button"),status=controls.querySelector('[role="status"]');
+    let stopped=false,attempt=0;
+    const refresh=()=>audio.dispatchEvent(new Event("recordingstate"));
+    const unavailable=()=>{b.disabled=pause.disabled=stop.disabled=true;pause.textContent="Pause audio";status.textContent="Recorded narration not available yet";};
+    const ready=()=>{b.disabled=false;pause.disabled=stop.disabled=true;pause.textContent="Pause audio";status.textContent=audio.hasAttribute("src")?"Recorded narration ready":"Recorded narration available • tap Listen to load";};
+    const playing=()=>{b.disabled=true;pause.disabled=stop.disabled=false;pause.textContent="Pause audio";status.textContent=audio.readyState>=1?"Recorded narration playing":"Loading recorded narration…";};
+    const paused=()=>{if(!audio.hasAttribute("src"))return;if(stopped){ready();status.textContent="Recorded narration stopped";return}b.disabled=false;pause.disabled=stop.disabled=false;pause.textContent="Resume audio";status.textContent="Recorded narration paused";};
+    const release=(clear=false)=>{
+      if(!audio.hasAttribute("src")){if(clear)try{localStorage.removeItem(key)}catch{}return}
+      attempt++;stopped=true;
+      // Save the real position before aborting any in-flight hidden media.
+      // Keeping src set would allow the old WAV to keep buffering in background.
+      try{if(!clear&&Number.isFinite(audio.duration)&&audio.currentTime>0.1&&audio.currentTime<audio.duration-1)localStorage.setItem(key,String(audio.currentTime))}catch{}
+      audio.pause();if(clear){try{audio.currentTime=0}catch{}}
+      audio.removeAttribute("src");audio.preload="none";audio.load();
+      if(clear)try{localStorage.removeItem(key)}catch{}
+      ready();if(clear)status.textContent="Recorded narration stopped";refresh();
     };
-    b.parentElement.before(audio);
+    audio.releaseRecording=release;
+    const start=async()=>{
+      if(audio.error&&audio.hasAttribute("src"))return;
+      root.querySelectorAll("audio").forEach(a=>{if(a!==audio&&a.hasAttribute("src")){if(a.releaseRecording)a.releaseRecording();else a.pause()}});
+      const token=++attempt;stopped=false;
+      if(!audio.hasAttribute("src")){
+        b.disabled=true;pause.disabled=true;stop.disabled=false;status.textContent="Loading recorded narration…";
+        // Never trust a manifest-supplied URL; only the validated chapter's local filename.
+        audio.src=path;refresh();
+      }else if(audio.ended)audio.currentTime=0;
+      try{await audio.play()}catch{if(token===attempt&&audio.hasAttribute("src")&&!audio.error){b.disabled=false;status.textContent="Could not play recorded narration. Try again.";refresh()}}
+    };
+    audio.addEventListener("loadedmetadata",()=>{if(audio.hasAttribute("src")){audio.paused?ready():playing();refresh()}});
+    audio.addEventListener("playing",()=>{if(audio.hasAttribute("src"))playing()});
+    audio.addEventListener("play",()=>{if(!audio.hasAttribute("src"))return;stopped=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();root.querySelectorAll("audio").forEach(a=>{if(a!==audio&&a.hasAttribute("src")){if(a.releaseRecording)a.releaseRecording();else a.pause()}});playing()});
+    audio.addEventListener("pause",()=>{if(audio.hasAttribute("src")&&!audio.ended)paused()});
+    audio.addEventListener("ended",()=>{ready();status.textContent="Recorded narration finished";});
+    audio.addEventListener("error",()=>{if(!audio.hasAttribute("src"))return;unavailable();audio.previousElementSibling?.classList.contains("stitch-recorded-label")&&audio.previousElementSibling.remove();audio.remove();});
+    b.onclick=start;pause.onclick=()=>audio.paused?start():audio.pause();stop.onclick=()=>release(true);
+    audio.style.cssText="display:block;width:100%;margin:12px 0";
+    controls.before(audio);ready();
   });
-}).observe(document.body, { childList: true, subtree: true });
+ };
+ new MutationObserver(attach).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["data-audio-source-sha256"]});attach();
+ // The empty initial manifest means chapters 4–30 have no recorded narration yet.
+ // Only reviewed, explicitly mapped Gemini recordings are eligible. A missing or
+ // invalid manifest does not alter the original three or start device narration.
+ (async()=>{try{
+  const response=await fetch("audio/verified-recordings.json",{cache:"no-cache"});if(!response.ok)return;
+  const m=await response.json();if(m.schemaVersion!==1||m.bookId!==bookId||!Array.isArray(m.recordings))return;
+  const seen=new Set(),seenIds=new Set(Array.from(originalChapters.values(),r=>r.chapterId)),
+   seenFiles=new Set(["6f117a6f4e6cb3460720f4bfe3f39eb1506c250e45d43dca6b1d7a9a07b9aca0","cc7b7c403c92b37bf60675171c8267fb0856c566cee1093c449f7a0e91dd9f13","2616b82b5f378c274b19d40603f711b18825738136920e385731f57ed1741cfa","0aff90623bd83020580fd0bbcb078f03fb919081e65c43aa3d2f28ed310b373b"]),records=new Map();
+  for(const r of m.recordings){
+   if(!r||!Number.isInteger(r.chapterNumber)||r.chapterNumber<4||r.chapterNumber>30||seen.has(r.chapterNumber)||typeof r.chapterId!=="string"||!uuid.test(r.chapterId)||seenIds.has(r.chapterId)||typeof r.sourceSha256!=="string"||!sha256.test(r.sourceSha256)||typeof r.fileSha256!=="string"||!sha256.test(r.fileSha256)||seenFiles.has(r.fileSha256)||!Number.isFinite(r.durationSeconds)||r.durationSeconds<=0||r.model!=="gemini-3.8-flash-tts"||r.voice!=="Kore"||r.reviewed!==true||r.answersExcluded!==true)return;
+   seen.add(r.chapterNumber);seenIds.add(r.chapterId);seenFiles.add(r.fileSha256);records.set(r.chapterNumber,r);
+  }
+  for(const [n,r] of records)extras.set(n,r);attach();
+ }catch{/* Fail closed for extra recordings only. */}})();
+})();
 </script>
 <style id="stitch-mobile-design">
 /* Owner-supplied Stitch UI: local assets, existing production controls retained. */
@@ -883,17 +1014,17 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  const home=wrap.querySelector("a"),head=create("div","stitch-reader-top"),brand=create("span","","अGyan360 • Read & Listen"),books=create("a","","Chapters");books.href="./#stitchBook";if(home){home.before(head);head.append(home,brand,books)}
  let jumpDone=false;
  const follow=document.getElementById("freeFollow"), hint=wrap.querySelector(".free-follow-hint");
- if(hint)hint.textContent="Scroll manually to stop following. Device narration highlights exact speech chunks. Recorded audio uses approximate reading position.";
+ if(hint)hint.textContent="Scroll manually to stop following. Recorded narration uses approximate reading position.";
  let activeRecorded=null,recordedMarker=null;
- function clearRecorded(){recordedMarker?.classList.remove("stitch-recorded-active");recordedMarker=null}
+ function clearRecorded(){if(recordedMarker){recordedMarker.classList.remove("stitch-recorded-active");recordedMarker.removeAttribute("aria-current")}recordedMarker=null}
  function recordingPosition(a,n){
    if(a.paused||a.ended||!follow?.checked||!Number.isFinite(a.duration)||a.duration<=0){clearRecorded();return}
    const h=document.getElementById("free-chapter-"+n);if(!h)return;
    let node=h.nextElementSibling;const spans=[];
-   while(node&&!node.matches("h2")){if(node.classList.contains("free-page"))spans.push(...node.querySelectorAll(".free-speech-segment"));node=node.nextElementSibling}
+   while(node&&!node.matches("h2")){if(node.classList.contains("free-page"))spans.push(...Array.from(node.querySelectorAll(".free-speech-segment")).filter(span=>Number(n)<4||!span.closest(".lesson-answers")));node=node.nextElementSibling}
    if(!spans.length)return;const weights=spans.map(x=>Math.max(1,x.textContent.trim().length));let pos=Math.max(0,Math.min(0.9999,a.currentTime/a.duration))*weights.reduce((x,y)=>x+y,0);
    let i=0;while(i<weights.length-1&&pos>=weights[i]){pos-=weights[i];i++}const target=spans[i];
-   if(target===recordedMarker)return;clearRecorded();recordedMarker=target;target.classList.add("stitch-recorded-active");target.scrollIntoView({block:"center",inline:"nearest",behavior:reduce()});
+   if(target===recordedMarker)return;clearRecorded();recordedMarker=target;target.classList.add("stitch-recorded-active");target.setAttribute("aria-current","true");target.scrollIntoView({block:"center",inline:"nearest",behavior:reduce()});
  }
  const manualRecorded=()=>{if(activeRecorded&&!activeRecorded.paused&&follow?.checked){follow.checked=false;follow.dispatchEvent(new Event("change",{bubbles:true}));clearRecorded()}};
  root.addEventListener("wheel",manualRecorded,{passive:true});root.addEventListener("touchmove",manualRecorded,{passive:true});
@@ -902,19 +1033,21 @@ body{background-color:#fbf9f5;background-image:radial-gradient(#e7d7b9 0.8px,tra
  const wire=()=>{
   const headings=[...wrap.querySelectorAll("h2")],players=[...wrap.querySelectorAll("audio")];
   headings.forEach((h,i)=>{h.id="free-chapter-"+(i+1);h.dataset.chapter=String(i+1)});
-  [...wrap.querySelectorAll(".free-controls")].forEach(c=>{if(!c.hasAttribute("aria-label")){c.setAttribute("role","group");c.setAttribute("aria-label","Optional device voice");}});
+  [...wrap.querySelectorAll(".free-controls")].forEach(c=>{if(!c.hasAttribute("aria-label")){c.setAttribute("role","group");c.setAttribute("aria-label","Recorded narration controls");}});
   players.forEach((a)=>{
-   if(a.dataset.stitchAudio)return; a.dataset.stitchAudio="1"; a.preload="metadata";
-   const match=(a.getAttribute("src")||"").match(/ch(\d+)\.wav(?:\?|$)/);if(!match)return;
-   const key="agyan-free-audio-v1:"+match[1];a.dataset.chapterAudio=match[1];a.setAttribute("aria-label","Recorded narration, chapter "+match[1]);const recordingLabel=create("p","stitch-recorded-label","Recorded narration");a.before(recordingLabel);
-   a.addEventListener("play",()=>{activeRecorded=a;recordingPosition(a,match[1])});
-   a.addEventListener("timeupdate",()=>{if(activeRecorded===a)recordingPosition(a,match[1])});
-   a.addEventListener("pause",()=>{if(activeRecorded===a){activeRecorded=null;clearRecorded()}});
-   a.addEventListener("ended",()=>{if(activeRecorded===a){activeRecorded=null;clearRecorded()}});
+   if(a.dataset.stitchAudio)return; a.dataset.stitchAudio="1"; a.preload="none";
+   const chapter=a.dataset.chapterAudio;if(!/^[1-9]\d*$/.test(chapter||""))return;
+   const key="agyan-free-audio-v1:"+chapter;a.dataset.chapterAudio=chapter;a.setAttribute("aria-label","Recorded narration, chapter "+chapter);const recordingLabel=create("p","stitch-recorded-label","Recorded narration");a.before(recordingLabel);
+   a.addEventListener("play",()=>{activeRecorded=a;recordingPosition(a,chapter)});
+   a.addEventListener("timeupdate",()=>{if(activeRecorded===a)recordingPosition(a,chapter)});
+   const clearActive=()=>{if(activeRecorded===a){activeRecorded=null;clearRecorded()}};
+   // A failed/replaced media resource may emit neither pause nor ended before
+   // the player is removed. Clear only its own current reading marker.
+   for(const event of ["pause","ended","error","emptied"])a.addEventListener(event,clearActive);
    const get=()=>{try{return Number(localStorage.getItem(key)||0)}catch{return 0}};
-   const save=()=>{try{if(a.currentTime>0.1&&a.currentTime<a.duration-1)localStorage.setItem(key,String(a.currentTime))}catch{}};
+   const save=()=>{try{if(a.hasAttribute("src")&&a.currentTime>0.1&&a.currentTime<a.duration-1)localStorage.setItem(key,String(a.currentTime))}catch{}};
    const restore=()=>{const n=get();if(Number.isFinite(a.duration)&&n>1&&n<a.duration-1)a.currentTime=n};
-   if(a.readyState>=1)restore();else a.addEventListener("loadedmetadata",restore,{once:true});
+   if(a.readyState>=1)restore();else a.addEventListener("loadedmetadata",restore);
    a.addEventListener("timeupdate",save);a.addEventListener("pause",save);window.addEventListener("pagehide",save);a.addEventListener("ended",()=>{try{localStorage.removeItem(key)}catch{}});
   });
   if(!headings.length)return;
@@ -955,7 +1088,7 @@ body.stitch-account-open .bottom{display:none}
 .stitch-auth-back{display:none}
 body.stitch-account-open .stitch-auth-back{display:inline-block;margin-bottom:18px}
 body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body.stitch-account-open #authForm #signUpBtn{width:100%;min-height:44px}
-/* First-class recorded audio, clear optional device reading. */
+/* First-class recorded audio; no device substitution in the free book. */
 #freeBookReader .stitch-reader-top{position:sticky;top:0;z-index:4;min-height:56px;background:#fbf9f5;padding-top:0;border-bottom:1px solid var(--line)}
 #freeBookReader .stitch-reader-top a{font-size:12px;white-space:nowrap;padding:8px 9px}
 #freeBookReader .stitch-reader-top span{line-height:1.2;font-size:11px}
@@ -965,7 +1098,7 @@ body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body
 #freeBookReader .stitch-recorded-label{font-family:system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.3px;color:#6d28d9;margin:5px 0}
 #freeBookReader audio{height:56px!important;margin-top:4px!important}
 #freeBookReader .free-controls{position:relative;background:#fbf9f5;border-style:dashed;padding:28px 10px 10px;margin-bottom:13px}
-#freeBookReader .free-controls:before{content:"OPTIONAL DEVICE VOICE";position:absolute;top:7px;left:11px;color:#64615e;font:600 10px/1.3 system-ui;letter-spacing:.5px}
+#freeBookReader .free-controls:before{content:"RECORDED NARRATION";position:absolute;top:7px;left:11px;color:#64615e;font:600 10px/1.3 system-ui;letter-spacing:.5px}
 #freeBookReader .free-controls button{font-size:12px;padding:9px 10px;min-height:44px}
 #freeBookReader .free-controls button:first-child{background:#efe6fb;color:#4d2098}
 #freeBookReader .stitch-recorded-active{background:#fff0c5;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -999,4 +1132,335 @@ body.stitch-account-open #authForm #signInBtn{flex:1 1 100%;min-height:48px}body
 #freeBookReader .lesson-grid .free-spoken{background:#fff1a6;outline-color:#bf8d16}
 @media(max-width:640px){#freeBookReader .lesson-grid{grid-template-columns:1fr;gap:10px}#freeBookReader .lesson-card{grid-column:1;grid-row:auto}#freeBookReader .lesson-card h3{font-size:15px}#freeBookReader .lesson-body{font-size:16px}}
 </style>
+<style id="original-three-stitch-practice">
+/* Actual responsive Stitch artboard reference: preserve shared class styles;
+   only the original three's supplemental practice and native audio skin are new. */
+#freeBookReader .original-podcast-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fffdfa;border:1px solid #e2ded7;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(16,41,76,.05)}
+#freeBookReader .original-podcast-controls:before{content:none}
+#freeBookReader .original-podcast-controls button{min-width:0;min-height:44px;padding:7px 5px;white-space:normal;font-size:12px;line-height:1.3}
+#freeBookReader .original-podcast-controls button:first-child:not(:disabled){background:#0646a0;color:white}
+#freeBookReader .original-podcast-controls button:disabled{opacity:.48;cursor:not-allowed}
+#freeBookReader .original-podcast-controls [role="status"]{grid-column:1/-1;font-size:13px;line-height:1.4;color:#64615e}
+#freeBookReader audio:has(+ .original-podcast-controls){background:#fffdfa;border:1px solid #e2ded7;border-radius:16px;box-shadow:0 2px 10px rgba(16,41,76,.05)}
+#freeBookReader .original-stitch-note{font-size:13px;line-height:1.5;color:#64615e;margin:4px 0 12px}
+#freeBookReader .original-stitch-grid .lesson-original-text{white-space:pre-wrap}
+#freeBookReader .original-stitch-flow{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding:0;margin:6px 0}
+#freeBookReader .original-stitch-flow li{position:relative;min-width:0;max-width:100%;overflow-wrap:anywhere;padding:8px 11px;border:1px solid #adcf9f;border-radius:10px;background:#fff;color:#19582f;font-weight:600}
+#freeBookReader .original-stitch-flow li:not(:last-child)::after{content:"→";position:absolute;left:calc(100% + 5px);color:#21713b;font-weight:700}
+#freeBookReader .original-stitch-practice{display:grid;gap:10px;margin-top:12px;min-width:0;white-space:normal}
+#freeBookReader .original-stitch-practice>label{font-weight:650;color:#432778}
+#freeBookReader .original-stitch-practice textarea{width:100%;min-width:0;box-sizing:border-box;min-height:110px;resize:vertical;background:#fff;color:#292522;border:1px solid #bfa3ec;border-radius:10px;padding:12px;font:inherit;line-height:1.55}
+#freeBookReader .original-stitch-practice fieldset{border:1px solid #d2b5ef;border-radius:10px;padding:10px;min-width:0;margin:0;background:#fff}
+#freeBookReader .original-stitch-practice legend{font-weight:700;max-width:100%;overflow-wrap:anywhere}
+#freeBookReader .original-stitch-practice fieldset label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+#freeBookReader .original-stitch-practice input{width:18px;height:18px;flex:none}
+#freeBookReader .original-stitch-practice button{justify-self:start;margin-top:2px;background:#6941a8;color:white;min-height:44px;padding:9px 12px}
+#freeBookReader .original-stitch-practice small{color:#64615e;font-size:12px;line-height:1.4}
+#freeBookReader .original-stitch-grid .lesson-question label{min-height:44px}
+#freeBookReader .original-stitch-grid :is(textarea,button,input):focus-visible{outline:3px solid #0646a0;outline-offset:2px}
+@media(max-width:640px){#freeBookReader .original-stitch-flow{display:grid;gap:23px}#freeBookReader .original-stitch-flow li:not(:last-child)::after{content:"↓";left:50%;top:100%;transform:translateX(-50%)}}
+</style>
+<style id="ai-masterni-home-style">
+/* AI Masterni, home artboards from the approved Google Stitch project.
+   Existing catalogue, account and free reader remain the source of truth. */
+:root{--navy:#102748;--blue:#1f53a9;--bg:#fbfaf6;--ink:#13283e;--muted:#516678;--line:#d5e1e8;--gold:#ffcf80;--success:#12776f}
+body{background:#fbfaf6;background-image:none;font-family:system-ui,"Noto Sans Devanagari",sans-serif}
+body .top{background:#fbfaf6;border-bottom:1px solid #e4e9e8}
+body .brand{color:#102748;font-weight:800}
+body .brand small{color:#4c6679;font-weight:600}
+body .primary{background:#1e56a9!important}
+body .secondary{color:#183961;background:#eaf3fa}
+body .bottom button:first-child{color:#15599d}
+body .bottom .masterni-future-nav{display:none!important}
+body .bottom button:not(.masterni-future-nav){flex:1;min-height:48px}
+body .bottom{background:#fff;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@media(max-width:899px){body:has(.ai-masterni-home){padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media(min-width:900px){body:has(.ai-masterni-home) .bottom{position:static;max-width:1180px;margin:12px auto 0;border-radius:14px;border:1px solid #d5e1e8;box-shadow:none}}
+body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-account-open) .hero.ai-masterni-home{max-width:1180px;display:flex;flex-direction:column;gap:18px}
+.hero.ai-masterni-home>.stitch-hero-photo,.hero.ai-masterni-home>.stitch-card,.hero.ai-masterni-home>.stitch-shortcuts,.hero.ai-masterni-home>.stitch-meta{display:none!important}
+.masterni-hero{display:flex;flex-direction:column;background:#102748;border-radius:22px;overflow:hidden;color:#fff;align-self:stretch;min-width:0;box-shadow:0 8px 22px #10274818}
+.masterni-copy{padding:22px 20px 20px;display:grid;gap:11px;min-width:0;align-content:center}
+.masterni-meta{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;color:#d7e7f5;font-size:13px;line-height:1.4}
+.masterni-meta .stitch-pill{background:#fbd496;color:#362507;border:0;font-weight:800;font-size:12px}
+.masterni-copy h2{font-size:clamp(30px,4vw,52px);line-height:1.08;letter-spacing:-.04em;margin:2px 0;color:#fff;font-family:system-ui,"Noto Sans Devanagari",sans-serif!important;overflow-wrap:anywhere;font-weight:800}
+.masterni-copy .masterni-tagline{font-weight:750;font-size:clamp(20px,4vw,30px);line-height:1.35;color:#ffcf80;margin:0}
+.masterni-copy p{font-size:16px;line-height:1.55;color:#d7e7f5;margin:0}
+.masterni-mentor{display:grid;gap:3px;border-left:3px solid #ffcf80;padding:1px 0 1px 10px;margin:3px 0}
+.masterni-mentor strong{font-size:15px;color:#fff}
+.masterni-mentor span{font-size:13px;color:#d7e7f5}
+.masterni-hero-media{width:100%;height:clamp(155px,48vw,220px);object-fit:cover;object-position:50% 42%;display:block;min-width:0}
+.masterni-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:3px 0 0}
+.masterni-actions #freeBookLink{background:#ffcf80!important;color:#102748!important;padding:12px 8px!important;min-height:48px;font-size:14px;display:grid!important;place-items:center}
+.masterni-actions button{border-radius:12px;background:#203c61;color:#fff;border:1px solid #6683a2;min-width:0;padding:10px 6px;min-height:48px;font-size:14px;font-weight:700;line-height:1.25}
+.masterni-section{align-self:stretch;min-width:0;color:#102748}
+.masterni-section h2{margin:0 0 5px;font-weight:800;font-family:system-ui,"Noto Sans Devanagari",sans-serif!important;font-size:clamp(21px,3vw,28px);line-height:1.3}
+.masterni-section p{font-size:15px;color:#516678;line-height:1.5;margin:0}
+.masterni-feature-grid{display:grid;grid-template-columns:1fr;gap:11px;margin:10px 0 0}
+.masterni-feature{display:grid;gap:7px;min-width:0;border-radius:15px;border:1px solid #cbdde6;background:#fff;padding:15px;text-decoration:none;color:#102748;min-height:120px}
+.masterni-feature small{font-weight:750;color:#08776f;font-size:12px;letter-spacing:.04em}
+.masterni-feature strong{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.masterni-feature p{font-size:14px;line-height:1.4}
+.masterni-feature span{margin-top:3px;font-size:14px;color:#1f53a9;font-weight:700}
+.masterni-outcome-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.masterni-outcome{display:flex;gap:9px;align-items:center;border:1px solid #d4e2e7;background:#fff;padding:12px;border-radius:12px;min-width:0}
+.masterni-icon{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:9px;color:#095e62;background:#e0f2ef;font-weight:800}
+.masterni-outcome:nth-child(2n) .masterni-icon{color:#8b5013;background:#ffeed0}
+.masterni-outcome strong{font-size:13px;line-height:1.3}
+.masterni-progress{padding:15px;background:#fff;border:1px solid #cedce1;border-radius:15px;display:grid;gap:10px;min-width:0}
+.masterni-progress p{font-size:14px}
+.masterni-progress-track{height:9px;border-radius:99px;overflow:hidden;background:#e5edf2}
+.masterni-progress-fill{height:100%;border-radius:99px;background:#12776f;transition:width .2s}
+.masterni-progress a{font-weight:750;text-decoration:none;color:#1f53a9;padding:9px 0;min-height:44px;display:flex;align-items:center}
+.masterni-catalog{min-width:0;background:#fff;border:1px solid #cedce1;border-radius:15px;padding:14px}
+.masterni-catalog summary{cursor:pointer;font-size:18px;font-weight:800;min-height:44px;color:#102748;padding:8px 0}
+.masterni-catalog-list{display:grid;gap:6px;grid-template-columns:1fr}
+.masterni-catalog-list a{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px;min-height:50px;color:#183961;background:#f1f7f9;border-radius:9px;text-decoration:none;font-size:15px;overflow-wrap:anywhere}
+.masterni-catalog-list small{display:block;font-size:11px;color:#52697b;font-weight:700}
+.masterni-catalog-list strong{font-size:14px;font-weight:650}
+.masterni-catalog-list a:focus-visible,.masterni-feature:focus-visible,.masterni-actions :focus-visible{outline:3px solid #12776f;outline-offset:3px}
+.stitch-overview .stitch-guide{background:#e8f6f3;border-color:#a7d4ca}.stitch-overview .stitch-pill{background:#ffeed0;color:#6a3d0e}
+.stitch-overview .stitch-chapter-list a{border-color:#d8e5e9;color:#102748}
+@media(min-width:900px){
+ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-account-open) .hero.ai-masterni-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;align-items:stretch}
+ .masterni-hero,.masterni-outcomes,.masterni-catalog{grid-column:1/-1}
+ .masterni-hero{display:grid;grid-template-columns:1fr 1fr;min-height:355px;align-items:stretch;background:linear-gradient(115deg,#102748,#123b56 65%,#126860);order:1;border-radius:22px 22px 0 0}
+ .masterni-outcomes{order:2;margin-top:-18px;padding:15px 25px 23px;background:linear-gradient(115deg,#102748,#123b56 65%,#126860);border-radius:0 0 22px 22px;color:#fff}
+ .masterni-outcomes h2{color:#fff;font-size:18px}.masterni-outcomes .masterni-outcome{background:#ffffff12;border-color:#ffffff45;color:#fff}
+ .masterni-progress{order:3;grid-column:1}.masterni-featured{order:4;grid-column:2}.masterni-catalog{order:5}
+ .masterni-copy{padding:28px 32px;gap:9px}
+ .masterni-hero-media{height:100%;min-height:355px}
+ .masterni-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .masterni-outcome-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .masterni-outcome{padding:15px}.masterni-outcome strong{font-size:15px}
+ .masterni-catalog-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:420px){body .top{padding:9px 12px 16px}.topline{gap:5px}.brand{font-size:18px}.brand small{font-size:10px}.stitch-head-actions button{min-height:44px;padding:7px 9px;font-size:12px}.masterni-copy{padding:16px 15px 14px;gap:8px}.masterni-hero-media{height:154px}.masterni-copy p{font-size:15px;line-height:1.45}.masterni-actions{gap:6px}.masterni-copy h2{font-size:30px}.masterni-feature-grid{grid-template-columns:1fr}.masterni-outcome{padding:10px 8px}}
+@media(prefers-reduced-motion:reduce){.masterni-progress-fill{transition:none}}
+</style>
+<script id="ai-masterni-home">
+(()=>{
+ const BOOK="cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1",key="agyan-masterni-progress-v1:"+BOOK;
+ const free=new URLSearchParams(location.search).get("free")==="1";
+ const get=()=>{try{const p=JSON.parse(localStorage.getItem(key)||"{}");return{done:Array.isArray(p.done)?p.done.filter(n=>Number.isInteger(n)&&n>=1&&n<=30):[],last:Number.isInteger(p.last)&&p.last>=1&&p.last<=30?p.last:null};}catch{return{done:[],last:null}}};
+ const save=p=>{try{localStorage.setItem(key,JSON.stringify(p))}catch{}};
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+ const href=n=>"?free=1#free-chapter-"+n;
+ if(free){
+  const root=document.querySelector("#freeBookReader"),wrap=root?.querySelector(".free-content");if(!wrap)return;
+  const progress=get();let focused=false,current=Number(location.hash.match(/^#free-chapter-([1-9]\d*)$/)?.[1])||1;
+  const groups=()=>{
+   const result=[];let group=null;
+   for(const node of wrap.children){
+    if(node.matches("h2[id^=free-chapter-]")){group={n:Number(node.dataset.chapter),heading:node,nodes:[]};result.push(group)}
+    if(group)group.nodes.push(node);
+   }
+   return result;
+  };
+  const ctl=g=>g?.nodes.find(x=>x.classList.contains("free-controls"));
+  const eligible=g=>ctl(g)?.querySelector("button")?.dataset.audioBookId===BOOK;
+  const markLast=n=>{if(!groups().some(g=>g.n===n&&eligible(g))||progress.last===n)return;progress.last=n;save(progress)};
+  const head=wrap.querySelector(".stitch-reader-top");
+  const chooser=make("div","masterni-switch"),label=make("label","","Chapter"),select=make("select");
+  select.id="masterniChapterSelect";select.setAttribute("aria-label","Choose lesson");label.htmlFor=select.id;chooser.append(label,select);head?.append(chooser);
+  const sidebar=make("nav","masterni-lessonshelf");sidebar.setAttribute("aria-label","All free book chapters");sidebar.append(make("strong","","Aarohi AI Classroom · 30 lessons"));root.append(sidebar);
+  function updateFocus(){
+   const all=groups();
+   if(!focused)return;
+   for(const g of all){for(const node of g.nodes){const hidden=g.n!==current;node.classList.toggle("masterni-inactive",hidden);if(node.inert!==hidden)node.inert=hidden;}}
+   select.value=String(current);const counter=current+" / 30";if(label.textContent!==counter)label.textContent=counter;
+   const activeAudio=all.find(g=>g.n===current)?.nodes.find(x=>x.matches("audio"));const follow=document.getElementById("freeFollow"),hint=wrap.querySelector(".free-follow-hint");
+   const available=!!(activeAudio&&!activeAudio.error);if(follow)follow.disabled=!available;
+   const note=available?"Scroll manually to stop following. Recorded narration uses approximate reading position.":"Follow narration becomes available with a recorded chapter.";if(hint&&hint.textContent!==note)hint.textContent=note;
+   for(const a of sidebar.querySelectorAll("a")){if(Number(a.dataset.chapter)===current)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
+  }
+  function choose(n,focusHeading=true){
+   const group=groups().find(g=>g.n===n&&eligible(g));if(!group)return;
+   if(current!==n){groups().forEach(g=>{if(g.n!==n)g.nodes.filter(x=>x.matches("audio")&&x.hasAttribute("src")).forEach(a=>{if(a.releaseRecording)a.releaseRecording();else a.pause()})});}
+   current=n;markLast(n);updateFocus();
+   if(focused){history.replaceState(history.state,"",href(n));if(focusHeading){group.heading.tabIndex=-1;group.heading.focus({preventScroll:true});requestAnimationFrame(()=>group.heading.scrollIntoView({block:"start",behavior:"auto"}))}}
+  }
+  select.addEventListener("change",()=>choose(Number(select.value)));
+  window.addEventListener("hashchange",()=>{const n=Number(location.hash.match(/^#free-chapter-([1-9]\d*)$/)?.[1]);if(n)choose(n)});
+  function wire(){
+   const all=groups();
+   for(const g of all){
+    if(!eligible(g))continue;
+    const n=g.n,controls=ctl(g),nav=g.nodes.find(x=>x.classList.contains("stitch-reader-nav"));
+    const audio=g.nodes.find(x=>x.matches("audio"));if(controls&&!controls.dataset.masterniPlayer){
+     controls.dataset.masterniPlayer="1";controls.dataset.masterniState="unavailable";
+     const player=make("div","masterni-player-head"),avatar=make("span","masterni-avatar");avatar.setAttribute("aria-hidden","true");
+     const identity=make("div","masterni-player-identity");identity.append(make("strong","","Aarohi · AI Mentor"),make("span","","Recorded narration • when available"));
+     player.append(avatar,identity);controls.before(player);
+    }
+    if(audio&&!audio.dataset.masterniPlayer){
+     audio.dataset.masterniPlayer="1";
+     const player=g.nodes.find(x=>x.classList.contains("masterni-player-head"));
+     if(player){const label=make("label","masterni-rate","Speed"),speed=make("select");speed.setAttribute("aria-label","Playback speed chapter "+n);
+      for(const rate of [0.75,1,1.25,1.5,2]){const option=make("option","",rate+"×");option.value=rate;speed.append(option)}
+      speed.value=String(audio.playbackRate);speed.onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=Number(speed.value)};audio.addEventListener("ratechange",()=>{speed.value=String(audio.playbackRate)});label.append(speed);player.append(label);
+      const top=g.nodes.find(x=>x.classList.contains("stitch-recorded-label"))||audio;if(player.nextElementSibling!==top)top.before(player);
+      const seekbox=make("div","masterni-seekbox"),seek=make("input"),time=make("span","masterni-time");
+      seek.type="range";seek.min="0";seek.max="1";seek.step="0.1";seek.value="0";seek.disabled=true;seek.setAttribute("aria-label","Seek chapter "+n);seekbox.append(seek,time);top.before(seekbox);
+      const format=t=>{const v=Number.isFinite(t)?Math.max(0,Math.floor(t)):0;return Math.floor(v/60)+":"+String(v%60).padStart(2,"0")};
+      seek.oninput=()=>{if(Number.isFinite(audio.duration)&&!audio.error)audio.currentTime=Number(seek.value)};
+      const update=()=>{const loaded=audio.hasAttribute("src"),available=!audio.error,ready=loaded&&audio.readyState>=1&&Number.isFinite(audio.duration)&&available;
+       const duration=ready?audio.duration:Number(audio.dataset.recordingDuration);let position=ready?audio.currentTime:0;
+       if(!loaded)try{const saved=Number(localStorage.getItem("agyan-free-audio-v1:"+n)||0);if(saved>1&&saved<duration-1)position=saved}catch{}
+       seek.disabled=!ready;if(Number.isFinite(duration)&&duration>0){seek.max=String(duration);seek.value=String(position)}
+       const text=format(position)+" / "+format(duration);if(time.textContent!==text)time.textContent=text;time.title=loaded?"Media position and duration":"Saved position and verified recording duration";
+       const playing=ready&&!audio.paused&&!audio.ended;player.classList.toggle("masterni-playing",playing);
+       controls.dataset.masterniState=!available?"unavailable":!loaded?"ready":!ready?(controls.querySelector("button")?.disabled?"loading":"ready"):playing?"playing":controls.querySelectorAll("button")[1]?.textContent==="Resume audio"?"paused":"ready";
+       if(audio.error){seekbox.remove();label.remove();}
+       if(focused&&current===n&&document.getElementById("freeFollow")?.disabled!==!available)updateFocus();
+      };
+      for(const event of ["loadedmetadata","durationchange","play","pause","ended","error","emptied","timeupdate","seeked","recordingstate"])audio.addEventListener(event,update);
+      audio.addEventListener("play",()=>{if(focused&&current!==n&&audio.hasAttribute("src")){if(audio.releaseRecording)audio.releaseRecording();else audio.pause()}});update();
+     }else delete audio.dataset.masterniPlayer;
+    }
+    if(nav&&!nav.dataset.masterniProgress){
+      nav.dataset.masterniProgress="1";
+      const mark=make("button","masterni-complete");mark.type="button";
+      const refresh=()=>{const done=progress.done.includes(n);mark.textContent=done?"Completed ✓ • Mark unread":"Mark chapter complete ✓";mark.setAttribute("aria-pressed",String(done))};
+      mark.addEventListener("click",()=>{progress.done=progress.done.includes(n)?progress.done.filter(x=>x!==n):[...progress.done,n];markLast(n);save(progress);refresh()});refresh();nav.after(mark);
+      nav.firstElementChild?.addEventListener("click",()=>{if(focused)choose(n-1);else markLast(n-1)});
+      nav.lastElementChild?.addEventListener("click",()=>{if(focused)choose(n+1);else markLast(n+1)});
+    }
+   }
+   if(!focused&&all.length===30&&all.every((g,i)=>g.n===i+1&&eligible(g)&&g.nodes.some(x=>x.classList.contains("stitch-reader-nav")))){
+    focused=true;root.classList.add("masterni-focused");if(current<1||current>30)current=1;
+    const first=all[0].heading;
+    for(const node of wrap.children){if(node===first)break;if(node.matches("h1,p:not(.free-follow-hint):not([role=status])"))node.classList.add("masterni-book-intro");}
+    const homeLink=head?.querySelector("a:first-child");if(homeLink)homeLink.textContent="← Aarohi AI Classroom";
+    const readerBrand=head?.querySelector("span");if(readerBrand)readerBrand.textContent="अGyan360 Smart Reader";
+    for(const g of all){
+     const option=make("option","",g.heading.textContent);option.value=String(g.n);select.append(option);
+     const a=make("a","",g.heading.textContent);a.href=href(g.n);a.dataset.chapter=String(g.n);
+     a.addEventListener("click",e=>{e.preventDefault();choose(g.n)});sidebar.append(a);
+    }
+    choose(current,Boolean(location.hash));
+   }else if(focused)updateFocus();
+  }
+  new MutationObserver(wire).observe(wrap,{childList:true,subtree:true,attributes:true,attributeFilter:["data-audio-book-id","id"]});wire();return;
+ }
+ document.querySelectorAll(".bottom button:disabled").forEach(b=>{b.hidden=true;b.classList.add("masterni-future-nav")});
+ const hero=document.querySelector(".hero"),link=document.getElementById("freeBookLink"),overview=document.getElementById("stitchBook"),list=overview?.querySelector(".stitch-chapter-list"),existingMeta=hero?.querySelector(".stitch-meta"),show=hero?.querySelector(".stitch-card .stitch-full button");
+ if(!hero||!link||!overview||!list||!existingMeta||!show)return;
+ hero.classList.add("ai-masterni-home");
+ const guideName=overview.querySelector(".stitch-guide-head strong");if(guideName)guideName.textContent="Aarohi · आपकी AI Mentor";
+ const guidePhoto=overview.querySelector(".stitch-guide-head img");if(guidePhoto){guidePhoto.src="images/ai-masterni-classroom-hero.webp";guidePhoto.alt="Illustration of AI mentor Aarohi";guidePhoto.style.objectPosition="61% 15%";}
+ const panel=make("section","masterni-hero"),copy=make("div","masterni-copy"),meta=make("div","masterni-meta");
+ meta.append(...existingMeta.children);
+ const title=make("h2","","Aarohi AI Classroom"),tag=make("p","masterni-tagline","AI सीखें, क्लास बदलें।");
+ const sub=make("p","","Teacher lessons • Read & Listen • Free, no sign-in");
+ const mentor=make("div","masterni-mentor");mentor.append(make("strong","","Aarohi · आपकी AI Mentor"),make("span","","Classroom ideas, quizzes and worksheets."));
+ const actions=make("div","masterni-actions");actions.append(link,show);
+ copy.append(meta,title,tag,sub,mentor,actions);
+ const photo=make("img","masterni-hero-media");photo.src="images/ai-masterni-classroom-hero.webp";photo.alt="AI mentor Aarohi (illustration) helping a teacher use AI in the classroom";photo.width=1672;photo.height=941;photo.decoding="async";panel.append(copy,photo);
+ const featured=make("section","masterni-section masterni-featured"),featuredTitle=make("h2","","Start here"),featuredGrid=make("div","masterni-feature-grid");featured.append(featuredTitle,featuredGrid);
+ const outcomes=make("section","masterni-section masterni-outcomes");outcomes.append(make("h2","","What you'll learn"));
+ const outcomeGrid=make("div","masterni-outcome-grid");for(const [i,text] of ["Engaging activities","Level worksheets","Quizzes & visuals","Fact-check & privacy"].entries()){const card=make("div","masterni-outcome"),icon=make("span","masterni-icon",["✦","▤","✓","◇"][i]);icon.setAttribute("aria-hidden","true");card.append(icon,make("strong","",text));outcomeGrid.append(card)}outcomes.append(outcomeGrid);
+ const progress=make("section","masterni-section masterni-progress"),progressTitle=make("h2","","Your learning journey"),progressText=make("p"),track=make("div","masterni-progress-track"),fill=make("div","masterni-progress-fill"),resume=make("a");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Free book chapter completion");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","30");track.append(fill);progress.append(progressTitle,progressText,track,resume);
+ const catalog=make("details","masterni-catalog"),summary=make("summary","","Explore all chapters"),catalogList=make("div","masterni-catalog-list");catalog.open=matchMedia("(min-width:900px)").matches;catalog.append(summary,catalogList);
+ hero.prepend(panel,featured,outcomes,progress,catalog);
+ const renderProgress=()=>{const p=get(),complete=new Set(p.done).size;progressText.textContent=complete+" / 30 chapters marked complete • on this browser";track.setAttribute("aria-valuenow",String(complete));fill.style.width=complete/30*100+"%";const n=p.last||1;resume.href=href(n);resume.textContent=p.last?"Continue chapter "+n+" →":"Start chapter 1 →";};
+ const renderCatalog=()=>{
+    const items=[...list.querySelectorAll("a")];if(!items.length)return;
+    catalogList.replaceChildren();featuredGrid.replaceChildren();
+    for(const [i,item] of items.entries()){
+      const n=i+1,a=make("a");a.href=item.getAttribute("href");const labels=make("div");labels.append(make("small","","Chapter "+String(n).padStart(2,"0")),make("strong","",item.querySelector("strong")?.textContent||item.textContent));a.append(labels,make("span","","→"));catalogList.append(a);
+      if(![1,2,4].includes(n))continue;
+      const card=make("a","masterni-feature");card.href=a.href;card.append(make("small","","CHAPTER "+String(n).padStart(2,"0")),make("strong","",item.querySelector("strong")?.textContent||item.textContent));
+      card.append(make("p","",n===1?"Read & listen · approx. 30 sec":n===2?"Read & listen · approx. 20 sec":"Read & practise"),make("span","","Open chapter →"));featuredGrid.append(card);
+    }
+    summary.textContent="Explore "+items.length+" chapters";
+ };
+ const langCopy=()=>{const hi=document.documentElement.lang==="hi";
+   title.textContent="Aarohi AI Classroom";sub.textContent=hi?"टीचर्स के लिए प्रैक्टिकल लेसन • Read & Listen • फ्री किताब के लिए लॉगिन नहीं":"Teacher lessons • Read & Listen • Free, no sign-in";
+   mentor.lastElementChild.textContent=hi?"क्लास की एक्टिविटी, वर्कशीट और पढ़ाने के बेहतर आइडिया।":"Classroom ideas, quizzes and worksheets.";
+   link.textContent=hi?"फ्री किताब शुरू करें →":"Start learning →";show.textContent=hi?"अध्याय देखें":"View chapters";
+   featuredTitle.textContent=hi?"यहां से शुरू करें":"Start here";
+ };
+ document.getElementById("language")?.addEventListener("click",langCopy);window.addEventListener("pageshow",renderProgress);window.addEventListener("storage",renderProgress);
+ new MutationObserver(renderCatalog).observe(list,{childList:true,subtree:true});renderCatalog();renderProgress();langCopy();
+})();
+</script>
+
+<style id="ai-masterni-reader-style">
+#freeBookReader{background:#fbfaf6;background-image:none;color:#13283e}
+#freeBookReader .free-content{max-width:980px}
+#freeBookReader .stitch-reader-top{background:#fbfaf6;border-bottom:1px solid #d5e1e8}
+#freeBookReader .stitch-reader-top span{color:#174a86}
+#freeBookReader h1,#freeBookReader h2{font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:#102748;font-weight:800}
+#freeBookReader .free-page{font-family:system-ui,"Noto Sans Devanagari",sans-serif;font-size:17px;line-height:1.65;color:#13283e}
+#freeBookReader .lesson-grid{gap:14px}
+#freeBookReader .lesson-card{border-radius:15px;padding:16px;box-shadow:0 3px 10px #10274808}
+#freeBookReader .lesson-card h3{margin:-16px -16px 13px;padding:12px 16px;font-size:15px}
+#freeBookReader .lesson-hook{--card-bg:#edf3fd;--card-border:#b6cae2;--card-header:#1f53a9}
+#freeBookReader .lesson-before,#freeBookReader .lesson-beforeanswer{--card-bg:#fff4ee;--card-border:#e2c6ad;--card-header:#87502e}
+#freeBookReader .lesson-after,#freeBookReader .lesson-better,#freeBookReader .lesson-flow{--card-bg:#eaf6f1;--card-border:#bfddd1;--card-header:#146c60}
+#freeBookReader .lesson-activity{--card-bg:#f0f5fb;--card-border:#c7d7e8;--card-header:#244d85}
+#freeBookReader .lesson-quiz,#freeBookReader .lesson-answers{--card-bg:#f2f7f6;--card-border:#c5dcd7;--card-header:#16665d}
+#freeBookReader .lesson-memory{--card-bg:#fff3dc;--card-border:#edcf94;--card-header:#815209}
+#freeBookReader .lesson-resources{--card-bg:#eff6fa;--card-border:#c3d7e4;--card-header:#245a83}
+#freeBookReader .lesson-question label{min-height:44px}
+#freeBookReader .lesson-question{border-color:#bcd1dc}
+#freeBookReader .lesson-reveal{min-height:44px;background:#1f53a9}
+#freeBookReader .free-follow{background:#fff;border-color:#cddce6}
+#freeBookReader .free-controls,#freeBookReader .original-podcast-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#102748;border:0;border-radius:0 0 16px 16px;padding:12px;margin:0 0 9px}
+#freeBookReader .free-controls:before{content:none}
+#freeBookReader .free-controls button{background:#1f3e64;color:#fff;border:1px solid #547397;min-height:46px;min-width:0;padding:9px 5px;font-size:13px;line-height:1.3;white-space:normal}
+#freeBookReader .free-controls button:first-child:not(:disabled){background:#ffcf80;color:#102748;border-color:#ffcf80;font-weight:800}
+#freeBookReader .free-controls button:disabled{background:#29436a;color:#c5d5e9;border-color:#466183;opacity:1;cursor:not-allowed}
+#freeBookReader .free-controls [role="status"]{grid-column:1/-1;font-size:13px;color:#dce8f5;line-height:1.45;padding:4px}
+#freeBookReader .free-content audio{background:#102748!important;border:0!important;border-radius:0!important;margin:0!important;padding:3px 10px;width:100%;box-shadow:none!important;height:56px!important}
+#freeBookReader .stitch-recorded-label{margin:0;padding:10px 12px 1px;background:#102748;color:#dce8f5;letter-spacing:.08em;font-size:11px}
+#freeBookReader .masterni-player-head{background:#102748;border-radius:16px 16px 0 0;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;margin:12px 0 0}
+#freeBookReader .masterni-avatar{display:block;width:48px;height:48px;flex:0 0 48px;border-radius:50%;border:2px solid #ffcf80;background: url("images/ai-masterni-classroom-hero.webp") 60% 15% / 450% auto no-repeat}
+#freeBookReader .masterni-playing .masterni-avatar{box-shadow:0 0 0 3px #ffcf8066;animation:masterni-play-pulse 1.8s ease-in-out infinite}
+@keyframes masterni-play-pulse{50%{box-shadow:0 0 0 6px #ffcf8033}}
+#freeBookReader .masterni-player-identity{display:grid;gap:2px;flex:1;min-width:0}
+#freeBookReader .masterni-player-identity span{color:#c8daec;font-size:11px;line-height:1.3}
+#freeBookReader .masterni-rate{display:flex;align-items:center;font-size:11px;color:#dce8f5;gap:5px;white-space:nowrap}
+#freeBookReader .masterni-rate select{background:#203f65;color:white;border:1px solid #7690af;border-radius:8px;min-height:44px;padding:5px;max-width:80px;font:inherit}
+#freeBookReader .masterni-seekbox{display:none}
+#freeBookReader.masterni-focused .masterni-seekbox{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#102748;color:#dce8f5}
+#freeBookReader.masterni-focused .masterni-seekbox input{flex:1;min-width:0;max-width:100%;min-height:44px;accent-color:#ffcf80}
+#freeBookReader .masterni-time{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px;color:#dce8f5}
+#freeBookReader.masterni-focused audio,#freeBookReader.masterni-focused .stitch-recorded-label{display:none!important}
+#freeBookReader.masterni-focused .free-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] button:first-child{grid-column:1/-1}
+#freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] button:nth-child(n+2),#freeBookReader.masterni-focused .free-controls:is([data-masterni-state="paused"],[data-masterni-state="playing"]) button:first-child,#freeBookReader.masterni-focused .free-controls[data-masterni-state="loading"] button:not(:last-of-type),#freeBookReader.masterni-focused .free-controls[data-masterni-state="unavailable"] button{display:none!important}
+#freeBookReader.masterni-focused .free-controls[data-masterni-state="loading"] button:last-of-type{grid-column:1/-1}
+#freeBookReader.masterni-focused .free-controls[data-masterni-state="playing"] button:nth-child(2),#freeBookReader.masterni-focused .free-controls[data-masterni-state="paused"] button:nth-child(2){background:#ffcf80;color:#102748;border-color:#ffcf80;font-weight:800}
+#freeBookReader.masterni-focused .free-follow:has(input:disabled){opacity:.65}
+#freeBookReader .masterni-lessonshelf{display:none}
+#freeBookReader .masterni-switch{display:none}
+#freeBookReader.masterni-focused .masterni-switch{display:flex;align-items:center;gap:8px;padding:6px 0;grid-column:1/-1;width:100%;min-width:0}
+#freeBookReader .masterni-switch label{font-size:12px;font-weight:800;color:#1f53a9;white-space:nowrap}
+#freeBookReader .masterni-switch select{display:block;min-width:0;flex:1;max-width:100%;min-height:44px;border:1px solid #cbdce7;border-radius:10px;background:#fff;color:#102748;padding:8px;font:600 14px/1.3 system-ui}
+#freeBookReader.masterni-focused .stitch-reader-top{display:grid;grid-template-columns:auto 1fr auto;min-height:106px;gap:4px 7px}
+#freeBookReader.masterni-focused .free-follow{top:106px;min-height:44px}
+#freeBookReader.masterni-focused h2{scroll-margin-top:176px;font-size:clamp(24px,5vw,34px)!important}
+#freeBookReader .masterni-inactive{display:none!important}
+#freeBookReader.masterni-focused .masterni-book-intro{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+#freeBookReader.masterni-focused .free-follow-hint{margin:6px 0 12px;font-size:12px;line-height:1.4}
+#freeBookReader.masterni-focused h2:not(.masterni-inactive){margin-top:10px!important}
+#freeBookReader .masterni-complete{display:block;margin:4px 0 28px;background:#e7f3ee;color:#126c5d;border:1px solid #8fc5b4;font-weight:750;min-height:48px;width:100%}
+#freeBookReader .masterni-complete[aria-pressed="true"]{background:#126c5d;color:white}
+#freeBookReader .stitch-reader-nav{margin-bottom:6px}
+#freeBookReader .stitch-reader-nav button{background:#eaf2f8;color:#16467d;border-color:#cddce7}
+#freeBookReader .stitch-reader-nav button:last-child:not(:disabled){background:#1f53a9;color:white}
+#freeBookReader .stitch-reader-nav button:disabled{opacity:.55}
+#freeBookReader :is(button,a,input,select,textarea):focus-visible{outline:3px solid #e4a33e;outline-offset:2px}
+@media(min-width:1160px){
+ #freeBookReader.masterni-focused .free-content{width:calc(100% - 250px);max-width:980px;margin-left:max(250px,calc((100% - 980px + 250px)/2))}
+ #freeBookReader.masterni-focused .masterni-lessonshelf{display:flex;flex-direction:column;position:fixed;inset:14px auto 14px 12px;width:220px;background:#fff;border:1px solid #d5e1e8;border-radius:16px;padding:12px;overflow:auto;z-index:5}
+ #freeBookReader .masterni-lessonshelf>strong{font-size:14px;line-height:1.3;color:#102748;margin:5px 0 10px}
+ #freeBookReader .masterni-lessonshelf a{min-height:44px;border-radius:9px;margin:2px 0;padding:9px 8px;display:block;background:#f1f6f9;text-decoration:none;color:#24405c;font:600 13px/1.4 system-ui;overflow-wrap:anywhere}
+ #freeBookReader .masterni-lessonshelf a[aria-current="page"]{background:#102748;color:#fff}
+}
+@media(max-width:420px){#freeBookReader .free-page{font-size:16px}#freeBookReader .lesson-card{padding:13px}#freeBookReader .lesson-card h3{margin:-13px -13px 11px;padding:11px 13px}#freeBookReader.masterni-focused .stitch-reader-top a{font-size:11px;padding:7px 8px}#freeBookReader.masterni-focused .stitch-reader-top a:first-child{max-width:135px;white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center}}
+@media(prefers-reduced-motion:reduce){#freeBookReader .masterni-playing .masterni-avatar{animation:none}}
+</style>
+
 </body></html>
