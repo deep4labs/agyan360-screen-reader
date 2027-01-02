@@ -1663,6 +1663,11 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
 .masterni-progress-track{height:10px}.masterni-progress-fill{background:#17695d}
 #freeBookReader.masterni-focused{background:#f7f7f2;color:#243b38}
 #freeBookReader.masterni-focused .stitch-reader-top{background:#f7f7f2;border-color:#dce7df}
+/* Keep the sticky navigation, narration checkbox and chapter cover visually separate. */
+#freeBookReader.masterni-focused .free-follow{top:116px;min-height:44px;margin:8px 8px 10px 0}
+#freeBookReader.masterni-focused .free-follow-hint{display:block;margin:0 0 12px}
+#freeBookReader.masterni-focused h2[data-chapter-cover]{margin-top:10px!important;scroll-margin-top:218px}
+#freeBookReader.masterni-focused.masterni-audio-unavailable h2[data-chapter-cover]{scroll-margin-top:130px}
 #freeBookReader.masterni-focused h2[data-chapter-cover]{background:linear-gradient(112deg,#163b39,#17685d);border-radius:24px 24px 0 0}
 #freeBookReader.masterni-focused .masterni-chapter-outcome{background:linear-gradient(112deg,#163b39,#17685d)}
 #freeBookReader.masterni-focused .free-controls[data-masterni-state="ready"] button:first-child:not(:disabled),
@@ -1691,7 +1696,8 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
  .masterni-hero .masterni-tagline{font-size:17px}
  .masterni-hero-media{height:180px;min-height:0}
  .masterni-feature{padding:15px}
- #freeBookReader.masterni-focused h2[data-chapter-cover]{border-radius:19px 19px 0 0}
+ #freeBookReader.masterni-focused .free-follow{top:118px;margin:8px 0 11px}
+ #freeBookReader.masterni-focused h2[data-chapter-cover]{border-radius:19px 19px 0 0;scroll-margin-top:184px}
 }
 </style>
 </body></html>

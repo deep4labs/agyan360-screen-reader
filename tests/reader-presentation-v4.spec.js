@@ -40,6 +40,8 @@ for(const width of [360,390,412,1440])test('premium catalogue, honest badge and 
  await expect(select.locator('option')).toHaveCount(30);
  await expect(reader.locator('h2[data-chapter-cover]:visible')).toHaveCount(1);
  await expect(reader.getByRole('button',{name:'▶ Listen to chapter 1',exact:true})).toBeEnabled();
+ await expect.poll(()=>reader.evaluate(el=>{const follow=el.querySelector('.free-follow').getBoundingClientRect(),cover=el.querySelector('#free-chapter-1').getBoundingClientRect();return follow.bottom<=cover.top-4;})).toBe(true);
+ if(width===1440)await expect.poll(()=>reader.evaluate(el=>{const nav=el.querySelector('.stitch-reader-top').getBoundingClientRect(),hint=el.querySelector('.free-follow-hint').getBoundingClientRect(),cover=el.querySelector('#free-chapter-1').getBoundingClientRect();return hint.top>=nav.bottom-1&&hint.bottom<=cover.top;})).toBe(true);
  expect(await reader.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
  expect(wav).toEqual([]);
  if(width===390||width===1440)await page.screenshot({path:'test-results/visual-reader-v4-lesson-'+width+'.png'});
