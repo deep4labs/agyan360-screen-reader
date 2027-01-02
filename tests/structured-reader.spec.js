@@ -24,7 +24,13 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  const choose=reader.getByRole('combobox',{name:'Choose lesson'});
  await expect(choose).toBeVisible();
  await expect(choose).toHaveValue('30');
- await expect(reader.getByRole('link',{name:'← Aarohi AI Classroom'})).toBeVisible();
+ const allChapters=reader.getByRole('link',{name:'← All chapters / सभी अध्याय'});
+ await expect(allChapters).toBeVisible();
+ await expect(allChapters).toHaveAttribute('href','./#stitchBook');
+ await expect(reader.locator('.stitch-reader-top a')).toHaveCount(1);
+ await expect(reader.locator('.stitch-reader-top>span')).toHaveText('अGyan360 · Smart Reader');
+ await expect(choose.locator('option:checked')).toHaveText('अध्याय 30 / 30 · चुनें');
+ await expect(choose.locator('option[value="1"]')).toContainText('ChatGPT se activity ideas');
  await expect(page).toHaveTitle('Aarohi AI Classroom | अGyan360 Smart Reader');
  await expect(choose.locator('option')).toHaveCount(30);
  await expect(reader.locator('h2:visible')).toHaveCount(1);
@@ -55,9 +61,25 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
   await expect(checks.first()).not.toBeChecked();
   const originalReveal=grid.locator('.lesson-reveal'),originalAnswer=grid.locator('.lesson-answers');
   await originalReveal.click();await expect(originalAnswer).toBeHidden();
-  for(const fieldset of await grid.locator('.lesson-question').all())await fieldset.getByRole('radio').first().check();
+  await expect(grid.locator('.lesson-question-feedback')).toHaveCount(0);
+  const quizQuestions=await grid.locator('.lesson-question').all();
+  for(const fieldset of quizQuestions)await fieldset.getByRole('radio').first().check();
+  await originalReveal.click();await expect(originalAnswer).toBeVisible();
+  await expect(grid.locator('.lesson-feedback')).toContainText('1/3');
+  await expect(grid.locator('.lesson-question-feedback')).toHaveCount(3);
+  await expect(grid.locator('.lesson-question-feedback').first()).toContainText(' — ');
+  await originalReveal.click();await expect(originalAnswer).toBeHidden();
+  const correctTexts=[['सवाल या गेम','शिक्षक textbook से','Student का नाम या personal data'],['अनुमति वाले class notes','शिक्षक','अधिकृत material'],['एक','Recap','Account और plan']];
+  const patterns=['ABC','BCA','CAB'];
+  for(let q=0;q<quizQuestions.length;q++){
+    const position=patterns[i][q];
+    const radio=quizQuestions[q].locator('input[value="'+position+'"]');
+    await expect(radio.locator('..')).toContainText(correctTexts[i][q]);
+    await radio.check();
+  }
   await originalReveal.click();await expect(originalAnswer).toBeVisible();
   await expect(grid.locator('.lesson-feedback')).toContainText('3/3');
+  for(let q=0;q<quizQuestions.length;q++){await expect(originalAnswer).toContainText((q+1)+'-'+patterns[i][q]);await expect(grid.locator('.lesson-question-feedback').nth(q)).toContainText(correctTexts[i][q]);}
   await originalReveal.click();await expect(originalAnswer).toBeHidden();
  }
  await expect(reader.locator('.lesson-flow')).toHaveCount(30);
@@ -122,6 +144,8 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
   await expect(listen).toBeDisabled();
   await expect(listen).toBeHidden();
   await expect(reader.locator('#freeFollow')).toBeDisabled();
+  await expect(reader.locator('.free-follow')).toBeHidden();
+  await expect(reader.locator('.masterni-player-head:visible')).toHaveCount(0);
   await expect(listen.locator('..').getByRole('status')).toHaveText('Recorded narration not available yet');
   await expect(reader.locator('audio[data-chapter-audio="'+n+'"]')).toHaveCount(0);
   await listen.dispatchEvent('click');
@@ -140,12 +164,16 @@ test('structured free reader: 30 chapters, responsive cards, accessible answers,
  await choose.selectOption('1');
  expect(await page.locator('#freeBookReader .lesson-grid').first().evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
  await page.goto('/');
- await expect(page.getByText('30 chapters • Hinglish',{exact:true})).toBeVisible();
+ await expect(page.locator('.masterni-hero h2')).toHaveText('AI से कक्षा को रोचक बनाएं');
+ await expect(page.locator('.masterni-hero .masterni-tagline')).toHaveText('शिक्षकों के लिए निःशुल्क इंटरैक्टिव पुस्तक');
+ await expect(page.locator('.masterni-learning-count')).toHaveText('30 अध्याय • पढ़ें, सुनें और अभ्यास करें');
+ await expect(page.locator('.masterni-actions #freeBookLink')).toHaveText('फ्री किताब पढ़ें →');
+ await expect(page.locator('.masterni-actions #freeBookLink')).toHaveAttribute('href','?free=1');
  await expect(page.getByText('Aarohi AI Classroom',{exact:true})).toBeVisible();
  await expect(page.locator('.masterni-hero-media')).toBeVisible();
  expect(await page.locator('.masterni-hero-media').evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
  await expect(page.getByRole('progressbar',{name:'Free book chapter completion'})).toHaveAttribute('aria-valuenow','1');
  await expect(page.locator('.masterni-progress a')).toHaveAttribute('href','?free=1#free-chapter-1');
- await page.getByRole('button',{name:'View chapters'}).click();
+ await page.getByRole('button',{name:'सभी अध्याय देखें'}).click();
  await expect(page.locator('.stitch-chapter-list a')).toHaveCount(30);
 });
