@@ -17,13 +17,23 @@ for(const width of [360,390,412,1440])test('premium catalogue, honest badge and 
  await page.goto('/');
  const catalogue=page.locator('.masterni-catalog-list');
  await expect(catalogue.locator('a')).toHaveCount(30);
+ await expect(catalogue.locator('[data-kind="audio"]')).toHaveCount(3);
+ await expect(catalogue.locator('a[data-chapter="4"] .masterni-media-badge')).toHaveText('Check audio in chapter');
+ await expect(page.locator('.masterni-feature').last().locator('.masterni-media-badge')).toHaveText('Check audio in chapter');
+ expect(wav).toEqual([]);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(await page.locator('.masterni-hero').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(255, 253, 248)');
+ await page.locator('.masterni-actions button').click();
+ const overview=page.locator('.stitch-overview');
+ await expect(overview).toBeVisible();
+ await expect(overview.locator('[data-kind="audio"]')).toHaveCount(29);
  await expect(catalogue.locator('[data-kind="audio"]')).toHaveCount(29);
  await expect(catalogue.locator('a[data-chapter="21"] .masterni-media-badge')).toHaveText('Read & practise');
  await expect(catalogue.locator('a[data-chapter="4"] .masterni-media-badge')).toContainText('Audio listed');
  await expect(page.locator('.masterni-feature').last().locator('.masterni-media-badge')).toContainText('Audio listed');
- expect(wav).toEqual([]);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
- expect(await page.locator('.masterni-hero').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(255, 253, 248)');
+ if(width===390||width===1440)await page.screenshot({path:'test-results/visual-reader-v4-catalogue-'+width+'.png'});
+ await overview.locator('button').first().click();
+ if(width===390||width===1440)await page.screenshot({path:'test-results/visual-reader-v4-home-'+width+'.png'});
  await page.locator('.masterni-actions #freeBookLink').click();
  const reader=page.locator('#freeBookReader');
  const select=reader.getByRole('combobox',{name:'Choose lesson'});
@@ -32,6 +42,7 @@ for(const width of [360,390,412,1440])test('premium catalogue, honest badge and 
  await expect(reader.getByRole('button',{name:'▶ Listen to chapter 1',exact:true})).toBeEnabled();
  expect(await reader.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
  expect(wav).toEqual([]);
+ if(width===390||width===1440)await page.screenshot({path:'test-results/visual-reader-v4-lesson-'+width+'.png'});
  await select.selectOption('21');
  await expect(reader.locator('#free-chapter-21')).toBeVisible();
  await expect(reader.locator('.free-controls:visible [role="status"]')).toHaveText('Recorded narration not available yet');
@@ -41,9 +52,13 @@ for(const width of [360,390,412,1440])test('premium catalogue, honest badge and 
 test('catalogue manifest identity and invalid record remain fail-closed',async({page})=>{
  const wrong={...manifest,bookId:'wrong-book'};
  await setup(page,ORIGINAL_BOOK_ID,wrong);
+ let requested=0;page.on('request',r=>{if(r.url().endsWith('/audio/verified-recordings.json'))requested++});
  await page.goto('/');
  const catalogue=page.locator('.masterni-catalog-list');
  await expect(catalogue.locator('a')).toHaveCount(30);
+ expect(requested).toBe(0);
+ await page.locator('.masterni-actions button').click();
+ await expect.poll(()=>requested).toBe(1);
  await expect(catalogue.locator('a[data-chapter="4"] .masterni-media-badge')).toHaveText('Check audio in chapter');
  await expect(catalogue.locator('[data-kind="audio"]')).toHaveCount(3);
 });

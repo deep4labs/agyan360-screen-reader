@@ -1410,11 +1410,12 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
    [2,{id:"56c9df87-519d-4873-960e-8ac3b942cca7",seconds:20.33}],
    [3,{id:"7079aad9-1362-4592-9bef-c8d66e7b99bf",seconds:21.54}]
  ]);
- let reviewedCatalogRecordings=null;
+ let reviewedCatalogRecordings=null,catalogManifestRequested=false;
  // Catalogue labels report reviewed manifest entries, never preload or grant access to WAVs.
  // The reader independently validates the source fingerprint before attaching its media player.
  const catalogBook="cd8ea2ab-a7c1-4fb2-97a8-a19f70cdd2f1",catalogSha=/^[a-f0-9]{64}$/;
  const readCatalogManifest=async()=>{
+   if(catalogManifestRequested)return;catalogManifestRequested=true;
    try{
     const response=await fetch("audio/verified-recordings.json",{cache:"no-cache"});if(!response.ok)return;
     const m=await response.json();if(m.schemaVersion!==1||m.bookId!==catalogBook||!Array.isArray(m.recordings))return;
@@ -1459,7 +1460,11 @@ body:not(.stitch-book-open):not(.reader-open):not(.lesson-open):not(.stitch-acco
    featuredTitle.textContent=hi?"यहां से शुरू करें":"Start here";
  };
  document.getElementById("language")?.addEventListener("click",()=>{landingLanguageChosen=true;langCopy()});window.addEventListener("pageshow",renderProgress);window.addEventListener("storage",renderProgress);
- new MutationObserver(renderCatalog).observe(list,{childList:true,subtree:true});renderCatalog();renderProgress();langCopy();readCatalogManifest();
+ new MutationObserver(renderCatalog).observe(list,{childList:true,subtree:true});renderCatalog();renderProgress();langCopy();
+ // The generic library and its protected reader must never fetch free narration metadata.
+ // A deliberate free-catalogue action, or its explicit deep-link, asks only for the reviewed listing.
+ show.addEventListener("click",readCatalogManifest);summary.addEventListener("click",readCatalogManifest);
+ if(location.hash==="#stitchBook")readCatalogManifest();
 })();
 </script>
 
